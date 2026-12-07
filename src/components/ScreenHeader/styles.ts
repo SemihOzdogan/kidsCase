@@ -1,0 +1,34 @@
+import { StyleSheet } from 'react-native';
+import { colors } from '../../theme';
+
+export const styles = StyleSheet.create({
+  root: {
+    backgroundColor: 'transparent',
+  },
+  rootOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+    // Do NOT set elevation here on Android — it forces an opaque white surface
+    // and kills translucent frost colors.
+  },
+  bar: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+  },
+  sideSlot: {
+    width: 40,
+    height: 40,
+  },
+  title: {
+    flex: 1,
+    textAlign: 'center',
+    color: colors.ink,
+    fontSize: 18,
+    fontWeight: '700',
+  },
+});

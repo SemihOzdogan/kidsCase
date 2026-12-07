@@ -7,12 +7,30 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		10C327A0D492464C8F169AC3 /* Urbanist-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 89774974B0774CD9BA27DD03 /* Urbanist-ExtraLight.ttf */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		1B541630242143018BFB3DF7 /* Urbanist-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FEFDECC1C33A4F0782726618 /* Urbanist-ExtraLightItalic.ttf */; };
+		1F7AB846609A4B7C86F6F1A3 /* Urbanist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A41719B2054A4D4F98B7368F /* Urbanist-Regular.ttf */; };
+		22ECA859C03348D48E3DF837 /* Urbanist-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F799068B1F1E48219F567CE5 /* Urbanist-ExtraBold.ttf */; };
+		28C1BC41F580498E9CF00B15 /* Urbanist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B01A96200FAC4972BD5C502F /* Urbanist-SemiBold.ttf */; };
 		2A071945389F939A7D80187D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		63117FD136A5476885D8132D /* Urbanist-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 229E5356A79A471095E93EBC /* Urbanist-Thin.ttf */; };
+		677CCF032F5E47C1A13E7727 /* Urbanist-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7892C6EFB1594F799B699583 /* Urbanist-Black.ttf */; };
+		6A5A4F8F86B54E549EEA174A /* Urbanist-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 39C40AC5CFA64FB986AAF301 /* Urbanist-Light.ttf */; };
+		6D228264873C4B7B941379BC /* Urbanist-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C47107C349A6479EA6FEA60E /* Urbanist-BlackItalic.ttf */; };
+		6E97071C9FCA42D7B67001F0 /* Urbanist-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C5BBF7383CB24E089BE012F7 /* Urbanist-ExtraBoldItalic.ttf */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		81FBE11E61234CFCAD080DBE /* Urbanist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BC949B937D4E485995E8844F /* Urbanist-Bold.ttf */; };
+		88996175F3B64F67BA9D7C43 /* Urbanist-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5762CCCCA3BA414F9AA9C4B5 /* Urbanist-SemiBoldItalic.ttf */; };
+		A13707C2B6DF492F8555DC16 /* Urbanist-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6C2DFCD73F054BB19D7F548C /* Urbanist-MediumItalic.ttf */; };
 		BC929E090B8AC7C9BF0296A5 /* libPods-kidsCase.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 0B8E81A0E6C3D6F25C7C3DFF /* libPods-kidsCase.a */; };
+		BCBB280188734D51B25BD44B /* Urbanist-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3B8C95D5ABB74563AFED971B /* Urbanist-BoldItalic.ttf */; };
+		CDA43085EB3442AFB1B7B55F /* Urbanist-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D158300DD3834CC6A22A5B57 /* Urbanist-ThinItalic.ttf */; };
+		CE42158CB4204154AA043C96 /* Urbanist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D3C06CE590E146FD9B073523 /* Urbanist-Medium.ttf */; };
+		F14D01B2950A475287F764B2 /* Urbanist-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82D3EAF456B24D8991BE830B /* Urbanist-LightItalic.ttf */; };
+		FEF64DE1448B4F91B28CD717 /* Urbanist-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 867588243B22490B96A3E471 /* Urbanist-Italic.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,11 +39,29 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = kidsCase/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = kidsCase/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = kidsCase/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		229E5356A79A471095E93EBC /* Urbanist-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-Thin.ttf"; path = "../src/assets/fonts/Urbanist-Thin.ttf"; sourceTree = "<group>"; };
+		39C40AC5CFA64FB986AAF301 /* Urbanist-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-Light.ttf"; path = "../src/assets/fonts/Urbanist-Light.ttf"; sourceTree = "<group>"; };
+		3B8C95D5ABB74563AFED971B /* Urbanist-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-BoldItalic.ttf"; path = "../src/assets/fonts/Urbanist-BoldItalic.ttf"; sourceTree = "<group>"; };
 		4F7E35AC3DBF87D30BD4F827 /* Pods-kidsCase.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-kidsCase.release.xcconfig"; path = "Target Support Files/Pods-kidsCase/Pods-kidsCase.release.xcconfig"; sourceTree = "<group>"; };
+		5762CCCCA3BA414F9AA9C4B5 /* Urbanist-SemiBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-SemiBoldItalic.ttf"; path = "../src/assets/fonts/Urbanist-SemiBoldItalic.ttf"; sourceTree = "<group>"; };
+		6C2DFCD73F054BB19D7F548C /* Urbanist-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-MediumItalic.ttf"; path = "../src/assets/fonts/Urbanist-MediumItalic.ttf"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = kidsCase/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = kidsCase/SceneDelegate.swift; sourceTree = "<group>"; };
+		7892C6EFB1594F799B699583 /* Urbanist-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-Black.ttf"; path = "../src/assets/fonts/Urbanist-Black.ttf"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = kidsCase/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		82D3EAF456B24D8991BE830B /* Urbanist-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-LightItalic.ttf"; path = "../src/assets/fonts/Urbanist-LightItalic.ttf"; sourceTree = "<group>"; };
+		867588243B22490B96A3E471 /* Urbanist-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-Italic.ttf"; path = "../src/assets/fonts/Urbanist-Italic.ttf"; sourceTree = "<group>"; };
+		89774974B0774CD9BA27DD03 /* Urbanist-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-ExtraLight.ttf"; path = "../src/assets/fonts/Urbanist-ExtraLight.ttf"; sourceTree = "<group>"; };
+		A41719B2054A4D4F98B7368F /* Urbanist-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-Regular.ttf"; path = "../src/assets/fonts/Urbanist-Regular.ttf"; sourceTree = "<group>"; };
+		B01A96200FAC4972BD5C502F /* Urbanist-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-SemiBold.ttf"; path = "../src/assets/fonts/Urbanist-SemiBold.ttf"; sourceTree = "<group>"; };
+		BC949B937D4E485995E8844F /* Urbanist-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-Bold.ttf"; path = "../src/assets/fonts/Urbanist-Bold.ttf"; sourceTree = "<group>"; };
+		C47107C349A6479EA6FEA60E /* Urbanist-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-BlackItalic.ttf"; path = "../src/assets/fonts/Urbanist-BlackItalic.ttf"; sourceTree = "<group>"; };
+		C5BBF7383CB24E089BE012F7 /* Urbanist-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/Urbanist-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
+		D158300DD3834CC6A22A5B57 /* Urbanist-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-ThinItalic.ttf"; path = "../src/assets/fonts/Urbanist-ThinItalic.ttf"; sourceTree = "<group>"; };
+		D3C06CE590E146FD9B073523 /* Urbanist-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-Medium.ttf"; path = "../src/assets/fonts/Urbanist-Medium.ttf"; sourceTree = "<group>"; };
+		F799068B1F1E48219F567CE5 /* Urbanist-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-ExtraBold.ttf"; path = "../src/assets/fonts/Urbanist-ExtraBold.ttf"; sourceTree = "<group>"; };
 		FA92B7A690B5F83131442633 /* Pods-kidsCase.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-kidsCase.debug.xcconfig"; path = "Target Support Files/Pods-kidsCase/Pods-kidsCase.debug.xcconfig"; sourceTree = "<group>"; };
+		FEFDECC1C33A4F0782726618 /* Urbanist-ExtraLightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 532195181097; includeInIndex = 0; lastKnownFileType = unknown; name = "Urbanist-ExtraLightItalic.ttf"; path = "../src/assets/fonts/Urbanist-ExtraLightItalic.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,6 +112,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				E4F2BE58D89B971A1F6D63CD /* Pods */,
+				E9190EEDCAA4425CAF66914A /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -96,8 +133,32 @@
 				FA92B7A690B5F83131442633 /* Pods-kidsCase.debug.xcconfig */,
 				4F7E35AC3DBF87D30BD4F827 /* Pods-kidsCase.release.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		E9190EEDCAA4425CAF66914A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BC949B937D4E485995E8844F /* Urbanist-Bold.ttf */,
+				A41719B2054A4D4F98B7368F /* Urbanist-Regular.ttf */,
+				82D3EAF456B24D8991BE830B /* Urbanist-LightItalic.ttf */,
+				FEFDECC1C33A4F0782726618 /* Urbanist-ExtraLightItalic.ttf */,
+				C5BBF7383CB24E089BE012F7 /* Urbanist-ExtraBoldItalic.ttf */,
+				229E5356A79A471095E93EBC /* Urbanist-Thin.ttf */,
+				6C2DFCD73F054BB19D7F548C /* Urbanist-MediumItalic.ttf */,
+				B01A96200FAC4972BD5C502F /* Urbanist-SemiBold.ttf */,
+				867588243B22490B96A3E471 /* Urbanist-Italic.ttf */,
+				7892C6EFB1594F799B699583 /* Urbanist-Black.ttf */,
+				C47107C349A6479EA6FEA60E /* Urbanist-BlackItalic.ttf */,
+				39C40AC5CFA64FB986AAF301 /* Urbanist-Light.ttf */,
+				5762CCCCA3BA414F9AA9C4B5 /* Urbanist-SemiBoldItalic.ttf */,
+				3B8C95D5ABB74563AFED971B /* Urbanist-BoldItalic.ttf */,
+				F799068B1F1E48219F567CE5 /* Urbanist-ExtraBold.ttf */,
+				D3C06CE590E146FD9B073523 /* Urbanist-Medium.ttf */,
+				89774974B0774CD9BA27DD03 /* Urbanist-ExtraLight.ttf */,
+				D158300DD3834CC6A22A5B57 /* Urbanist-ThinItalic.ttf */,
+			);
+			name = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -163,6 +224,24 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				2A071945389F939A7D80187D /* PrivacyInfo.xcprivacy in Resources */,
+				81FBE11E61234CFCAD080DBE /* Urbanist-Bold.ttf in Resources */,
+				1F7AB846609A4B7C86F6F1A3 /* Urbanist-Regular.ttf in Resources */,
+				F14D01B2950A475287F764B2 /* Urbanist-LightItalic.ttf in Resources */,
+				1B541630242143018BFB3DF7 /* Urbanist-ExtraLightItalic.ttf in Resources */,
+				6E97071C9FCA42D7B67001F0 /* Urbanist-ExtraBoldItalic.ttf in Resources */,
+				63117FD136A5476885D8132D /* Urbanist-Thin.ttf in Resources */,
+				A13707C2B6DF492F8555DC16 /* Urbanist-MediumItalic.ttf in Resources */,
+				28C1BC41F580498E9CF00B15 /* Urbanist-SemiBold.ttf in Resources */,
+				FEF64DE1448B4F91B28CD717 /* Urbanist-Italic.ttf in Resources */,
+				677CCF032F5E47C1A13E7727 /* Urbanist-Black.ttf in Resources */,
+				6D228264873C4B7B941379BC /* Urbanist-BlackItalic.ttf in Resources */,
+				6A5A4F8F86B54E549EEA174A /* Urbanist-Light.ttf in Resources */,
+				88996175F3B64F67BA9D7C43 /* Urbanist-SemiBoldItalic.ttf in Resources */,
+				BCBB280188734D51B25BD44B /* Urbanist-BoldItalic.ttf in Resources */,
+				22ECA859C03348D48E3DF837 /* Urbanist-ExtraBold.ttf in Resources */,
+				CE42158CB4204154AA043C96 /* Urbanist-Medium.ttf in Resources */,
+				10C327A0D492464C8F169AC3 /* Urbanist-ExtraLight.ttf in Resources */,
+				CDA43085EB3442AFB1B7B55F /* Urbanist-ThinItalic.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -263,6 +342,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = FACGCHLT4W;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = kidsCase/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
@@ -293,6 +373,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = FACGCHLT4W;
 				INFOPLIST_FILE = kidsCase/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -492,9 +573,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCSwiftPackageProductDependency section */
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 83CBB9F71A601CBA00E9B192 /* Project object */;
 }
