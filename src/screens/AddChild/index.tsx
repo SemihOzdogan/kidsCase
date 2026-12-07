@@ -8,20 +8,31 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import childrenMock from '../../mock-data/children.json';
 import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import {
+  getAvailableToAddChildren,
+  type CandidateChild,
+} from '../../services';
 import { styles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'AddChild'>;
-type Candidate = (typeof childrenMock.availableToAddChildren)[number];
 
 export function AddChild({ navigation }: Props) {
-  const [selected, setSelected] = useState<Candidate | null>(null);
-  const [result, setResult] = useState<Candidate | null>(null);
+  const {
+    data: candidates,
+    loading,
+    error,
+    reload,
+  } = useServiceQuery(() => getAvailableToAddChildren(), []);
+  const [selected, setSelected] = useState<CandidateChild | null>(null);
+  const [result, setResult] = useState<CandidateChild | null>(null);
 
   function confirm() {
     if (!selected) {
@@ -38,6 +49,19 @@ export function AddChild({ navigation }: Props) {
     }
   }
 
+  if (loading || error || !candidates) {
+    return (
+      <View style={styles.page}>
+        <ScreenHeader title="Çocuk Ekle" onBack={() => navigation.goBack()} />
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.page}>
       <StatusBar barStyle="dark-content" />
@@ -47,7 +71,7 @@ export function AddChild({ navigation }: Props) {
         simüle edilir.
       </Text>
       <FlatList
-        data={childrenMock.availableToAddChildren}
+        data={candidates}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => {
@@ -131,4 +155,3 @@ export function AddChild({ navigation }: Props) {
     </View>
   );
 }
-

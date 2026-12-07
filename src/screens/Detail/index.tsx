@@ -2,21 +2,37 @@ import React from 'react';
 import { ScrollView, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  formatAmount,
-  formatDay,
-  transactions,
-} from '../../../transactions';
+import { formatAmount, formatDay } from '../../../transactions';
 import { Text } from '../../components/AppText';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import { getTransactionById } from '../../services';
 import { styles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Detail'>;
 
 export function Detail({ route }: Props) {
-  const item = transactions.find(
-    record => record.id === route.params.transactionId,
-  );
+  const transactionId = route.params.transactionId;
+  const {
+    data: item,
+    loading,
+    error,
+    reload,
+  } = useServiceQuery(() => getTransactionById(transactionId), [transactionId]);
+
+  if (loading || error) {
+    return (
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.page}>
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+      </SafeAreaView>
+    );
+  }
 
   if (!item) {
     return <Text style={styles.value}>İşlem bulunamadı.</Text>;
@@ -50,4 +66,3 @@ export function Detail({ route }: Props) {
     </SafeAreaView>
   );
 }
-

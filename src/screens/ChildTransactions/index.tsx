@@ -6,22 +6,30 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import transactionsMock from '../../mock-data/transactions.json';
 import { formatAmount, formatDay } from '../../../transactions';
 import { Text } from '../../components/AppText';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import { getChildTransactions } from '../../services';
 import { styles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'ChildTransactions'>;
 type FilterKey = 'ALL' | 'EXPENSE' | 'INCOME' | 'PENDING_APPROVAL';
 
 export function ChildTransactions({ navigation, route }: Props) {
-  const group =
-    transactionsMock.transactionsByChild[
-      route.params.childId as keyof typeof transactionsMock.transactionsByChild
-    ];
+  const childId = route.params.childId;
+  const {
+    data: group,
+    loading,
+    error,
+    reload,
+  } = useServiceQuery(() => getChildTransactions(childId), [childId]);
+  const [filter, setFilter] = useState<FilterKey>('ALL');
+
   const emptyState =
     group && 'emptyState' in group
       ? (
@@ -34,7 +42,6 @@ export function ChildTransactions({ navigation, route }: Props) {
           }
         ).emptyState
       : undefined;
-  const [filter, setFilter] = useState<FilterKey>('ALL');
 
   const items = useMemo(() => {
     const list = group?.items ?? [];
@@ -46,6 +53,22 @@ export function ChildTransactions({ navigation, route }: Props) {
     }
     return list.filter(item => item.type === filter);
   }, [filter, group]);
+
+  if (loading || error) {
+    return (
+      <View style={styles.page}>
+        <ScreenHeader
+          title="Hesap Hareketleri"
+          onBack={() => navigation.goBack()}
+        />
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.page}>
@@ -144,4 +167,3 @@ export function ChildTransactions({ navigation, route }: Props) {
     </View>
   );
 }
-

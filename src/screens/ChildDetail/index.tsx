@@ -7,28 +7,44 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import childrenMock from '../../mock-data/children.json';
 import { formatBalance } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import { getChildById, getChildDetailMeta } from '../../services';
 import { styles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'ChildDetail'>;
 
-const accountActions = [
-  { key: 'transactions', label: 'Hesap Hareketleri' },
-  { key: 'permissions', label: 'Limit ve Yetki İşlemleri' },
-  { key: 'physical', label: 'Fiziki Kart Kayıp / Çalıntı / İptal' },
-  { key: 'virtual', label: 'Sanal Kart İptal' },
-] as const;
-
 export function ChildDetail({ navigation, route }: Props) {
-  const child = childrenMock.registeredChildren.find(
-    item => item.id === route.params.childId,
-  );
+  const childId = route.params.childId;
+  const { data, loading, error, reload } = useServiceQuery(async () => {
+    const [child, meta] = await Promise.all([
+      getChildById(childId),
+      getChildDetailMeta(),
+    ]);
+    return { child, meta };
+  }, [childId]);
+
+  if (loading || error || !data) {
+    return (
+      <View style={styles.page}>
+        <ScreenHeader title="Çocuk Detayı" onBack={() => navigation.goBack()} />
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+      </View>
+    );
+  }
+
+  const { child, meta } = data;
 
   if (!child) {
     return (
@@ -39,10 +55,10 @@ export function ChildDetail({ navigation, route }: Props) {
     );
   }
 
-  const childId = child.id;
   const iban = child.account.iban.replace(/(.{4})/g, '$1 ').trim();
+  const accountActions = meta.accountActions;
 
-  function onAction(key: (typeof accountActions)[number]['key']) {
+  function onAction(key: string) {
     if (key === 'transactions') {
       navigation.navigate('ChildTransactions', { childId });
       return;
@@ -87,10 +103,16 @@ export function ChildDetail({ navigation, route }: Props) {
 
         <Text style={styles.sectionLabel}>Finansal Ayarlar</Text>
         <View style={styles.group}>
-          <Pressable accessibilityRole="button" style={styles.row}>
-            <Text style={styles.rowLabel}>Hemen Para Gönder</Text>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
+          {meta.financialActions.map(action => (
+            <Pressable
+              key={action.key}
+              accessibilityRole="button"
+              style={styles.row}
+            >
+              <Text style={styles.rowLabel}>{action.label}</Text>
+              <Text style={styles.chevron}>›</Text>
+            </Pressable>
+          ))}
         </View>
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={styles.footer}>
@@ -103,4 +125,3 @@ export function ChildDetail({ navigation, route }: Props) {
     </View>
   );
 }
-

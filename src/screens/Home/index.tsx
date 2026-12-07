@@ -9,26 +9,32 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import childrenMock from '../../mock-data/children.json';
-import { hasRegisteredChildren } from '../../mock-data/family';
 import {
   formatAmount,
   formatBalance,
   formatDay,
-  transactions,
 } from '../../../transactions';
 import { BottomNav } from '../../components/BottomNav';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { PromoSlider } from '../../components/PromoSlider';
 import { Text } from '../../components/AppText';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import { ms } from '../../layout';
 import type { KidsStackParamList } from '../../navigation/types';
+import {
+  getHomeQuickActions,
+  getParentInfo,
+  getPromoSlides,
+  getTransactions,
+  hasRegisteredChildren,
+} from '../../services';
 import { copyText } from '../../utils/clipboard';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Home'>;
 type CopiedField = 'kliq' | 'iban' | null;
 
-const { parentInfo } = childrenMock;
 const HOME_SIDE_PADDING = 16;
 const PROMO_SIDE_INSET = 7;
 const COPY_FEEDBACK_MS = 1400;
@@ -43,6 +49,24 @@ export function Home({ navigation }: Props) {
   const [copiedField, setCopiedField] = useState<CopiedField>(null);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const { data, loading, error, reload } = useServiceQuery(async () => {
+    const [parentInfo, transactions, promoSlides, quickActions, hasChildren] =
+      await Promise.all([
+        getParentInfo(),
+        getTransactions(),
+        getPromoSlides(),
+        getHomeQuickActions(),
+        hasRegisteredChildren(),
+      ]);
+    return {
+      parentInfo,
+      transactions,
+      promoSlides,
+      quickActions,
+      hasChildren,
+    };
+  }, []);
+
   useEffect(() => {
     return () => {
       if (copyResetRef.current) {
@@ -50,6 +74,25 @@ export function Home({ navigation }: Props) {
       }
     };
   }, []);
+
+  if (loading || error || !data) {
+    return (
+      <View style={styles.homePage}>
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+        <BottomNav
+          active="Home"
+          onNavigate={route => navigation.navigate(route)}
+        />
+      </View>
+    );
+  }
+
+  const { parentInfo, transactions, promoSlides, quickActions, hasChildren } =
+    data;
 
   const completedTransactions = transactions.filter(
     item => item.status === 'COMPLETED',
@@ -179,12 +222,7 @@ export function Home({ navigation }: Props) {
 
           <View style={[styles.homeContent, { paddingHorizontal: pagePad }]}>
             <View style={styles.quickActions}>
-              {[
-                { label: 'Yükle', icon: '+' },
-                { label: 'Gönder', icon: '↑' },
-                { label: 'İste', icon: '↓' },
-                { label: 'Öde', icon: '−' },
-              ].map(action => (
+              {quickActions.map(action => (
                 <View key={action.label} style={styles.quickAction}>
                   <Text style={styles.quickIconText}>{action.icon}</Text>
                   <Text style={styles.quickLabel} numberOfLines={1}>
@@ -195,11 +233,10 @@ export function Home({ navigation }: Props) {
             </View>
 
             <PromoSlider
+              slides={promoSlides}
               sideInset={PROMO_SIDE_INSET}
               onPressSlide={() =>
-                navigation.navigate(
-                  hasRegisteredChildren() ? 'FamilyList' : 'Onboarding',
-                )
+                navigation.navigate(hasChildren ? 'FamilyList' : 'Onboarding')
               }
             />
 
@@ -275,4 +312,3 @@ export function Home({ navigation }: Props) {
     </View>
   );
 }
-

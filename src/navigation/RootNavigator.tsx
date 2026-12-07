@@ -82,7 +82,7 @@ export function RootNavigator() {
           <Stack.Screen
             name="Notifications"
             component={Notifications}
-            options={{ title: 'Bildirimler' }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Onboarding"

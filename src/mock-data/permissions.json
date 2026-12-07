@@ -1,4 +1,9 @@
 {
+  "segmentTabs": [
+    { "id": "ACCOUNT_PERMISSIONS", "label": "Cüzdan" },
+    { "id": "CARD_PERMISSIONS", "label": "Fiziksel Kart" },
+    { "id": "VIRTUAL_CARD", "label": "Sanal Kart" }
+  ],
   "permissionsByChild": {
     "chd_101": {
       "childId": "chd_101",

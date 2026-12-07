@@ -7,7 +7,11 @@ import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { OperationsMenu } from '../src/components/OperationsMenu';
 import childrenMock from '../src/mock-data/children.json';
-import { transactions } from '../transactions';
+import operationsMock from '../src/mock-data/operations.json';
+import {
+  getParentInfo,
+  getTransactions,
+} from '../src/services';
 
 test('renders correctly', async () => {
   await ReactTestRenderer.act(() => {
@@ -15,12 +19,18 @@ test('renders correctly', async () => {
   });
 });
 
-test('builds the home summary from mock data', () => {
+test('builds the home summary from mock service data', async () => {
+  const [parentInfo, transactions] = await Promise.all([
+    getParentInfo(),
+    getTransactions(),
+  ]);
   const pendingApprovals = transactions.filter(
     item => item.status === 'PENDING_APPROVAL',
   );
-  expect(childrenMock.parentInfo.totalBalance).toBe(255500);
-  expect(childrenMock.parentInfo.formattedTotalBalance).toBe('255.500,00 TL');
+  expect(parentInfo.totalBalance).toBe(childrenMock.parentInfo.totalBalance);
+  expect(parentInfo.formattedTotalBalance).toBe(
+    childrenMock.parentInfo.formattedTotalBalance,
+  );
   expect(pendingApprovals).toHaveLength(2);
   expect(
     pendingApprovals.reduce(
@@ -33,7 +43,9 @@ test('builds the home summary from mock data', () => {
 test('renders the designed operations menu', async () => {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
-    renderer = ReactTestRenderer.create(<OperationsMenu />);
+    renderer = ReactTestRenderer.create(
+      <OperationsMenu items={operationsMock.items as never} />,
+    );
   });
 
   for (const label of [
@@ -47,6 +59,8 @@ test('renders the designed operations menu', async () => {
     'Ödeme Yap',
     'Sıkça Sorulan Sorular',
   ]) {
-    expect(renderer.root.findAllByProps({ children: label }).length).toBeGreaterThan(0);
+    expect(
+      renderer.root.findAllByProps({ children: label }).length,
+    ).toBeGreaterThan(0);
   }
 });

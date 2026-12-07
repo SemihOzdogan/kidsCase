@@ -11,15 +11,17 @@ import { Text } from '../AppText';
 import { ms } from '../../layout';
 import { PromoGradient } from './PromoGradient';
 import { PromoIllustration } from './PromoIllustration';
-import { PROMO_SLIDES } from './slides';
+import type { PromoSlide } from './slides';
 import { createPromoSliderStyles } from './styles';
 
 type PromoSliderProps = {
+  slides: PromoSlide[];
   sideInset?: number;
   onPressSlide?: () => void;
 };
 
 export function PromoSlider({
+  slides,
   sideInset = 7,
   onPressSlide,
 }: PromoSliderProps) {
@@ -35,26 +37,27 @@ export function PromoSlider({
   const [promoPaused, setPromoPaused] = useState(false);
   const promoScrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const promoIndexRef = useRef(0);
+  const slideCount = slides.length;
 
   function onPromoScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    if (promoWidth <= 0) {
+    if (promoWidth <= 0 || slideCount === 0) {
       return;
     }
     const nextIndex = Math.round(
       event.nativeEvent.contentOffset.x / promoWidth,
     );
-    const clamped = Math.max(0, Math.min(nextIndex, PROMO_SLIDES.length - 1));
+    const clamped = Math.max(0, Math.min(nextIndex, slideCount - 1));
     promoIndexRef.current = clamped;
     setPromoIndex(clamped);
   }
 
   useEffect(() => {
-    if (promoPaused || promoWidth <= 0) {
+    if (promoPaused || promoWidth <= 0 || slideCount === 0) {
       return;
     }
 
     const timer = setInterval(() => {
-      const nextIndex = (promoIndexRef.current + 1) % PROMO_SLIDES.length;
+      const nextIndex = (promoIndexRef.current + 1) % slideCount;
       promoIndexRef.current = nextIndex;
       setPromoIndex(nextIndex);
       promoScrollRef.current?.scrollTo({
@@ -64,7 +67,11 @@ export function PromoSlider({
     }, 5000);
 
     return () => clearInterval(timer);
-  }, [promoPaused, promoWidth]);
+  }, [promoPaused, promoWidth, slideCount]);
+
+  if (slideCount === 0) {
+    return null;
+  }
 
   return (
     <>
@@ -104,7 +111,7 @@ export function PromoSlider({
           }}
           scrollEventThrottle={16}
         >
-          {PROMO_SLIDES.map(slide => (
+          {slides.map(slide => (
             <View
               key={slide.id}
               style={[styles.card, { width: promoWidth || windowWidth }]}
@@ -142,7 +149,7 @@ export function PromoSlider({
         </ScrollView>
       </View>
       <View style={styles.dots}>
-        {PROMO_SLIDES.map((slide, index) => (
+        {slides.map((slide, index) => (
           <View
             key={slide.id}
             style={[styles.dot, index === promoIndex && styles.activeDot]}

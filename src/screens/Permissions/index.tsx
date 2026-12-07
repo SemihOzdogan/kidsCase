@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -9,52 +9,74 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import permissionsMock from '../../mock-data/permissions.json';
 import { Text, TextInput } from '../../components/AppText';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import { getPermissionsData } from '../../services';
+import type { PermissionSegmentTab } from '../../services';
 import { styles, switchColors } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Permissions'>;
-type TabId = 'ACCOUNT_PERMISSIONS' | 'CARD_PERMISSIONS' | 'VIRTUAL_CARD';
-
-const tabLabels: { id: TabId; label: string }[] = [
-  { id: 'ACCOUNT_PERMISSIONS', label: 'Cüzdan' },
-  { id: 'CARD_PERMISSIONS', label: 'Fiziksel Kart' },
-  { id: 'VIRTUAL_CARD', label: 'Sanal Kart' },
-];
+type TabId = PermissionSegmentTab['id'];
 
 export function Permissions({ navigation, route }: Props) {
-  const source =
-    permissionsMock.permissionsByChild[
-      route.params.childId as keyof typeof permissionsMock.permissionsByChild
-    ];
+  const childId = route.params.childId;
+  const { data, loading, error, reload } = useServiceQuery(async () => {
+    const permissionsData = await getPermissionsData();
+    const source =
+      permissionsData.permissionsByChild[
+        childId as keyof typeof permissionsData.permissionsByChild
+      ] ?? null;
+    return {
+      source,
+      tabLabels: permissionsData.segmentTabs,
+    };
+  }, [childId]);
+
   const [activeTab, setActiveTab] = useState<TabId>('ACCOUNT_PERMISSIONS');
   const [dirty, setDirty] = useState(false);
-  const [enabledMap, setEnabledMap] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    source?.tabs.forEach(tab => {
-      initial[tab.masterToggle.id] = tab.masterToggle.isEnabled;
-      tab.permissions.forEach(permission => {
-        initial[permission.id] = permission.isEnabled;
-      });
-    });
-    return initial;
-  });
+  const [enabledMap, setEnabledMap] = useState<Record<string, boolean>>({});
   const [limits, setLimits] = useState<Record<string, string>>({
     perm_money_transfer: '1.000.000,00',
   });
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    if (loading) {
+      setHydrated(false);
+      return;
+    }
+    if (!data || hydrated) {
+      return;
+    }
+    if (data.source) {
+      const initial: Record<string, boolean> = {};
+      data.source.tabs.forEach(tab => {
+        initial[tab.masterToggle.id] = tab.masterToggle.isEnabled;
+        tab.permissions.forEach(permission => {
+          initial[permission.id] = permission.isEnabled;
+        });
+      });
+      setEnabledMap(initial);
+    }
+    setHydrated(true);
+  }, [data, hydrated, loading]);
 
   const tabContent = useMemo(() => {
-    if (!source) {
+    if (!data?.source) {
       return null;
     }
     if (activeTab === 'VIRTUAL_CARD') {
-      return source.tabs.find(tab => tab.tabId === 'CARD_PERMISSIONS') ?? null;
+      return (
+        data.source.tabs.find(tab => tab.tabId === 'CARD_PERMISSIONS') ?? null
+      );
     }
-    return source.tabs.find(tab => tab.tabId === activeTab) ?? null;
-  }, [activeTab, source]);
+    return data.source.tabs.find(tab => tab.tabId === activeTab) ?? null;
+  }, [activeTab, data]);
 
   function toggle(id: string, next: boolean, warning?: string) {
     if (next && warning) {
@@ -75,7 +97,7 @@ export function Permissions({ navigation, route }: Props) {
   }
 
   function save() {
-    const modal = source?.notifications.saveConfirmationModal;
+    const modal = data?.source?.notifications.saveConfirmationModal;
     Alert.alert(
       modal?.title ?? 'Kaydet',
       modal?.description ?? 'Değişiklikler uygulanacak.',
@@ -89,14 +111,33 @@ export function Permissions({ navigation, route }: Props) {
           onPress: () => {
             setDirty(false);
             Alert.alert(
-              source?.notifications.saveSuccessToast.title ?? 'Kaydedildi',
-              source?.notifications.saveSuccessToast.message,
+              data?.source?.notifications.saveSuccessToast.title ??
+                'Kaydedildi',
+              data?.source?.notifications.saveSuccessToast.message,
             );
           },
         },
       ],
     );
   }
+
+  if (loading || error || !data || !hydrated) {
+    return (
+      <View style={styles.page}>
+        <ScreenHeader
+          title="Limit ve Yetki İşlemleri"
+          onBack={() => navigation.goBack()}
+        />
+        {loading || (!error && !hydrated) ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+      </View>
+    );
+  }
+
+  const { source, tabLabels } = data;
 
   if (!source || !tabContent) {
     return (
@@ -247,4 +288,3 @@ export function Permissions({ navigation, route }: Props) {
     </View>
   );
 }
-

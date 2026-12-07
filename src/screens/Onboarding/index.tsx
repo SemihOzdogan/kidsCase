@@ -13,11 +13,14 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import onboardingMock from '../../mock-data/onboarding.json';
 import { Text } from '../../components/AppText';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import { getOnboarding } from '../../services';
 import { colors } from '../../theme';
 import { createStyles } from './styles';
 
@@ -37,9 +40,28 @@ export function Onboarding({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(width), [width]);
   const [tab, setTab] = useState<TabKey>('family');
-  const content =
-    onboardingMock.tabs.find(item => item.id === tab) ?? onboardingMock.tabs[0];
+  const {
+    data: onboarding,
+    loading,
+    error,
+    reload,
+  } = useServiceQuery(() => getOnboarding(), []);
   const headerOffset = insets.top + HEADER_BAR_HEIGHT;
+
+  if (loading || error || !onboarding) {
+    return (
+      <View style={styles.page}>
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+      </View>
+    );
+  }
+
+  const content =
+    onboarding.tabs.find(item => item.id === tab) ?? onboarding.tabs[0];
 
   return (
     <View style={styles.page}>
@@ -91,13 +113,12 @@ export function Onboarding({ navigation }: Props) {
               resizeMode="contain"
             />
             <Text style={styles.emptyTitle}>
-              {onboardingMock.emptyState.title}
+              {onboarding.emptyState.title}
             </Text>
             <Text style={styles.emptyCopy}>
-              {onboardingMock.emptyState.description}
+              {onboarding.emptyState.description}
             </Text>
           </View>
-
         </ScrollView>
       </View>
 
@@ -111,7 +132,7 @@ export function Onboarding({ navigation }: Props) {
 
       <SafeAreaView edges={['bottom']} style={styles.footerBar}>
         <PrimaryButton
-          label={onboardingMock.ctaText}
+          label={onboarding.ctaText}
           onPress={() => navigation.navigate('AddChild')}
         />
       </SafeAreaView>

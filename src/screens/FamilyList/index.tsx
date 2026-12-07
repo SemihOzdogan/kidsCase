@@ -8,16 +8,20 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  canAddMoreChildren,
-  getRegisteredChildren,
-} from '../../mock-data/family';
 import { formatBalance } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import {
+  canAddMoreChildren,
+  getOnboarding,
+  getRegisteredChildren,
+} from '../../services';
 import { styles } from './styles';
 
 const emptyFamilyAvatarArt = require('../../assets/images/emptyFamilyAvatar.png');
@@ -25,8 +29,29 @@ const emptyFamilyAvatarArt = require('../../assets/images/emptyFamilyAvatar.png'
 type Props = NativeStackScreenProps<KidsStackParamList, 'FamilyList'>;
 
 export function FamilyList({ navigation }: Props) {
-  const children = getRegisteredChildren();
-  const canAddMore = canAddMoreChildren();
+  const { data, loading, error, reload } = useServiceQuery(async () => {
+    const [children, canAddMore, onboarding] = await Promise.all([
+      getRegisteredChildren(),
+      canAddMoreChildren(),
+      getOnboarding(),
+    ]);
+    return { children, canAddMore, onboarding };
+  }, []);
+
+  if (loading || error || !data) {
+    return (
+      <View style={styles.page}>
+        <ScreenHeader title="Kliq Ailem" onBack={() => navigation.goBack()} />
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+      </View>
+    );
+  }
+
+  const { children, canAddMore, onboarding } = data;
 
   return (
     <View style={styles.page}>
@@ -50,10 +75,11 @@ export function FamilyList({ navigation }: Props) {
               style={styles.emptyArt}
               resizeMode="contain"
             />
-            <Text style={styles.emptyTitle}>Henüz Aile Üyesi Eklemedin</Text>
+            <Text style={styles.emptyTitle}>
+              {onboarding.emptyState.title}
+            </Text>
             <Text style={styles.emptyCopy}>
-              Velisi/vasisi olduğun 18 yaşından küçük Kliq Ailem üyeleri burada
-              listelenecek.
+              {onboarding.emptyState.description}
             </Text>
           </View>
         }
@@ -78,7 +104,7 @@ export function FamilyList({ navigation }: Props) {
       />
       <SafeAreaView edges={['bottom']} style={styles.footer}>
         <PrimaryButton
-          label="Kliq Aileme Ekle"
+          label={onboarding.ctaText}
           disabled={!canAddMore}
           onPress={() => navigation.navigate('AddChild')}
         />

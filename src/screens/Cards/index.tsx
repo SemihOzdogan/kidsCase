@@ -1,24 +1,53 @@
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getRegisteredChildren } from '../../mock-data/family';
 import { formatBalance } from '../../../transactions';
 import { BottomNav } from '../../components/BottomNav';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { Text } from '../../components/AppText';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import { getRegisteredChildren } from '../../services';
 import { styles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Cards'>;
 
 export function Cards({ navigation }: Props) {
-  const children = getRegisteredChildren();
+  const {
+    data: children,
+    loading,
+    error,
+    reload,
+  } = useServiceQuery(() => getRegisteredChildren(), []);
+
+  if (loading || error || !children) {
+    return (
+      <View style={styles.page}>
+        <CardsHeader />
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+        <BottomNav
+          active="Cards"
+          onNavigate={route => navigation.navigate(route)}
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={['left', 'right', 'top']} style={styles.body}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.pageHeading}>Kartlarım</Text>
+      <View style={styles.body}>
+        <CardsHeader />
+        <ScrollView
+          style={styles.list}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
           {children.length === 0 ? (
             <View style={styles.empty}>
               <Text style={styles.emptyTitle}>Henüz kart yok</Text>
@@ -46,11 +75,22 @@ export function Cards({ navigation }: Props) {
             ))
           )}
         </ScrollView>
-      </SafeAreaView>
-      <BottomNav
-        active="Cards"
-        onNavigate={route => navigation.navigate(route)}
-      />
+        <BottomNav
+          active="Cards"
+          onNavigate={route => navigation.navigate(route)}
+        />
+      </View>
     </View>
+  );
+}
+
+function CardsHeader() {
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.headerSafe}>
+      <StatusBar barStyle="light-content" />
+      <View style={styles.header}>
+        <Text style={styles.heading}>Kartlarım</Text>
+      </View>
+    </SafeAreaView>
   );
 }

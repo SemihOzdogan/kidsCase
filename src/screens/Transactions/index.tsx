@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FlatList,
   Modal,
@@ -8,33 +8,53 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  formatAmount,
-  formatDay,
-  transactions,
-} from '../../../transactions';
+import { formatAmount, formatDay } from '../../../transactions';
 import { BottomNav } from '../../components/BottomNav';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
 import { Text } from '../../components/AppText';
+import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
+import { getTransactionFilterTypes, getTransactions } from '../../services';
 import { styles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Transactions'>;
 
-const types = ['Tümü', 'Para girişi', 'Harcama'] as const;
-type Kind = (typeof types)[number];
-const days = [...new Set(transactions.map(item => item.day))].sort().reverse();
-
 export function Transactions({ navigation }: Props) {
-  const [kind, setKind] = useState<Kind>('Tümü');
+  const { data, loading, error, reload } = useServiceQuery(async () => {
+    const [transactions, filterTypes] = await Promise.all([
+      getTransactions(),
+      getTransactionFilterTypes(),
+    ]);
+    return { transactions, filterTypes };
+  }, []);
+  const [kind, setKind] = useState('Tümü');
   const [day, setDay] = useState('');
   const [picker, setPicker] = useState<'kind' | 'day' | null>(null);
   const [draft, setDraft] = useState('');
 
-  const visible = transactions.filter(
-    item =>
-      (!day || item.day === day) &&
-      (kind === 'Tümü' ||
-        (kind === 'Harcama' ? item.amountInKurus < 0 : item.amountInKurus > 0)),
+  const transactions = data?.transactions;
+  const types = data?.filterTypes ?? ['Tümü'];
+
+  const days = useMemo(
+    () =>
+      [...new Set((transactions ?? []).map(item => item.day))]
+        .sort()
+        .reverse(),
+    [transactions],
+  );
+
+  const visible = useMemo(
+    () =>
+      (transactions ?? []).filter(
+        item =>
+          (!day || item.day === day) &&
+          (kind === 'Tümü' ||
+            (kind === 'Harcama'
+              ? item.amountInKurus < 0
+              : item.amountInKurus > 0)),
+      ),
+    [transactions, day, kind],
   );
 
   function openPicker(field: 'kind' | 'day') {
@@ -49,6 +69,22 @@ export function Transactions({ navigation }: Props) {
       setKind(types.find(value => value === draft) ?? 'Tümü');
     }
     setPicker(null);
+  }
+
+  if (loading || error || !data || !transactions) {
+    return (
+      <View style={styles.page}>
+        {loading ? (
+          <LoadingState />
+        ) : (
+          <ErrorState error={error} onRetry={reload} />
+        )}
+        <BottomNav
+          active="History"
+          onNavigate={route => navigation.navigate(route)}
+        />
+      </View>
+    );
   }
 
   return (
@@ -176,4 +212,3 @@ export function Transactions({ navigation }: Props) {
     </View>
   );
 }
-

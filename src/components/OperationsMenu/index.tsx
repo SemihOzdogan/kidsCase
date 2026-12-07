@@ -1,19 +1,17 @@
 import React from 'react';
 import { FlatList, Pressable, StatusBar, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  OPERATION_ITEMS,
-  type OperationKind,
-} from '../../constants/operations';
+import type { OperationItem, OperationKind } from '../../constants/operations';
 import { Text } from '../AppText';
 import { OperationIcon } from '../OperationIcon';
 import { styles } from './styles';
 
 type OperationsMenuProps = {
+  items: OperationItem[];
   onSelect?: (kind: OperationKind) => void;
 };
 
-export function OperationsMenu({ onSelect }: OperationsMenuProps) {
+export function OperationsMenu({ items, onSelect }: OperationsMenuProps) {
   return (
     <>
       <SafeAreaView
@@ -27,7 +25,7 @@ export function OperationsMenu({ onSelect }: OperationsMenuProps) {
       </SafeAreaView>
       <FlatList
         style={styles.operationsListView}
-        data={OPERATION_ITEMS}
+        data={items}
         keyExtractor={item => item.label}
         contentContainerStyle={styles.operationsList}
         showsVerticalScrollIndicator={false}
@@ -35,10 +33,10 @@ export function OperationsMenu({ onSelect }: OperationsMenuProps) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={item.label}
-            onPress={() => onSelect?.(item.kind)}
+            onPress={() => onSelect?.(item.kind as OperationKind)}
             style={styles.operationRow}
           >
-            <OperationIcon kind={item.kind} />
+            <OperationIcon kind={item.kind as OperationKind} />
             <Text style={styles.operationLabel}>{item.label}</Text>
             <View style={styles.operationSpacer} />
             {item.isNew ? (
@@ -53,4 +51,3 @@ export function OperationsMenu({ onSelect }: OperationsMenuProps) {
     </>
   );
 }
-

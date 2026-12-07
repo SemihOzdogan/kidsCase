@@ -1,0 +1,8 @@
+{
+  "quickActions": [
+    { "label": "Yükle", "icon": "+" },
+    { "label": "Gönder", "icon": "↑" },
+    { "label": "İste", "icon": "↓" },
+    { "label": "Öde", "icon": "−" }
+  ]
+}

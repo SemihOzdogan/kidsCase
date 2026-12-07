@@ -2,14 +2,35 @@ import { StyleSheet } from 'react-native';
 import { colors } from '../../theme';
 
 export const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.pageAlt },
-  body: { flex: 1 },
-  content: { padding: 16, paddingBottom: 24 },
-  pageHeading: {
-    color: colors.ink,
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: 16,
+  page: {
+    flex: 1,
+    backgroundColor: colors.pageAlt,
+  },
+  body: {
+    flex: 1,
+    backgroundColor: colors.pageAlt,
+  },
+  headerSafe: {
+    backgroundColor: colors.ink,
+  },
+  header: {
+    height: 62,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heading: {
+    color: colors.white,
+    fontSize: 22,
+    fontWeight: '600',
+  },
+  list: {
+    flex: 1,
+    backgroundColor: colors.pageAlt,
+  },
+  content: {
+    paddingHorizontal: 24,
+    paddingTop: 18,
+    paddingBottom: 12,
   },
   cardItem: {
     minHeight: 185,
