@@ -4,8 +4,7 @@ import { colors } from '../../theme';
 
 export function createStyles(windowWidth: number) {
   const pad = ms(16, 0.5, windowWidth);
-  const pillHeight = ms(40, 0.35, windowWidth);
-  const pillWidth = ms(148, 0.35, windowWidth);
+  const pillHeight = ms(44, 0.35, windowWidth);
   // Android: elevated scroll children paint above absolute headers — keep cards flat
   const cardElevation = Platform.OS === 'android' ? 0 : 2;
 
@@ -24,11 +23,12 @@ export function createStyles(windowWidth: number) {
     },
     heroCard: {
       backgroundColor: colors.white,
-      borderRadius: 28,
-      paddingHorizontal: 18,
-      paddingTop: 16,
-      paddingBottom: 22,
+      borderRadius: 24,
+      paddingHorizontal: 20,
+      paddingTop: 20,
+      paddingBottom: 24,
       marginBottom: 18,
+      alignItems: 'center',
       shadowColor: colors.cardShadow,
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.05,
@@ -36,21 +36,20 @@ export function createStyles(windowWidth: number) {
       elevation: cardElevation,
     },
     heroArt: {
-      alignSelf: 'center',
-      width: '72%',
-      maxWidth: 240,
-      height: ms(168, 0.4, windowWidth),
-      marginBottom: 12,
+      width: '70%',
+      maxWidth: 220,
+      height: ms(210, 0.4, windowWidth),
+      marginBottom: 18,
     },
     segmentRow: {
-      alignSelf: 'center',
+      alignSelf: 'stretch',
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      marginBottom: 16,
+      marginBottom: 20,
     },
     segmentPill: {
-      width: pillWidth,
+      flex: 1,
       height: pillHeight,
       borderRadius: 999,
       alignItems: 'center',
@@ -75,14 +74,16 @@ export function createStyles(windowWidth: number) {
       lineHeight: 28,
       textAlign: 'center',
       marginBottom: 10,
-      paddingHorizontal: 6,
+      paddingHorizontal: 4,
+      alignSelf: 'stretch',
     },
     description: {
       color: '#6E7585',
       fontSize: 14,
       lineHeight: 21,
       textAlign: 'center',
-      paddingHorizontal: 4,
+      paddingHorizontal: 2,
+      alignSelf: 'stretch',
     },
     sectionLabel: {
       color: '#6E7585',
@@ -127,8 +128,8 @@ export function createStyles(windowWidth: number) {
       paddingTop: 10,
       paddingBottom: 8,
       backgroundColor: '#F4F5F8',
-      zIndex: 1,
-      elevation: 1,
+      zIndex: 200,
+      elevation: 8,
     },
   });
 }

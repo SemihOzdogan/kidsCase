@@ -1,4 +1,5 @@
-import { apiClient } from './apiClient';
+import { apiClient, artificialDelay } from './apiClient';
+import { registerChild as registerChildInStore } from './childrenStore';
 import type {
   CandidateChild,
   ChildDetailMeta,
@@ -66,13 +67,47 @@ export async function canAddMoreChildren(): Promise<boolean> {
 export async function getChildById(
   childId: string,
 ): Promise<RegisteredChild | null> {
-  const data = await fetchChildrenData();
-  return data.registeredChildren.find(child => child.id === childId) ?? null;
+  const children = await getRegisteredChildren();
+  return children.find(child => child.id === childId) ?? null;
 }
 
 export async function getAvailableToAddChildren(): Promise<CandidateChild[]> {
   const data = await fetchChildrenData();
   return data.availableToAddChildren;
+}
+
+function digitsOnly(value: string): string {
+  return value.replace(/\D/g, '');
+}
+
+/**
+ * Matches GSM + TCKN against mock candidates and returns the verification payload.
+ */
+export async function verifyFamilyMember(input: {
+  gsm: string;
+  tckn: string;
+}): Promise<CandidateChild | null> {
+  await artificialDelay();
+  const gsm = digitsOnly(input.gsm);
+  const tckn = digitsOnly(input.tckn);
+  const candidates = await getAvailableToAddChildren();
+  return (
+    candidates.find(candidate => {
+      const candidateGsm = digitsOnly(String(candidate.gsm ?? ''));
+      const candidateTckn = digitsOnly(
+        String(candidate.identityNumber ?? candidate.maskedIdentityNumber),
+      );
+      return candidateGsm === gsm && candidateTckn === tckn;
+    }) ?? null
+  );
+}
+
+/** Registers a SUCCESS candidate and enables the WITH_CHILDREN family scenario. */
+export async function registerChild(
+  candidateId: string,
+): Promise<RegisteredChild | null> {
+  await artificialDelay();
+  return registerChildInStore(candidateId);
 }
 
 export async function getChildDetailMeta(): Promise<ChildDetailMeta> {
@@ -82,26 +117,62 @@ export async function getChildDetailMeta(): Promise<ChildDetailMeta> {
 
 // ── Transactions ────────────────────────────────────────────────────
 
-function normalizeTransactions(
+function formatTransactionDateTime(iso: string): string {
+  const day = iso.slice(0, 10);
+  const time = iso.slice(11, 16);
+  const [year, month, date] = day.split('-');
+  return `${date}.${month}.${year} - ${time}`;
+}
+
+function mapTransactionItem(
+  item: {
+    id: string;
+    title: string;
+    category: string;
+    status: string;
+    amount: number;
+    date: string;
+    icon?: string;
+    categoryIcon?: string;
+    formattedDate?: string;
+  },
+  childId?: string,
+): NormalizedTransaction {
+  return {
+    id: item.id,
+    title: item.title,
+    category: item.category,
+    childId,
+    status: item.status,
+    day: item.date.slice(0, 10),
+    time: item.date.slice(11, 16),
+    amountInKurus: Math.round(item.amount * 100),
+    icon: item.icon ?? item.categoryIcon,
+    formattedDateTime:
+      item.formattedDate ?? formatTransactionDateTime(item.date),
+  };
+}
+
+function normalizeParentTransactions(
   data: TransactionsData,
 ): NormalizedTransaction[] {
+  const parentItems =
+    'parentTransactions' in data && Array.isArray(data.parentTransactions)
+      ? data.parentTransactions
+      : [];
+
+  if (parentItems.length > 0) {
+    return parentItems
+      .map(item => mapTransactionItem(item))
+      .sort((left, right) =>
+        `${right.day}T${right.time}`.localeCompare(`${left.day}T${left.time}`),
+      );
+  }
+
   return Object.values(data.transactionsByChild)
     .flatMap(group =>
-      group.items.map(item => ({
-        ...item,
-        childId: group.childId,
-      })),
+      group.items.map(item => mapTransactionItem(item, group.childId)),
     )
-    .map(item => ({
-      id: item.id,
-      title: item.title,
-      category: item.category,
-      childId: item.childId,
-      status: item.status,
-      day: item.date.slice(0, 10),
-      time: item.date.slice(11, 16),
-      amountInKurus: Math.round(item.amount * 100),
-    }))
     .sort((left, right) =>
       `${right.day}T${right.time}`.localeCompare(`${left.day}T${left.time}`),
     );
@@ -109,14 +180,37 @@ function normalizeTransactions(
 
 export async function getTransactions(): Promise<NormalizedTransaction[]> {
   const { data } = await apiClient.get<TransactionsData>('/transactions');
-  return normalizeTransactions(data);
+  return normalizeParentTransactions(data);
+}
+
+function normalizeAllTransactions(
+  data: TransactionsData,
+): NormalizedTransaction[] {
+  const parent = normalizeParentTransactions(data);
+  const byChild = Object.values(data.transactionsByChild).flatMap(group =>
+    group.items.map(item => mapTransactionItem(item, group.childId)),
+  );
+
+  const seen = new Set<string>();
+  const merged: NormalizedTransaction[] = [];
+  for (const item of [...parent, ...byChild]) {
+    if (seen.has(item.id)) {
+      continue;
+    }
+    seen.add(item.id);
+    merged.push(item);
+  }
+  return merged;
 }
 
 export async function getTransactionById(
   transactionId: string,
 ): Promise<NormalizedTransaction | null> {
-  const transactions = await getTransactions();
-  return transactions.find(item => item.id === transactionId) ?? null;
+  const { data } = await apiClient.get<TransactionsData>('/transactions');
+  return (
+    normalizeAllTransactions(data).find(item => item.id === transactionId) ??
+    null
+  );
 }
 
 export async function getChildTransactions(
@@ -127,7 +221,19 @@ export async function getChildTransactions(
     data.transactionsByChild[
       childId as keyof TransactionsData['transactionsByChild']
     ];
-  return group ?? null;
+  if (group) {
+    return group;
+  }
+
+  // Newly registered children start with the empty transactions template.
+  const emptyTemplate = data.transactionsByChild.chd_102;
+  if (!emptyTemplate) {
+    return null;
+  }
+  return {
+    ...emptyTemplate,
+    childId,
+  };
 }
 
 export async function getTransactionFilterTypes(): Promise<string[]> {
@@ -150,7 +256,19 @@ export async function getPermissionsByChildId(
     data.permissionsByChild[
       childId as keyof PermissionsData['permissionsByChild']
     ];
-  return permissions ?? null;
+  if (permissions) {
+    return permissions;
+  }
+
+  // Newly registered children reuse the chd_101 template in mock mode.
+  const template = data.permissionsByChild.chd_101;
+  if (!template) {
+    return null;
+  }
+  return {
+    ...template,
+    childId,
+  };
 }
 
 // ── Content / UI payloads ───────────────────────────────────────────

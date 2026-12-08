@@ -21,3 +21,16 @@ export function formatDay(day: string) {
     year: 'numeric',
   }).format(new Date(`${day}T12:00:00`));
 }
+
+/** Figma: `16.03.2025 - 12:07` */
+export function formatDateTime(dayOrIso: string, time?: string) {
+  if (dayOrIso.includes('T')) {
+    const day = dayOrIso.slice(0, 10);
+    const hhmm = dayOrIso.slice(11, 16);
+    const [year, month, date] = day.split('-');
+    return `${date}.${month}.${year} - ${hhmm}`;
+  }
+  const [year, month, date] = dayOrIso.split('-');
+  const hhmm = time ?? '00:00';
+  return `${date}.${month}.${year} - ${hhmm}`;
+}

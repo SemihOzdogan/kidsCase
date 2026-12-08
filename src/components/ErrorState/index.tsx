@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '../AppText';
 import { colors, fonts } from '../../theme';
 import type { AppError } from '../../services/errors';
+import { Text } from '../AppText';
+import { Icon } from '../Icon';
 
 type ErrorStateProps = {
   error?: AppError | null;
@@ -22,7 +23,7 @@ export function ErrorState({
   return (
     <View style={styles.container}>
       <View style={styles.icon}>
-        <Text style={styles.iconText}>!</Text>
+        <Icon name="error-outline" size={24} color={colors.danger} />
       </View>
       <Text style={styles.title}>Bir şeyler ters gitti</Text>
       <Text style={styles.message}>{copy}</Text>
@@ -57,11 +58,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.dangerSoft,
     marginBottom: 4,
-  },
-  iconText: {
-    color: colors.danger,
-    fontFamily: fonts.bold,
-    fontSize: 22,
   },
   title: {
     color: colors.ink,

@@ -1,9 +1,9 @@
 {
-  "activeScenario": "NO_CHILDREN",
+  "activeScenario": "WITH_CHILDREN",
   "parentInfo": {
     "parentId": "PRN-90812",
     "fullName": "Ahmet Yılmaz",
-    "initials": "ZK",
+    "initials": "AY",
     "iban": "TR330006200012340006784523",
     "hasActiveContract": true,
     "maxAllowedChildren": 4,
@@ -17,7 +17,7 @@
       "maskedIdentityNumber": "123*****890",
       "birthDate": "2012-05-14",
       "age": 14,
-      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/svg?seed=Can",
+      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=Can",
       "status": "ACTIVE",
       "addedAt": "2026-02-10T10:30:00Z",
       "account": {
@@ -39,13 +39,40 @@
       }
     },
     {
+      "id": "chd_106",
+      "fullName": "Ayşe Yılmaz",
+      "maskedIdentityNumber": "234*****671",
+      "birthDate": "2014-03-08",
+      "age": 12,
+      "avatarUrl": null,
+      "status": "ACTIVE",
+      "addedAt": "2026-04-02T09:00:00Z",
+      "account": {
+        "accountNumber": "1042-7710044",
+        "iban": "TR220006200104200007710044",
+        "branchName": "Kadıköy Şubesi",
+        "currency": "TRY",
+        "balance": 0.00,
+        "formattedBalance": "0,00 TL",
+        "availableBalance": 0.00,
+        "blockedAmount": 0.00,
+        "card": {
+          "cardId": "crd_5506",
+          "maskedCardNumber": "5400 **** **** 7741",
+          "cardType": "PREPAID_YOUTH",
+          "cardStatus": "ACTIVE",
+          "dailyLimit": 750.00
+        }
+      }
+    },
+    {
       "id": "chd_102",
       "fullName": "Zeynep Nazlıcan İdil Yılmaz",
       "maskedIdentityNumber": "456*****234",
       "birthDate": "2015-09-22",
       "age": 11,
-      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/svg?seed=Zeynep",
-      "status": "ACTIVE",
+      "avatarUrl": null,
+      "status": "PENDING_APPROVAL",
       "addedAt": "2026-06-18T14:15:00Z",
       "account": {
         "accountNumber": "1042-9920144",
@@ -60,7 +87,7 @@
           "cardId": "crd_5502",
           "maskedCardNumber": "5400 **** **** 9012",
           "cardType": "PREPAID_YOUTH",
-          "cardStatus": "ACTIVE",
+          "cardStatus": "PENDING",
           "dailyLimit": 500.00
         }
       }
@@ -70,32 +97,35 @@
     {
       "id": "chd_103",
       "fullName": "Kerem Yılmaz",
-      "maskedIdentityNumber": "789*****512",
+      "maskedIdentityNumber": "789*****510",
+      "identityNumber": "78901234510",
+      "gsm": "5551112233",
       "birthDate": "2013-11-03",
       "age": 12,
-      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/svg?seed=Kerem",
+      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=Kerem",
       "verificationScenario": "SUCCESS",
       "expectedModal": {
         "type": "SUCCESS",
-        "title": "Çocuk Ekleme İşlemi Başarılı",
-        "message": "Kerem Yılmaz başarıyla aile hesabınıza tanımlanmıştır. Artık hesap hareketlerini ve izinlerini yönetebilirsiniz.",
-        "primaryButtonText": "Çocuklarıma Git",
-        "secondaryButtonText": "İzinleri Düzenle"
+        "title": "Tebrikler",
+        "message": "Kliq Ailem’e üye ekleme talebin başarıyla alındı.",
+        "primaryButtonText": "Kliq Ailem’e Git",
+        "secondaryButtonText": "Ana Sayfa’ya Dön"
       }
     },
     {
       "id": "chd_104",
       "fullName": "Elif Su Yılmaz",
-      "maskedIdentityNumber": "321*****678",
+      "maskedIdentityNumber": "321*****590",
+      "identityNumber": "32109876590",
+      "gsm": "5552223344",
       "birthDate": "2016-01-19",
       "age": 10,
-      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/svg?seed=Elif",
+      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=Elif",
       "verificationScenario": "ERROR_MERNIS_CONTRACT",
       "expectedModal": {
         "type": "ERROR",
-        "errorCode": "ERR-CHD-409",
-        "title": "Çocuk Ekleme İşlemi Başarısız",
-        "message": "Elif Su Yılmaz için şubeden alınmış aktif bir veli muvafakatnamesi bulunamadı. Lütfen en yakın şubemize başvurunuz.",
+        "title": "Uyarı!",
+        "message": "Girilen bilgiler, aile soybağı doğrulamasıyla eşleşmiyor. Bilgilerini kontrol ederek tekrar deneyebilirsin.",
         "primaryButtonText": "Tekrar Dene",
         "secondaryButtonText": "Vazgeç"
       }
@@ -103,17 +133,19 @@
     {
       "id": "chd_105",
       "fullName": "Mert Efe Yılmaz",
-      "maskedIdentityNumber": "654*****904",
+      "maskedIdentityNumber": "654*****820",
+      "identityNumber": "65432109820",
+      "gsm": "5553334455",
       "birthDate": "2008-03-01",
       "age": 18,
-      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/svg?seed=Mert",
+      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=Mert",
       "verificationScenario": "ERROR_AGE_LIMIT",
       "expectedModal": {
         "type": "ERROR",
-        "errorCode": "ERR-CHD-422",
-        "title": "Yaş Sınırı Nedeniyle Eklenemedi",
-        "message": "18 yaşını doldurmuş bireyler çocuk hesabı kapsamına dahil edilememektedir.",
-        "primaryButtonText": "Anladım"
+        "title": "Uyarı!",
+        "message": "Girilen bilgiler, aile soybağı doğrulamasıyla eşleşmiyor. Bilgilerini kontrol ederek tekrar deneyebilirsin.",
+        "primaryButtonText": "Tekrar Dene",
+        "secondaryButtonText": "Vazgeç"
       }
     }
   ]

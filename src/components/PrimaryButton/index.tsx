@@ -1,5 +1,10 @@
 import React from 'react';
-import { Pressable, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  type ViewStyle,
+} from 'react-native';
+import { colors } from '../../theme';
 import { Text } from '../AppText';
 import { styles } from './styles';
 
@@ -7,7 +12,8 @@ type Props = {
   label: string;
   onPress?: () => void;
   disabled?: boolean;
-  variant?: 'primary' | 'dangerOutline';
+  loading?: boolean;
+  variant?: 'primary' | 'dangerOutline' | 'outline';
   style?: ViewStyle;
 };
 
@@ -15,32 +21,42 @@ export function PrimaryButton({
   label,
   onPress,
   disabled = false,
+  loading = false,
   variant = 'primary',
   style,
 }: Props) {
   const isDanger = variant === 'dangerOutline';
+  const isOutline = variant === 'outline';
+  const isDisabled = disabled || loading;
+
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={disabled}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      disabled={isDisabled}
       onPress={onPress}
       style={[
         styles.button,
         isDanger && styles.danger,
-        disabled && styles.disabled,
+        isOutline && styles.outline,
+        disabled && !loading && styles.disabled,
         style,
       ]}
     >
-      <Text
-        style={[
-          styles.label,
-          isDanger && styles.dangerLabel,
-          disabled && styles.disabledLabel,
-        ]}
-      >
-        {label}
-      </Text>
+      {loading ? (
+        <ActivityIndicator color={colors.ink} />
+      ) : (
+        <Text
+          style={[
+            styles.label,
+            isDanger && styles.dangerLabel,
+            isOutline && styles.outlineLabel,
+            disabled && styles.disabledLabel,
+          ]}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }
-

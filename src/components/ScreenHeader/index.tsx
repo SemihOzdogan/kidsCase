@@ -44,6 +44,7 @@ export function ScreenHeader({
   return (
     <View
       collapsable={false}
+      pointerEvents="box-none"
       style={[
         styles.root,
         overlay && styles.rootOverlay,
@@ -53,7 +54,7 @@ export function ScreenHeader({
         },
       ]}
     >
-      <View style={styles.bar}>
+      <View style={styles.bar} pointerEvents="auto">
         {onBack ? (
           <BackButton onPress={onBack} />
         ) : (

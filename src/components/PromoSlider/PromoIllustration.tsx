@@ -1,16 +1,17 @@
 import React from 'react';
-import { Image, useWindowDimensions } from 'react-native';
-import { createPromoIllustrationStyle } from './styles';
+import { Image, StyleProp, ImageStyle } from 'react-native';
 
 const sliderPersonImage = require('../../assets/images/sliderPerson.png');
 
-export function PromoIllustration() {
-  const { width } = useWindowDimensions();
+type PromoIllustrationProps = {
+  style?: StyleProp<ImageStyle>;
+};
 
+export function PromoIllustration({ style }: PromoIllustrationProps) {
   return (
     <Image
       source={sliderPersonImage}
-      style={createPromoIllustrationStyle(width)}
+      style={style}
       resizeMode="contain"
       accessibilityIgnoresInvertColors
     />

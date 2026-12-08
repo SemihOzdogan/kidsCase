@@ -1,6 +1,7 @@
 export const colors = {
   ink: '#242A46',
-  green: '#36F4AE',
+  green: '#05D989',
+  mintBright: '#40FFB4',
   greenDeep: '#00D67D',
   darkGreen: '#08794F',
   white: '#FFFFFF',
@@ -19,6 +20,7 @@ export const colors = {
   mintSoft: '#E8F8F1',
   mintIcon: '#DDF8EF',
   iconWash: '#E8ECF4',
+  txIconBg: '#EEF3FE',
   yellow: '#F6DF4A',
   yellowInk: '#443F21',
   cardShadow: '#252B46',

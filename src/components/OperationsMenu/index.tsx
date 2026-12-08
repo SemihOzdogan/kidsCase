@@ -9,9 +9,14 @@ import { styles } from './styles';
 type OperationsMenuProps = {
   items: OperationItem[];
   onSelect?: (kind: OperationKind) => void;
+  listHeader?: React.ReactElement | null;
 };
 
-export function OperationsMenu({ items, onSelect }: OperationsMenuProps) {
+export function OperationsMenu({
+  items,
+  onSelect,
+  listHeader,
+}: OperationsMenuProps) {
   return (
     <>
       <SafeAreaView
@@ -29,6 +34,7 @@ export function OperationsMenu({ items, onSelect }: OperationsMenuProps) {
         keyExtractor={item => item.label}
         contentContainerStyle={styles.operationsList}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={listHeader ?? null}
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="button"

@@ -5,7 +5,6 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 import childDetailMock from '../mock-data/childDetail.json';
-import childrenMock from '../mock-data/children.json';
 import homeMock from '../mock-data/home.json';
 import notificationsMock from '../mock-data/notifications.json';
 import onboardingMock from '../mock-data/onboarding.json';
@@ -14,6 +13,7 @@ import permissionsMock from '../mock-data/permissions.json';
 import promoMock from '../mock-data/promo.json';
 import transactionsMetaMock from '../mock-data/transactionsMeta.json';
 import transactionsMock from '../mock-data/transactions.json';
+import { getChildrenState } from './childrenStore';
 import { toAppError } from './errors';
 
 const MIN_DELAY_MS = 400;
@@ -31,8 +31,10 @@ export function artificialDelay(
   });
 }
 
-const mockRoutes: Record<string, unknown> = {
-  '/children': childrenMock,
+type MockPayload = unknown | (() => unknown);
+
+const mockRoutes: Record<string, MockPayload> = {
+  '/children': () => getChildrenState(),
   '/onboarding': onboardingMock,
   '/notifications': notificationsMock,
   '/transactions': transactionsMock,
@@ -64,7 +66,8 @@ const mockAdapter: AxiosAdapter = async config => {
   await artificialDelay();
 
   const path = resolvePath(config.url, config.baseURL);
-  const payload = mockRoutes[path];
+  const route = mockRoutes[path];
+  const payload = typeof route === 'function' ? route() : route;
 
   if (payload === undefined) {
     const requestConfig = config as InternalAxiosRequestConfig;

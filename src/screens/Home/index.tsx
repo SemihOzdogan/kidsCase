@@ -12,13 +12,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   formatAmount,
   formatBalance,
-  formatDay,
+  formatDateTime,
 } from '../../../transactions';
+import { Text } from '../../components/AppText';
 import { BottomNav } from '../../components/BottomNav';
 import { ErrorState } from '../../components/ErrorState';
+import { Icon, type IconName } from '../../components/Icon';
 import { LoadingState } from '../../components/LoadingState';
 import { PromoSlider } from '../../components/PromoSlider';
-import { Text } from '../../components/AppText';
+import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
+import { useChildrenStoreVersion } from '../../hooks/useChildrenStoreVersion';
+import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import { ms } from '../../layout';
 import type { KidsStackParamList } from '../../navigation/types';
@@ -29,14 +33,16 @@ import {
   getTransactions,
   hasRegisteredChildren,
 } from '../../services';
+import { colors } from '../../theme';
 import { copyText } from '../../utils/clipboard';
+import { getNameInitials } from '../../utils/initials';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Home'>;
 type CopiedField = 'kliq' | 'iban' | null;
 
 const HOME_SIDE_PADDING = 16;
-const PROMO_SIDE_INSET = 7;
+const PROMO_SIDE_INSET = 0;
 const COPY_FEEDBACK_MS = 1400;
 
 export function Home({ navigation }: Props) {
@@ -48,24 +54,24 @@ export function Home({ navigation }: Props) {
   );
   const [copiedField, setCopiedField] = useState<CopiedField>(null);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const storeVersion = useChildrenStoreVersion();
 
   const { data, loading, error, reload } = useServiceQuery(async () => {
-    const [parentInfo, transactions, promoSlides, quickActions, hasChildren] =
+    const [parentInfo, transactions, promoSlides, quickActions] =
       await Promise.all([
         getParentInfo(),
         getTransactions(),
         getPromoSlides(),
         getHomeQuickActions(),
-        hasRegisteredChildren(),
       ]);
     return {
       parentInfo,
       transactions,
       promoSlides,
       quickActions,
-      hasChildren,
     };
-  }, []);
+  }, [storeVersion]);
+  useRefreshOnFocus(reload);
 
   useEffect(() => {
     return () => {
@@ -91,23 +97,13 @@ export function Home({ navigation }: Props) {
     );
   }
 
-  const { parentInfo, transactions, promoSlides, quickActions, hasChildren } =
-    data;
+  const { parentInfo, transactions, promoSlides, quickActions } = data;
 
-  const completedTransactions = transactions.filter(
-    item => item.status === 'COMPLETED',
-  );
-  const recentTransactions = [
-    ...completedTransactions.filter(item => item.amountInKurus < 0).slice(0, 1),
-    ...completedTransactions.filter(item => item.amountInKurus > 0).slice(0, 1),
-  ];
+  const recentTransactions = transactions
+    .filter(item => item.status === 'COMPLETED')
+    .slice(0, 2);
   const parentInitials =
-    parentInfo.initials ??
-    parentInfo.fullName
-      .split(' ')
-      .map(part => part[0])
-      .slice(0, 2)
-      .join('');
+    parentInfo.initials ?? getNameInitials(parentInfo.fullName);
   const iban = parentInfo.iban ?? '';
   const formattedIban = iban
     ? iban.replace(/(.{4})/g, '$1 ').trim()
@@ -224,7 +220,11 @@ export function Home({ navigation }: Props) {
             <View style={styles.quickActions}>
               {quickActions.map(action => (
                 <View key={action.label} style={styles.quickAction}>
-                  <Text style={styles.quickIconText}>{action.icon}</Text>
+                  <Icon
+                    name={action.icon as IconName}
+                    size={22}
+                    color={colors.ink}
+                  />
                   <Text style={styles.quickLabel} numberOfLines={1}>
                     {action.label}
                   </Text>
@@ -235,9 +235,11 @@ export function Home({ navigation }: Props) {
             <PromoSlider
               slides={promoSlides}
               sideInset={PROMO_SIDE_INSET}
-              onPressSlide={() =>
-                navigation.navigate(hasChildren ? 'FamilyList' : 'Onboarding')
-              }
+              onPressSlide={() => {
+                void hasRegisteredChildren().then(has => {
+                  navigation.navigate(has ? 'FamilyList' : 'Onboarding');
+                });
+              }}
             />
 
             <View style={styles.sectionHeader}>
@@ -249,7 +251,14 @@ export function Home({ navigation }: Props) {
                 onPress={() => navigation.navigate('Transactions')}
                 hitSlop={8}
               >
-                <Text style={styles.link}>Tümünü Gör →</Text>
+                <View style={styles.linkRow}>
+                  <Text style={styles.link}>Tümünü Gör</Text>
+                  <Icon
+                    name="arrow-forward"
+                    size={14}
+                    color={colors.link}
+                  />
+                </View>
               </Pressable>
             </View>
             {recentTransactions.map(item => (
@@ -261,34 +270,25 @@ export function Home({ navigation }: Props) {
                 }
                 style={styles.transactionRow}
               >
-                <View
-                  style={[
-                    styles.transactionIcon,
-                    item.amountInKurus > 0 && styles.incomeIcon,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.transactionIconText,
-                      item.amountInKurus > 0 && styles.incomeText,
-                    ]}
-                  >
-                    {item.amountInKurus > 0 ? '↓' : '↗'}
-                  </Text>
+                <View style={styles.transactionIcon}>
+                  <TransactionDirectionIcon
+                    income={item.amountInKurus > 0}
+                    kind={item.icon}
+                    size={22}
+                  />
                 </View>
                 <View style={styles.transactionCopy}>
+                  <Text style={styles.secondary} numberOfLines={1}>
+                    {item.category}
+                  </Text>
                   <Text numberOfLines={1} style={styles.rowTitle}>
                     {item.title}
-                  </Text>
-                  <Text style={styles.secondary} numberOfLines={1}>
-                    {item.amountInKurus > 0
-                      ? 'Bankadan para yükleme'
-                      : 'Giden para'}
                   </Text>
                 </View>
                 <View style={styles.transactionMeta}>
                   <Text style={styles.transactionDate} numberOfLines={1}>
-                    {formatDay(item.day)} · {item.time}
+                    {item.formattedDateTime ??
+                      formatDateTime(item.day, item.time)}
                   </Text>
                   <Text
                     style={[

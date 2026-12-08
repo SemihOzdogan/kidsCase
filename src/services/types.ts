@@ -35,11 +35,13 @@ export type NormalizedTransaction = {
   id: string;
   title: string;
   category: string;
-  childId: string;
+  childId?: string;
   status: string;
   day: string;
   time: string;
   amountInKurus: number;
+  icon?: string;
+  formattedDateTime?: string;
 };
 
 export type NotificationItem = {

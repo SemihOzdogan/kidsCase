@@ -1,91 +1,14 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../../theme';
 
 export const styles = StyleSheet.create({
-  westernIcon: {
+  assetIcon: {
     width: 25,
     height: 25,
-    borderRadius: 4,
-    backgroundColor: colors.yellow,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  westernIconText: {
-    color: '#1D233A',
-    fontSize: 17,
-    fontWeight: '900',
-  },
-  fastIcon: {
+  symbolWrap: {
     width: 25,
     height: 25,
-    borderRadius: 5,
-    backgroundColor: '#202640',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  fastIconText: {
-    color: colors.white,
-    fontSize: 8,
-    fontWeight: '700',
-  },
-  familyIcon: {
-    width: 26,
-    height: 26,
-    position: 'relative',
-  },
-  familyHead: {
-    position: 'absolute',
-    borderRadius: 5,
-    backgroundColor: colors.accentTeal,
-  },
-  familyHeadLeft: { left: 2, top: 5, width: 5, height: 5 },
-  familyHeadCenter: { left: 10, top: 1, width: 6, height: 6 },
-  familyHeadRight: { right: 1, top: 5, width: 5, height: 5 },
-  familyBody: {
-    position: 'absolute',
-    borderWidth: 1.5,
-    borderColor: colors.accentTeal,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-  },
-  familyBodyLeft: { left: 0, bottom: 2, width: 8, height: 9 },
-  familyBodyCenter: { left: 8, bottom: 0, width: 10, height: 13 },
-  familyBodyRight: { right: 0, bottom: 2, width: 8, height: 9 },
-  qrIcon: {
-    width: 23,
-    height: 23,
-    borderWidth: 1.8,
-    borderColor: colors.accentTeal,
-    borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  qrCenter: {
-    width: 8,
-    height: 8,
-    borderWidth: 1.5,
-    borderColor: colors.accentTeal,
-    borderRadius: 2,
-  },
-  operationSymbol: {
-    width: 25,
-    color: colors.accentTeal,
-    fontSize: 23,
-    textAlign: 'center',
-    fontWeight: '400',
-  },
-  faqIcon: {
-    width: 23,
-    height: 23,
-    borderWidth: 1.8,
-    borderColor: colors.accentTeal,
-    borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  faqIconText: {
-    color: colors.accentTeal,
-    fontSize: 15,
-    fontWeight: '600',
   },
 });

@@ -1,3 +1,9 @@
 {
-  "filterTypes": ["Tümü", "Para girişi", "Harcama"]
+  "filterTypes": [
+    "Tümü",
+    "Bankadan Para Yükleme",
+    "Kredi Kartından Para Yükleme",
+    "Kredi ile Para Yükleme",
+    "Bankaya Para Çekme"
+  ]
 }

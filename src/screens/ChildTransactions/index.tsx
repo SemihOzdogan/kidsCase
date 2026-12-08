@@ -1,34 +1,53 @@
 import React, { useMemo, useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StatusBar,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { formatAmount, formatDay } from '../../../transactions';
+import { formatAmount, formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
+import {
+  matchesTransactionFilters,
+  TransactionFilters,
+  type TransactionFiltersValue,
+} from '../../components/TransactionFilters';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
-import { getChildTransactions } from '../../services';
+import { getChildTransactions, getTransactionFilterTypes } from '../../services';
 import { styles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'ChildTransactions'>;
-type FilterKey = 'ALL' | 'EXPENSE' | 'INCOME' | 'PENDING_APPROVAL';
+
+const INITIAL_FILTERS: TransactionFiltersValue = {
+  kind: 'Tümü',
+  startDay: '',
+  endDay: '',
+};
 
 export function ChildTransactions({ navigation, route }: Props) {
   const childId = route.params.childId;
-  const {
-    data: group,
-    loading,
-    error,
-    reload,
-  } = useServiceQuery(() => getChildTransactions(childId), [childId]);
-  const [filter, setFilter] = useState<FilterKey>('ALL');
+  const { data, loading, error, reload } = useServiceQuery(async () => {
+    const [group, filterTypes] = await Promise.all([
+      getChildTransactions(childId),
+      getTransactionFilterTypes(),
+    ]);
+    return { group, filterTypes };
+  }, [childId]);
+  const [filters, setFilters] =
+    useState<TransactionFiltersValue>(INITIAL_FILTERS);
+
+  const group = data?.group;
+  const types = useMemo(() => {
+    const fromTabs = (group?.filterTabs ?? [])
+      .map(tab => tab.label)
+      .filter(Boolean);
+    if (fromTabs.length > 0) {
+      return fromTabs;
+    }
+    return data?.filterTypes ?? ['Tümü', 'Harcamalar', 'Gelen Transferler'];
+  }, [group, data?.filterTypes]);
 
   const emptyState =
     group && 'emptyState' in group
@@ -43,18 +62,30 @@ export function ChildTransactions({ navigation, route }: Props) {
         ).emptyState
       : undefined;
 
+  const availableDays = useMemo(
+    () =>
+      [...new Set((group?.items ?? []).map(item => item.date.slice(0, 10)))],
+    [group],
+  );
+
   const items = useMemo(() => {
     const list = group?.items ?? [];
-    if (filter === 'ALL') {
-      return list;
-    }
-    if (filter === 'PENDING_APPROVAL') {
-      return list.filter(item => item.status === 'PENDING_APPROVAL');
-    }
-    return list.filter(item => item.type === filter);
-  }, [filter, group]);
+    return list.filter(item =>
+      matchesTransactionFilters(
+        {
+          day: item.date.slice(0, 10),
+          amount: item.amount,
+          type: item.type,
+          status: item.status,
+          category: item.category,
+          icon: item.categoryIcon,
+        },
+        filters,
+      ),
+    );
+  }, [filters, group]);
 
-  if (loading || error) {
+  if (loading || error || !data) {
     return (
       <View style={styles.page}>
         <ScreenHeader
@@ -77,29 +108,19 @@ export function ChildTransactions({ navigation, route }: Props) {
         title="Hesap Hareketleri"
         onBack={() => navigation.goBack()}
       />
-      <View style={styles.tabs}>
-        {(group?.filterTabs ?? []).map(tab => {
-          const active = filter === tab.key;
-          return (
-            <Pressable
-              key={tab.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => setFilter(tab.key as FilterKey)}
-              style={[styles.tab, active && styles.tabActive]}
-            >
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <TransactionFilters
+        value={filters}
+        onChange={setFilters}
+        kindOptions={types}
+        availableDays={availableDays}
+      />
 
       <FlatList
+        style={styles.listFlex}
         data={items}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>
@@ -109,17 +130,16 @@ export function ChildTransactions({ navigation, route }: Props) {
               {emptyState?.description ??
                 'Seçili döneme ait işlem bulunamadı.'}
             </Text>
-            {emptyState?.ctaText && (
+            {emptyState?.ctaText ? (
               <PrimaryButton
                 label={emptyState.ctaText}
                 style={styles.emptyCta}
                 onPress={() => undefined}
               />
-            )}
+            ) : null}
           </View>
         }
         renderItem={({ item }) => {
-          const pending = item.status === 'PENDING_APPROVAL';
           const income = item.amount > 0;
           return (
             <Pressable
@@ -129,33 +149,21 @@ export function ChildTransactions({ navigation, route }: Props) {
               }
               style={styles.row}
             >
-              <View
-                style={[
-                  styles.icon,
-                  income && styles.incomeIcon,
-                  pending && styles.pendingIcon,
-                ]}
-              >
-                <Text style={styles.iconText}>
-                  {pending ? '!' : income ? '↓' : '↗'}
-                </Text>
+              <View style={styles.icon}>
+                <TransactionDirectionIcon income={income} size={22} />
               </View>
               <View style={styles.copy}>
+                <Text style={styles.subtitle} numberOfLines={1}>
+                  {item.category}
+                </Text>
                 <Text numberOfLines={1} style={styles.title}>
                   {item.title}
                 </Text>
-                <Text style={styles.subtitle}>{item.category}</Text>
               </View>
               <View style={styles.meta}>
-                <Text style={styles.date}>
-                  {formatDay(item.date.slice(0, 10))}
-                </Text>
+                <Text style={styles.date}>{formatDateTime(item.date)}</Text>
                 <Text
-                  style={[
-                    styles.amount,
-                    income && styles.incomeAmount,
-                    pending && styles.pendingAmount,
-                  ]}
+                  style={[styles.amount, income && styles.incomeAmount]}
                 >
                   {formatAmount(Math.round(item.amount * 100))}
                 </Text>

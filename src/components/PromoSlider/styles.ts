@@ -15,18 +15,22 @@ export const styles = StyleSheet.create({
 });
 
 export function createPromoSliderStyles(width: number) {
-  const promoHeight = Math.max(ms(122, 0.5, width), width < 360 ? 112 : 122);
+  const promoHeight = Math.max(ms(136, 0.45, width), width < 360 ? 128 : 136);
+  const artSize = Math.min(
+    Math.round(promoHeight * 0.96),
+    Math.round(width * 0.3),
+  );
 
   return StyleSheet.create({
     slider: {
-      borderRadius: ms(18, 0.5, width),
+      borderRadius: ms(20, 0.5, width),
       overflow: 'hidden',
       alignSelf: 'stretch',
     },
     card: {
       minHeight: promoHeight,
       height: promoHeight,
-      borderRadius: ms(18, 0.5, width),
+      borderRadius: ms(20, 0.5, width),
       overflow: 'hidden',
       backgroundColor: colors.promoMid,
     },
@@ -34,16 +38,30 @@ export function createPromoSliderStyles(width: number) {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
-      paddingLeft: ms(10, 0.5, width),
-      paddingRight: ms(12, 0.5, width),
-      paddingVertical: ms(10, 0.5, width),
-      gap: ms(8, 0.5, width),
+      paddingLeft: ms(4, 0.5, width),
+      paddingRight: ms(14, 0.5, width),
+      paddingTop: ms(12, 0.5, width),
+      paddingBottom: ms(10, 0.5, width),
       minWidth: 0,
+    },
+    artWrap: {
+      width: artSize,
+      height: promoHeight,
+      marginTop: -ms(12, 0.5, width),
+      marginBottom: -ms(10, 0.5, width),
+      justifyContent: 'flex-end',
+      alignItems: 'flex-start',
+      zIndex: 1,
+    },
+    art: {
+      width: artSize,
+      height: artSize,
     },
     copy: {
       flex: 1,
-      paddingRight: ms(32, 0.5, width),
-      gap: 2,
+      paddingLeft: ms(2, 0.5, width),
+      paddingRight: ms(36, 0.5, width),
+      gap: 3,
       minWidth: 0,
       justifyContent: 'center',
     },
@@ -51,22 +69,7 @@ export function createPromoSliderStyles(width: number) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: ms(6, 0.5, width),
-      marginBottom: 1,
-    },
-    eyebrowIcon: {
-      width: ms(12, 0.5, width),
-      height: ms(12, 0.5, width),
-      borderRadius: ms(2, 0.5, width),
-      borderWidth: 1.2,
-      borderColor: 'rgba(255,255,255,0.95)',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    eyebrowIconInner: {
-      width: ms(5, 0.5, width),
-      height: ms(1.5, 0.5, width),
-      backgroundColor: 'rgba(255,255,255,0.95)',
-      borderRadius: 1,
+      marginBottom: 2,
     },
     eyebrow: {
       color: colors.white,
@@ -76,35 +79,29 @@ export function createPromoSliderStyles(width: number) {
     },
     title: {
       color: colors.white,
-      fontSize: sp(13, width),
+      fontSize: sp(15, width),
       fontWeight: '800',
-      lineHeight: sp(16, width),
+      lineHeight: sp(19, width),
     },
     description: {
       color: colors.white,
-      fontSize: sp(10, width),
-      lineHeight: sp(13, width),
+      fontSize: sp(11, width),
+      lineHeight: sp(15, width),
       fontWeight: '500',
       marginTop: 1,
-      opacity: 0.95,
+      opacity: 0.96,
     },
     arrow: {
       position: 'absolute',
       right: ms(12, 0.5, width),
       top: ms(12, 0.5, width),
-      width: ms(28, 0.5, width),
-      height: ms(28, 0.5, width),
-      borderRadius: ms(14, 0.5, width),
+      width: ms(30, 0.5, width),
+      height: ms(30, 0.5, width),
+      borderRadius: ms(15, 0.5, width),
       backgroundColor: colors.green,
       alignItems: 'center',
       justifyContent: 'center',
       zIndex: 2,
-    },
-    arrowText: {
-      color: colors.ink,
-      fontSize: sp(18, width),
-      lineHeight: sp(20, width),
-      fontWeight: '700',
     },
     dots: {
       flexDirection: 'row',
@@ -124,9 +121,4 @@ export function createPromoSliderStyles(width: number) {
       backgroundColor: colors.green,
     },
   });
-}
-
-export function createPromoIllustrationStyle(width: number) {
-  const size = Math.min(ms(96, 0.5, width), width * 0.24);
-  return { width: size, height: size };
 }

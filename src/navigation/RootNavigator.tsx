@@ -72,7 +72,7 @@ export function RootNavigator() {
           <Stack.Screen
             name="Transactions"
             component={Transactions}
-            options={{ title: 'Hesap Hareketleri' }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Detail"

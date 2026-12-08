@@ -7,8 +7,10 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Text } from '../AppText';
 import { ms } from '../../layout';
+import { colors } from '../../theme';
+import { Text } from '../AppText';
+import { Icon } from '../Icon';
 import { PromoGradient } from './PromoGradient';
 import { PromoIllustration } from './PromoIllustration';
 import type { PromoSlide } from './slides';
@@ -118,12 +120,16 @@ export function PromoSlider({
             >
               <PromoGradient />
               <View style={styles.content}>
-                <PromoIllustration />
+                <View style={styles.artWrap}>
+                  <PromoIllustration style={styles.art} />
+                </View>
                 <View style={styles.copy}>
                   <View style={styles.eyebrowRow}>
-                    <View style={styles.eyebrowIcon}>
-                      <View style={styles.eyebrowIconInner} />
-                    </View>
+                    <Icon
+                      name="currency-exchange"
+                      size={14}
+                      color={colors.white}
+                    />
                     <Text style={styles.eyebrow} numberOfLines={1}>
                       {slide.eyebrow}
                     </Text>
@@ -141,7 +147,7 @@ export function PromoSlider({
                   onPress={onPressSlide}
                   style={styles.arrow}
                 >
-                  <Text style={styles.arrowText}>→</Text>
+                  <Icon name="arrow-forward" size={18} color={colors.ink} />
                 </Pressable>
               </View>
             </View>

@@ -1,8 +1,8 @@
 {
   "quickActions": [
-    { "label": "Yükle", "icon": "+" },
-    { "label": "Gönder", "icon": "↑" },
-    { "label": "İste", "icon": "↓" },
-    { "label": "Öde", "icon": "−" }
+    { "label": "Yükle", "icon": "add" },
+    { "label": "Gönder", "icon": "arrow-upward" },
+    { "label": "İste", "icon": "arrow-downward" },
+    { "label": "Öde", "icon": "remove" }
   ]
 }

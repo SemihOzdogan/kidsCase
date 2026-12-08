@@ -10,6 +10,8 @@ export const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
+    // Keep height content-sized so the overlay never steals footer taps.
+    bottom: undefined,
     zIndex: 100,
     // Do NOT set elevation here on Android — it forces an opaque white surface
     // and kills translucent frost colors.

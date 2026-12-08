@@ -5,7 +5,7 @@ import { colors } from '../../theme';
 export function createStyles(width: number) {
   const quickSize = Math.min(
     ms(72, 0.5, width),
-    (width - ms(48, 0.5, width)) / 4.6,
+    Math.floor((width - ms(32, 0.5, width) - ms(36, 0.5, width)) / 4),
   );
 
   return StyleSheet.create({
@@ -24,7 +24,7 @@ export function createStyles(width: number) {
       backgroundColor: colors.ink,
       paddingHorizontal: ms(18, 0.5, width),
       paddingTop: ms(18, 0.5, width),
-      paddingBottom: ms(58, 0.5, width),
+      paddingBottom: ms(42, 0.5, width),
     },
     homeHeader: {
       flexDirection: 'row',
@@ -90,7 +90,7 @@ export function createStyles(width: number) {
       height: ms(9, 0.5, width),
       borderBottomWidth: 2,
       borderRightWidth: 2,
-      borderColor: colors.green,
+      borderColor: colors.mintBright,
       transform: [{ rotate: '45deg' }, { translateY: -1 }],
       marginBottom: 2,
     },
@@ -109,7 +109,7 @@ export function createStyles(width: number) {
       width: ms(40, 0.5, width),
       height: ms(40, 0.5, width),
       borderRadius: ms(20, 0.5, width),
-      backgroundColor: colors.green,
+      backgroundColor: colors.mintBright,
       borderWidth: 2,
       borderColor: colors.white,
       alignItems: 'center',
@@ -127,7 +127,7 @@ export function createStyles(width: number) {
       fontWeight: '600',
     },
     balance: {
-      color: colors.green,
+      color: colors.mintBright,
       fontSize: sp(36, width),
       fontWeight: '800',
       marginTop: ms(8, 0.5, width),
@@ -136,19 +136,16 @@ export function createStyles(width: number) {
     quickActions: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      alignItems: 'stretch',
-      gap: ms(10, 0.5, width),
-      marginTop: -ms(36, 0.5, width),
-      marginBottom: ms(16, 0.5, width),
-      paddingHorizontal: ms(2, 0.5, width),
+      alignItems: 'center',
+      marginTop: -Math.round(quickSize / 2),
+      marginBottom: ms(18, 0.5, width),
+      paddingHorizontal: ms(8, 0.5, width),
     },
     quickAction: {
-      flexGrow: 1,
-      flexBasis: 0,
-      maxWidth: quickSize + 4,
-      aspectRatio: 1,
-      borderRadius: ms(16, 0.5, width),
-      backgroundColor: colors.green,
+      width: quickSize,
+      height: quickSize,
+      borderRadius: ms(18, 0.5, width),
+      backgroundColor: colors.mintBright,
       alignItems: 'center',
       justifyContent: 'center',
       gap: 2,
@@ -157,7 +154,6 @@ export function createStyles(width: number) {
       shadowOpacity: 0.13,
       shadowRadius: 5,
       elevation: 3,
-      minWidth: 0,
     },
     quickIconText: {
       color: colors.ink,
@@ -185,11 +181,16 @@ export function createStyles(width: number) {
       flexShrink: 1,
       minWidth: 0,
     },
+    linkRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+      flexShrink: 0,
+    },
     link: {
       color: colors.link,
       fontSize: sp(11, width),
       fontWeight: '600',
-      flexShrink: 0,
     },
     transactionRow: {
       flexDirection: 'row',
@@ -212,18 +213,17 @@ export function createStyles(width: number) {
       width: ms(44, 0.5, width),
       height: ms(44, 0.5, width),
       borderRadius: ms(22, 0.5, width),
-      backgroundColor: colors.iconWash,
+      backgroundColor: colors.txIconBg,
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
     },
-    incomeIcon: { backgroundColor: colors.mintIcon },
     transactionIconText: {
       color: colors.ink,
       fontSize: sp(17, width),
       fontWeight: '700',
     },
-    incomeText: { color: colors.darkGreen },
+    incomeText: { color: colors.ink },
     transactionCopy: { flex: 1, gap: 3, minWidth: 0 },
     rowTitle: {
       color: colors.ink,
@@ -233,7 +233,8 @@ export function createStyles(width: number) {
     },
     secondary: {
       color: colors.muted,
-      fontSize: sp(9, width),
+      fontSize: sp(10, width),
+      fontWeight: '500',
     },
     transactionMeta: {
       alignItems: 'flex-end',

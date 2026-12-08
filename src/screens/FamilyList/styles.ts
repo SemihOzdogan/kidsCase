@@ -2,7 +2,8 @@ import { StyleSheet } from 'react-native';
 import { colors } from '../../theme';
 
 export const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.white },
+  page: { flex: 1, backgroundColor: colors.pageAlt },
+  listView: { flex: 1 },
   list: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, flexGrow: 1 },
   sectionLabel: {
     color: colors.muted,
@@ -25,8 +26,30 @@ export const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  cardCopy: { flex: 1, gap: 4 },
-  name: { color: colors.ink, fontSize: 16, fontWeight: '700' },
+  cardCopy: { flex: 1, gap: 4, minWidth: 0 },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  name: {
+    color: colors.ink,
+    fontSize: 16,
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  pendingBadge: {
+    backgroundColor: '#E8EAF0',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  pendingBadgeText: {
+    color: '#7A8190',
+    fontSize: 11,
+    fontWeight: '600',
+  },
   balance: { color: colors.muted, fontSize: 14, fontWeight: '500' },
   chevron: {
     color: colors.ink,
@@ -63,6 +86,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 8,
-    backgroundColor: colors.white,
+    backgroundColor: colors.pageAlt,
+    zIndex: 2,
   },
 });

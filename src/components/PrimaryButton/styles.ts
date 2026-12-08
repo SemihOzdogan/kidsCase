@@ -23,6 +23,14 @@ export const styles = StyleSheet.create({
   dangerLabel: {
     color: colors.danger,
   },
+  outline: {
+    backgroundColor: colors.white,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
+  },
+  outlineLabel: {
+    color: colors.ink,
+  },
   disabled: {
     backgroundColor: '#D7DBE3',
   },
@@ -30,3 +38,4 @@ export const styles = StyleSheet.create({
     color: colors.white,
   },
 });
+

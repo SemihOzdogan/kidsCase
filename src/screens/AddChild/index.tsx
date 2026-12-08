@@ -1,157 +1,484 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
   Modal,
   Pressable,
   StatusBar,
+  StyleSheet,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Formik } from 'formik';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text } from '../../components/AppText';
-import { Avatar } from '../../components/Avatar';
-import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
+import { Text, TextInput } from '../../components/AppText';
+import { AppModal } from '../../components/AppModal';
+import { Icon } from '../../components/Icon';
+import { KeyboardDoneAccessory } from '../../components/KeyboardDoneAccessory';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
+import { useKeyboardBottom } from '../../hooks/useKeyboardBottom';
+import {
+  COUNTRY_DIAL_CODES,
+  DEFAULT_COUNTRY,
+  type CountryDialCode,
+} from '../../constants/countryCodes';
 import type { KidsStackParamList } from '../../navigation/types';
 import {
-  getAvailableToAddChildren,
+  registerChild,
+  verifyFamilyMember,
   type CandidateChild,
 } from '../../services';
+import { colors } from '../../theme';
 import { styles } from './styles';
+import {
+  ADD_CHILD_INITIAL_VALUES,
+  createAddChildSchema,
+  type AddChildFormValues,
+} from './validation';
+
+const addChildSuccessArt = require('../../assets/images/addChildSuccess.png');
+const addChildErrorArt = require('../../assets/images/addChildError.png');
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'AddChild'>;
+type FocusField = 'phone' | 'tckn' | null;
+type SuccessDestination = 'FamilyList' | 'Home';
+
+/** Figma error modal (addChildError + Uyarı!) */
+const NOT_FOUND_MODAL = {
+  type: 'ERROR' as const,
+  title: 'Uyarı!',
+  message:
+    'Girilen bilgiler, aile soybağı doğrulamasıyla eşleşmiyor. Bilgilerini kontrol ederek tekrar deneyebilirsin.',
+  primaryButtonText: 'Tekrar Dene',
+  secondaryButtonText: 'Vazgeç',
+};
+
+function formatTrGsmDisplay(digits: string): string {
+  const d = digits.slice(0, 10);
+  const p1 = d.slice(0, 3);
+  const p2 = d.slice(3, 6);
+  const p3 = d.slice(6, 8);
+  const p4 = d.slice(8, 10);
+
+  if (d.length === 0) {
+    return '';
+  }
+  if (d.length <= 3) {
+    return `(${p1}`;
+  }
+  if (d.length <= 6) {
+    return `(${p1}) ${p2}`;
+  }
+  if (d.length <= 8) {
+    return `(${p1}) ${p2} ${p3}`;
+  }
+  return `(${p1}) ${p2} ${p3} ${p4}`;
+}
 
 export function AddChild({ navigation }: Props) {
-  const {
-    data: candidates,
-    loading,
-    error,
-    reload,
-  } = useServiceQuery(() => getAvailableToAddChildren(), []);
-  const [selected, setSelected] = useState<CandidateChild | null>(null);
-  const [result, setResult] = useState<CandidateChild | null>(null);
+  const { keyboardOpen } = useKeyboardBottom();
+  const [country, setCountry] = useState<CountryDialCode>(DEFAULT_COUNTRY);
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
+  const [focus, setFocus] = useState<FocusField>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [successLoading, setSuccessLoading] = useState<
+    SuccessDestination | null
+  >(null);
+  const [lastSubmitValues, setLastSubmitValues] =
+    useState<AddChildFormValues | null>(null);
+  const [result, setResult] = useState<
+    CandidateChild | typeof NOT_FOUND_MODAL | null
+  >(null);
 
-  function confirm() {
-    if (!selected) {
+  const validationSchema = useMemo(
+    () =>
+      createAddChildSchema({
+        nationalLength: country.nationalLength,
+        useTrMask: country.useTrMask,
+      }),
+    [country.nationalLength, country.useTrMask],
+  );
+
+  const phonePlaceholder = '(___) ___ __ __';
+
+  const modal = (() => {
+    if (!result) {
+      return null;
+    }
+    if ('expectedModal' in result && result.expectedModal.type === 'SUCCESS') {
+      return {
+        type: 'SUCCESS' as const,
+        title: 'Tebrikler',
+        message: 'Kliq Ailem’e üye ekleme talebin başarıyla alındı.',
+        primaryButtonText: 'Kliq Ailem’e Git',
+        secondaryButtonText: 'Ana Sayfa’ya Dön',
+      };
+    }
+    if ('expectedModal' in result) {
+      return result.expectedModal;
+    }
+    return result;
+  })();
+  const isSuccess = modal?.type === 'SUCCESS';
+  const isRetryPrimary = modal?.primaryButtonText === 'Tekrar Dene';
+  const actionsBusy = submitting || successLoading !== null;
+
+  async function verifyAndShowResult(values: AddChildFormValues) {
+    const matched = await verifyFamilyMember({
+      gsm: values.gsm,
+      tckn: values.tckn,
+    });
+    setResult(matched ?? NOT_FOUND_MODAL);
+  }
+
+  async function submitForm(values: AddChildFormValues) {
+    if (submitting) {
       return;
     }
-    setResult(selected);
-  }
-
-  function closeModal() {
-    const modal = result?.expectedModal;
-    setResult(null);
-    if (modal?.type === 'SUCCESS') {
-      navigation.navigate('FamilyList');
+    setLastSubmitValues(values);
+    setSubmitting(true);
+    try {
+      await verifyAndShowResult(values);
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  if (loading || error || !candidates) {
-    return (
-      <View style={styles.page}>
-        <ScreenHeader title="Çocuk Ekle" onBack={() => navigation.goBack()} />
-        {loading ? (
-          <LoadingState />
-        ) : (
-          <ErrorState error={error} onRetry={reload} />
-        )}
-      </View>
-    );
+  async function retryVerify() {
+    if (!lastSubmitValues || submitting) {
+      return;
+    }
+    // Close error modal, replay the same request; show modal again on result.
+    setResult(null);
+    setSubmitting(true);
+    try {
+      await verifyAndShowResult(lastSubmitValues);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function finishSuccess(destination: SuccessDestination) {
+    if (!result || !('id' in result) || actionsBusy) {
+      return;
+    }
+    setSuccessLoading(destination);
+    try {
+      if (result.expectedModal.type === 'SUCCESS') {
+        await registerChild(result.id);
+      }
+      setResult(null);
+      if (destination === 'Home') {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Home' }],
+        });
+        return;
+      }
+      navigation.navigate('FamilyList');
+    } finally {
+      setSuccessLoading(null);
+    }
+  }
+
+  function onPrimary() {
+    if (modal?.type === 'SUCCESS') {
+      void finishSuccess('FamilyList');
+      return;
+    }
+    if (isRetryPrimary) {
+      void retryVerify();
+      return;
+    }
+    // "Anladım" etc. — close modal
+    setResult(null);
+  }
+
+  function onSecondary() {
+    if (actionsBusy) {
+      return;
+    }
+    if (
+      result &&
+      'expectedModal' in result &&
+      result.expectedModal.type === 'SUCCESS' &&
+      result.expectedModal.secondaryButtonText
+    ) {
+      void finishSuccess('Home');
+      return;
+    }
+    // "Vazgeç" — close error modal and return to form
+    setResult(null);
   }
 
   return (
-    <View style={styles.page}>
-      <StatusBar barStyle="dark-content" />
-      <ScreenHeader title="Çocuk Ekle" onBack={() => navigation.goBack()} />
-      <Text style={styles.lead}>
-        Eklemek istediğiniz çocuğu seçin. Sonuç senaryosu mock veri üzerinden
-        simüle edilir.
-      </Text>
-      <FlatList
-        data={candidates}
-        keyExtractor={item => item.id}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => {
-          const active = selected?.id === item.id;
-          return (
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityState={{ checked: active }}
-              onPress={() => setSelected(item)}
-              style={[styles.card, active && styles.cardActive]}
-            >
-              <Avatar name={item.fullName} />
-              <View style={styles.copy}>
-                <Text style={styles.name}>{item.fullName}</Text>
-                <Text style={styles.meta}>
-                  {item.age} yaş · {item.maskedIdentityNumber}
-                </Text>
-              </View>
-              <Text style={styles.radio}>{active ? '●' : '○'}</Text>
-            </Pressable>
-          );
-        }}
-      />
-      <SafeAreaView edges={['bottom']} style={styles.footer}>
-        <PrimaryButton
-          label="Devam Et"
-          disabled={!selected}
-          onPress={confirm}
-        />
-      </SafeAreaView>
+    <Formik
+      initialValues={ADD_CHILD_INITIAL_VALUES}
+      validationSchema={validationSchema}
+      validateOnBlur
+      validateOnChange
+      validateOnMount
+      onSubmit={values => {
+        void submitForm(values);
+      }}
+    >
+      {({
+        values,
+        errors,
+        touched,
+        isValid,
+        handleSubmit,
+        setFieldValue,
+        setFieldTouched,
+        setValues,
+      }) => {
+        const gsmDisplay = country.useTrMask
+          ? formatTrGsmDisplay(values.gsm)
+          : values.gsm;
+        // Show field errors while typing / after blur — not only via submit button.
+        const showGsmError = Boolean(
+          errors.gsm && (touched.gsm || values.gsm.length > 0),
+        );
+        const showTcknError = Boolean(
+          errors.tckn && (touched.tckn || values.tckn.length > 0),
+        );
+        function selectCountry(next: CountryDialCode) {
+          setCountry(next);
+          setValues({
+            ...values,
+            gsm: '',
+          });
+          setFieldTouched('gsm', false);
+          setCountryPickerOpen(false);
+        }
 
-      <Modal
-        transparent
-        visible={result !== null}
-        animationType="fade"
-        onRequestClose={closeModal}
-      >
-        <View style={styles.backdrop}>
-          <View style={styles.modalCard}>
-            <View
-              style={[
-                styles.modalIcon,
-                result?.expectedModal.type === 'SUCCESS'
-                  ? styles.successIcon
-                  : styles.errorIcon,
-              ]}
-            >
-              <Text style={styles.modalIconText}>
-                {result?.expectedModal.type === 'SUCCESS' ? '✓' : '!'}
-              </Text>
-            </View>
-            <Text style={styles.modalTitle}>
-              {result?.expectedModal.title}
-            </Text>
-            <Text style={styles.modalMessage}>
-              {result?.expectedModal.message}
-            </Text>
-            {'errorCode' in (result?.expectedModal ?? {}) && (
-              <Text style={styles.errorCode}>
-                {(result?.expectedModal as { errorCode?: string }).errorCode}
-              </Text>
-            )}
-            <PrimaryButton
-              label={result?.expectedModal.primaryButtonText ?? 'Tamam'}
-              onPress={closeModal}
+        function onGsmChange(value: string) {
+          const digits = value
+            .replace(/\D/g, '')
+            .slice(0, country.nationalLength);
+          void setFieldValue('gsm', digits, true);
+          void setFieldTouched('gsm', true, false);
+        }
+
+        function onTcknChange(value: string) {
+          const digits = value.replace(/\D/g, '').slice(0, 11);
+          void setFieldValue('tckn', digits, true);
+          void setFieldTouched('tckn', true, false);
+        }
+
+        return (
+          <View style={styles.page}>
+            <StatusBar barStyle="dark-content" />
+            <ScreenHeader
+              title="Aile Üyesi Ekle"
+              onBack={() => navigation.goBack()}
             />
-            {result?.expectedModal.secondaryButtonText && (
-              <Pressable
-                accessibilityRole="button"
-                onPress={closeModal}
-                style={styles.secondary}
-              >
-                <Text style={styles.secondaryText}>
-                  {result.expectedModal.secondaryButtonText}
-                </Text>
-              </Pressable>
-            )}
+
+            <TouchableWithoutFeedback
+              onPress={Keyboard.dismiss}
+              accessible={false}
+            >
+              <View style={styles.content}>
+              <View style={styles.fieldGroup}>
+                <View>
+                  <View style={styles.gsmRow}>
+                    <View style={styles.countryWrap}>
+                      <Text
+                        style={[
+                          styles.floatingLabel,
+                          showGsmError && styles.floatingLabelError,
+                        ]}
+                      >
+                        GSM No
+                      </Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Ülke kodu ${country.dialCode}`}
+                        onPress={() => {
+                          Keyboard.dismiss();
+                          setCountryPickerOpen(true);
+                        }}
+                        style={[
+                          styles.outlined,
+                          showGsmError && styles.outlinedError,
+                        ]}
+                      >
+                        <View style={styles.countryInner}>
+                          <Text style={styles.flag}>{country.flag}</Text>
+                          <Text style={styles.countryCode}>
+                            {country.dialCode}
+                          </Text>
+                          <Icon name="expand-more" size={16} color={colors.muted} />
+                        </View>
+                      </Pressable>
+                    </View>
+
+                    <View style={styles.phoneWrap}>
+                      <View
+                        style={[
+                          styles.outlined,
+                          focus === 'phone' &&
+                            !showGsmError &&
+                            styles.outlinedFocused,
+                          showGsmError && styles.outlinedError,
+                        ]}
+                      >
+                        <TextInput
+                          value={gsmDisplay}
+                          onChangeText={onGsmChange}
+                          onFocus={() => setFocus('phone')}
+                          onBlur={() => {
+                            setFocus(null);
+                            void setFieldTouched('gsm', true, true);
+                          }}
+                          placeholder={phonePlaceholder}
+                          placeholderTextColor={colors.mutedSoft}
+                          keyboardType="number-pad"
+                          style={styles.input}
+                          accessibilityLabel="GSM numarası"
+                        />
+                      </View>
+                    </View>
+                  </View>
+                  {showGsmError ? (
+                    <Text style={styles.fieldError}>{errors.gsm}</Text>
+                  ) : null}
+                </View>
+
+                <View>
+                  <View
+                    style={[
+                      styles.outlined,
+                      focus === 'tckn' &&
+                        !showTcknError &&
+                        styles.outlinedFocused,
+                      showTcknError && styles.outlinedError,
+                    ]}
+                  >
+                    <TextInput
+                      value={values.tckn}
+                      onChangeText={onTcknChange}
+                      onFocus={() => setFocus('tckn')}
+                      onBlur={() => {
+                        setFocus(null);
+                        void setFieldTouched('tckn', true, true);
+                      }}
+                      placeholder="TCKN"
+                      placeholderTextColor={colors.mutedSoft}
+                      keyboardType="number-pad"
+                      style={styles.input}
+                      accessibilityLabel="TCKN"
+                      maxLength={11}
+                    />
+                  </View>
+                  {showTcknError ? (
+                    <Text style={styles.fieldError}>{errors.tckn}</Text>
+                  ) : null}
+                </View>
+              </View>
+              </View>
+            </TouchableWithoutFeedback>
+
+            {!keyboardOpen ? (
+              <SafeAreaView edges={['bottom']} style={styles.footer}>
+                <PrimaryButton
+                  label="Davet Gönder"
+                  disabled={!isValid}
+                  loading={submitting}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    // Modal açıkken arka plandan tekrar istek atılmasın
+                    if (!isValid || submitting || result !== null) {
+                      return;
+                    }
+                    handleSubmit();
+                  }}
+                />
+              </SafeAreaView>
+            ) : null}
+
+            <KeyboardDoneAccessory />
+
+            <Modal
+              transparent
+              visible={countryPickerOpen}
+              animationType="slide"
+              onRequestClose={() => setCountryPickerOpen(false)}
+            >
+              <View style={styles.pickerBackdrop}>
+                <Pressable
+                  style={StyleSheet.absoluteFill}
+                  onPress={() => setCountryPickerOpen(false)}
+                />
+                <View style={styles.pickerSheet}>
+                  <Text style={styles.pickerTitle}>Ülke Kodu</Text>
+                  <FlatList
+                    style={styles.pickerList}
+                    data={COUNTRY_DIAL_CODES}
+                    keyExtractor={item => item.id}
+                    renderItem={({ item }) => {
+                      const active = item.id === country.id;
+                      return (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: active }}
+                          onPress={() => selectCountry(item)}
+                          style={[
+                            styles.pickerRow,
+                            active && styles.pickerRowActive,
+                          ]}
+                        >
+                          <Text style={styles.flag}>{item.flag}</Text>
+                          <Text style={styles.pickerName}>{item.name}</Text>
+                          <Text style={styles.pickerDial}>{item.dialCode}</Text>
+                        </Pressable>
+                      );
+                    }}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setCountryPickerOpen(false)}
+                    style={styles.pickerCancel}
+                  >
+                    <Text style={styles.pickerCancelText}>Vazgeç</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </Modal>
+
+            <AppModal
+              visible={result !== null && modal != null}
+              variant="none"
+              illustration={
+                isSuccess ? addChildSuccessArt : addChildErrorArt
+              }
+              title={modal?.title ?? ''}
+              message={modal?.message}
+              primaryLabel={modal?.primaryButtonText ?? 'Tamam'}
+              primaryDisabled={actionsBusy}
+              secondaryDisabled={actionsBusy}
+              primaryLoading={successLoading === 'FamilyList'}
+              secondaryLoading={false}
+              onPrimary={onPrimary}
+              secondaryLabel={modal?.secondaryButtonText}
+              secondaryVariant="outline"
+              onSecondary={onSecondary}
+              onRequestClose={() => {
+                if (actionsBusy) {
+                  return;
+                }
+                if (isSuccess) {
+                  onPrimary();
+                  return;
+                }
+                onSecondary();
+              }}
+            />
           </View>
-        </View>
-      </Modal>
-    </View>
+        );
+      }}
+    </Formik>
   );
 }

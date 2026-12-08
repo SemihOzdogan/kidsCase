@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StatusBar,
@@ -10,27 +9,51 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TextInput } from '../../components/AppText';
+import { AppModal } from '../../components/AppModal';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
-import { getPermissionsData } from '../../services';
+import {
+  getPermissionsByChildId,
+  getPermissionsData,
+} from '../../services';
 import type { PermissionSegmentTab } from '../../services';
 import { styles, switchColors } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Permissions'>;
 type TabId = PermissionSegmentTab['id'];
 
+type DialogState =
+  | {
+      kind: 'enable';
+      permissionId: string;
+      title: string;
+      message: string;
+    }
+  | {
+      kind: 'save';
+      title: string;
+      message: string;
+      confirmLabel: string;
+      cancelLabel: string;
+    }
+  | {
+      kind: 'saved';
+      title: string;
+      message: string;
+    }
+  | null;
+
 export function Permissions({ navigation, route }: Props) {
   const childId = route.params.childId;
   const { data, loading, error, reload } = useServiceQuery(async () => {
-    const permissionsData = await getPermissionsData();
-    const source =
-      permissionsData.permissionsByChild[
-        childId as keyof typeof permissionsData.permissionsByChild
-      ] ?? null;
+    const [source, permissionsData] = await Promise.all([
+      getPermissionsByChildId(childId),
+      getPermissionsData(),
+    ]);
     return {
       source,
       tabLabels: permissionsData.segmentTabs,
@@ -44,6 +67,7 @@ export function Permissions({ navigation, route }: Props) {
     perm_money_transfer: '1.000.000,00',
   });
   const [hydrated, setHydrated] = useState(false);
+  const [dialog, setDialog] = useState<DialogState>(null);
 
   useEffect(() => {
     if (loading) {
@@ -80,16 +104,12 @@ export function Permissions({ navigation, route }: Props) {
 
   function toggle(id: string, next: boolean, warning?: string) {
     if (next && warning) {
-      Alert.alert('Onay', warning, [
-        { text: 'Vazgeç', style: 'cancel' },
-        {
-          text: 'Onayla',
-          onPress: () => {
-            setEnabledMap(current => ({ ...current, [id]: true }));
-            setDirty(true);
-          },
-        },
-      ]);
+      setDialog({
+        kind: 'enable',
+        permissionId: id,
+        title: 'Onay',
+        message: warning,
+      });
       return;
     }
     setEnabledMap(current => ({ ...current, [id]: next }));
@@ -98,27 +118,48 @@ export function Permissions({ navigation, route }: Props) {
 
   function save() {
     const modal = data?.source?.notifications.saveConfirmationModal;
-    Alert.alert(
-      modal?.title ?? 'Kaydet',
-      modal?.description ?? 'Değişiklikler uygulanacak.',
-      [
-        {
-          text: modal?.cancelButtonText ?? 'Vazgeç',
-          style: 'cancel',
-        },
-        {
-          text: modal?.confirmButtonText ?? 'Onayla',
-          onPress: () => {
-            setDirty(false);
-            Alert.alert(
-              data?.source?.notifications.saveSuccessToast.title ??
-                'Kaydedildi',
-              data?.source?.notifications.saveSuccessToast.message,
-            );
-          },
-        },
-      ],
-    );
+    setDialog({
+      kind: 'save',
+      title: modal?.title ?? 'Kaydet',
+      message: modal?.description ?? 'Değişiklikler uygulanacak.',
+      confirmLabel: modal?.confirmButtonText ?? 'Onayla',
+      cancelLabel: modal?.cancelButtonText ?? 'Vazgeç',
+    });
+  }
+
+  function closeDialog() {
+    setDialog(null);
+  }
+
+  function confirmDialog() {
+    if (!dialog) {
+      return;
+    }
+
+    if (dialog.kind === 'enable') {
+      setEnabledMap(current => ({
+        ...current,
+        [dialog.permissionId]: true,
+      }));
+      setDirty(true);
+      setDialog(null);
+      return;
+    }
+
+    if (dialog.kind === 'save') {
+      setDirty(false);
+      setDialog({
+        kind: 'saved',
+        title:
+          data?.source?.notifications.saveSuccessToast.title ?? 'Kaydedildi',
+        message:
+          data?.source?.notifications.saveSuccessToast.message ??
+          'Değişiklikler kaydedildi.',
+      });
+      return;
+    }
+
+    setDialog(null);
   }
 
   if (loading || error || !data || !hydrated) {
@@ -157,6 +198,20 @@ export function Permissions({ navigation, route }: Props) {
       : activeTab === 'CARD_PERMISSIONS'
         ? 'Fiziksel Kart Yetkileri'
         : 'Sanal Kart Yetkileri';
+
+  const dialogPrimaryLabel =
+    dialog?.kind === 'enable'
+      ? 'Onayla'
+      : dialog?.kind === 'save'
+        ? dialog.confirmLabel
+        : 'Tamam';
+
+  const dialogSecondaryLabel =
+    dialog?.kind === 'enable'
+      ? 'Vazgeç'
+      : dialog?.kind === 'save'
+        ? dialog.cancelLabel
+        : undefined;
 
   return (
     <View style={styles.page}>
@@ -285,6 +340,24 @@ export function Permissions({ navigation, route }: Props) {
           onPress={save}
         />
       </SafeAreaView>
+
+      <AppModal
+        visible={dialog !== null}
+        variant={
+          dialog?.kind === 'saved'
+            ? 'success'
+            : dialog?.kind === 'enable' || dialog?.kind === 'save'
+              ? 'confirm'
+              : 'none'
+        }
+        title={dialog?.title ?? ''}
+        message={dialog?.message}
+        primaryLabel={dialogPrimaryLabel}
+        onPrimary={confirmDialog}
+        secondaryLabel={dialogSecondaryLabel}
+        onSecondary={closeDialog}
+        onRequestClose={closeDialog}
+      />
     </View>
   );
 }

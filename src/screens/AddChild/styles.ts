@@ -3,90 +3,149 @@ import { colors } from '../../theme';
 
 export const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.pageAlt },
-  lead: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 20,
+  content: {
+    flex: 1,
     paddingHorizontal: 20,
-    paddingBottom: 8,
+    paddingTop: 20,
+    gap: 18,
   },
-  list: { paddingHorizontal: 20, paddingBottom: 20 },
-  card: {
+  fieldGroup: {
+    gap: 18,
+  },
+  gsmRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  countryWrap: {
+    width: 118,
+    position: 'relative',
+  },
+  phoneWrap: {
+    flex: 1,
+  },
+  outlined: {
+    minHeight: 56,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    backgroundColor: colors.white,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  outlinedFocused: {
+    borderColor: colors.ink,
+  },
+  outlinedError: {
+    borderColor: colors.danger,
+    borderWidth: 1.5,
+  },
+  fieldError: {
+    color: colors.danger,
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 6,
+    marginLeft: 4,
+  },
+  floatingLabel: {
+    position: 'absolute',
+    top: -8,
+    left: 10,
+    paddingHorizontal: 4,
+    backgroundColor: colors.pageAlt,
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: '600',
+    zIndex: 2,
+    overflow: 'visible',
+  },
+  floatingLabelError: {
+    color: colors.danger,
+  },
+  countryInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
+    gap: 6,
   },
-  cardActive: {
-    borderColor: colors.greenDeep,
-    backgroundColor: colors.mintSoft,
+  flag: {
+    fontSize: 18,
   },
-  copy: { flex: 1, gap: 4 },
-  name: { color: colors.ink, fontSize: 15, fontWeight: '700' },
-  meta: { color: colors.muted, fontSize: 12 },
-  radio: { color: colors.greenDeep, fontSize: 18, fontWeight: '700' },
+  countryCode: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: '600',
+    flex: 1,
+  },
+  chevron: {
+    color: colors.muted,
+    fontSize: 12,
+  },
+  input: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: '500',
+    padding: 0,
+    margin: 0,
+  },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 8,
     backgroundColor: colors.pageAlt,
   },
-  backdrop: {
+  pickerBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(16,30,38,0.45)',
-    justifyContent: 'center',
-    padding: 24,
+    justifyContent: 'flex-end',
   },
-  modalCard: {
+  pickerSheet: {
     backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 22,
-    gap: 12,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingTop: 16,
+    paddingBottom: 8,
+    maxHeight: '70%',
   },
-  modalIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  successIcon: { backgroundColor: colors.mintSoft },
-  errorIcon: { backgroundColor: colors.dangerSoft },
-  modalIconText: {
-    fontSize: 28,
-    fontWeight: '800',
+  pickerTitle: {
     color: colors.ink,
-  },
-  modalTitle: {
-    color: colors.ink,
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '800',
     textAlign: 'center',
+    marginBottom: 8,
+    paddingHorizontal: 20,
   },
-  modalMessage: {
+  pickerList: {
+    paddingHorizontal: 12,
+  },
+  pickerRow: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+  },
+  pickerRowActive: {
+    backgroundColor: colors.mintSoft,
+  },
+  pickerName: {
+    flex: 1,
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  pickerDial: {
     color: colors.muted,
     fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
+    fontWeight: '600',
   },
-  errorCode: {
-    color: colors.danger,
-    fontSize: 12,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  secondary: {
-    minHeight: 44,
+  pickerCancel: {
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 4,
   },
-  secondaryText: {
+  pickerCancelText: {
     color: colors.ink,
     fontSize: 15,
     fontWeight: '600',

@@ -133,7 +133,7 @@ export function Onboarding({ navigation }: Props) {
       <SafeAreaView edges={['bottom']} style={styles.footerBar}>
         <PrimaryButton
           label={onboarding.ctaText}
-          onPress={() => navigation.navigate('AddChild')}
+          onPress={() => navigation.push('AddChild')}
         />
       </SafeAreaView>
     </View>

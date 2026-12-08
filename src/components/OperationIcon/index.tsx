@@ -1,58 +1,48 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import type { OperationKind } from '../../constants/operations';
-import { Text } from '../AppText';
+import { colors } from '../../theme';
+import { Icon, type IconName } from '../Icon';
 import { styles } from './styles';
 
 type OperationIconProps = {
   kind: OperationKind;
 };
 
+const ASSET_ICONS: Partial<
+  Record<OperationKind, ReturnType<typeof require>>
+> = {
+  western: require('../../assets/icons/wu.png'),
+  fast: require('../../assets/icons/fast.png'),
+  family: require('../../assets/icons/multitransaction.png'),
+  qr: require('../../assets/icons/qr.png'),
+  faq: require('../../assets/icons/question.png'),
+};
+
+const MATERIAL_ICONS: Partial<Record<OperationKind, IconName>> = {
+  plus: 'add',
+  send: 'arrow-upward',
+  request: 'arrow-downward',
+  payment: 'remove',
+};
+
 export function OperationIcon({ kind }: OperationIconProps) {
-  if (kind === 'western') {
+  const asset = ASSET_ICONS[kind];
+  if (asset) {
     return (
-      <View style={styles.westernIcon}>
-        <Text style={styles.westernIconText}>W</Text>
-      </View>
-    );
-  }
-  if (kind === 'fast') {
-    return (
-      <View style={styles.fastIcon}>
-        <Text style={styles.fastIconText}>fast</Text>
-      </View>
-    );
-  }
-  if (kind === 'family') {
-    return (
-      <View style={styles.familyIcon}>
-        <View style={[styles.familyHead, styles.familyHeadLeft]} />
-        <View style={[styles.familyHead, styles.familyHeadCenter]} />
-        <View style={[styles.familyHead, styles.familyHeadRight]} />
-        <View style={[styles.familyBody, styles.familyBodyLeft]} />
-        <View style={[styles.familyBody, styles.familyBodyCenter]} />
-        <View style={[styles.familyBody, styles.familyBodyRight]} />
-      </View>
-    );
-  }
-  if (kind === 'qr') {
-    return (
-      <View style={styles.qrIcon}>
-        <View style={styles.qrCenter} />
-      </View>
-    );
-  }
-  if (kind === 'faq') {
-    return (
-      <View style={styles.faqIcon}>
-        <Text style={styles.faqIconText}>?</Text>
-      </View>
+      <Image
+        source={asset}
+        style={styles.assetIcon}
+        resizeMode="contain"
+        accessibilityIgnoresInvertColors
+      />
     );
   }
 
-  const symbol =
-    kind === 'plus' ? '+' : kind === 'send' ? '↑' : kind === 'request' ? '↓' : '−';
-
-  return <Text style={styles.operationSymbol}>{symbol}</Text>;
+  const name = MATERIAL_ICONS[kind] ?? 'circle';
+  return (
+    <View style={styles.symbolWrap}>
+      <Icon name={name} size={22} color={colors.accentTeal} />
+    </View>
+  );
 }
-

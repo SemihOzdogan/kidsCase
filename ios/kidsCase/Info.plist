@@ -5,7 +5,12 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>tr</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>tr</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>kidsCase</string>
 	<key>CFBundleExecutable</key>
@@ -75,6 +80,7 @@
 	<false/>
 	<key>UIAppFonts</key>
 	<array>
+		<string>MaterialIcons.ttf</string>
 		<string>Urbanist-Bold.ttf</string>
 		<string>Urbanist-Regular.ttf</string>
 		<string>Urbanist-LightItalic.ttf</string>
