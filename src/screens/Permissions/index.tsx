@@ -1,363 +1,226 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StatusBar,
-  Switch,
-  View,
-} from 'react-native';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import { Pressable, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, TextInput } from '../../components/AppText';
-import { AppModal } from '../../components/AppModal';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { ScreenHeader } from '../../components/ScreenHeader';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import type { KidsStackParamList } from '../../navigation/types';
 import {
-  getPermissionsByChildId,
-  getPermissionsData,
-} from '../../services';
-import type { PermissionSegmentTab } from '../../services';
-import { styles, switchColors } from './styles';
+  HEADER_BAR_HEIGHT,
+  OVERLAY_HEADER_PROPS,
+  ScreenHeader,
+} from '../../components/ScreenHeader';
+import { Snackbar } from '../../components/Snackbar';
+import { useAppTheme } from '../../hooks/useAppTheme';
+import type { KidsStackParamList } from '../../navigation/types';
+import { createStyles } from './styles';
+import { PERMISSION_TAB_LOADERS } from './tabs/registry';
+import { usePermissionsEditor } from '../../hooks/usePermissionsEditor';
+import type { TabId } from './types';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Permissions'>;
-type TabId = PermissionSegmentTab['id'];
-
-type DialogState =
-  | {
-      kind: 'enable';
-      permissionId: string;
-      title: string;
-      message: string;
-    }
-  | {
-      kind: 'save';
-      title: string;
-      message: string;
-      confirmLabel: string;
-      cancelLabel: string;
-    }
-  | {
-      kind: 'saved';
-      title: string;
-      message: string;
-    }
-  | null;
 
 export function Permissions({ navigation, route }: Props) {
+  const insets = useSafeAreaInsets();
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const headerOffset = insets.top + HEADER_BAR_HEIGHT;
   const childId = route.params.childId;
-  const { data, loading, error, reload } = useServiceQuery(async () => {
-    const [source, permissionsData] = await Promise.all([
-      getPermissionsByChildId(childId),
-      getPermissionsData(),
-    ]);
-    return {
-      source,
-      tabLabels: permissionsData.segmentTabs,
-    };
-  }, [childId]);
+  const editor = usePermissionsEditor(childId);
+  const {
+    data,
+    loading,
+    error,
+    reload,
+    activeTab,
+    setActiveTab,
+    dirty,
+    enabledMap,
+    committedEnabled,
+    limits,
+    saving,
+    snackbarVisible,
+    dismissSnackbar,
+    defaultMonthlyLimit,
+    tabContent,
+    hydrated,
+    toggle,
+    changeLimit,
+    save,
+  } = editor;
 
-  const [activeTab, setActiveTab] = useState<TabId>('ACCOUNT_PERMISSIONS');
-  const [dirty, setDirty] = useState(false);
-  const [enabledMap, setEnabledMap] = useState<Record<string, boolean>>({});
-  const [limits, setLimits] = useState<Record<string, string>>({
-    perm_money_transfer: '1.000.000,00',
-  });
-  const [hydrated, setHydrated] = useState(false);
-  const [dialog, setDialog] = useState<DialogState>(null);
+  /** Keep visited tabs mounted after first lazy load (cache + state). */
+  const [loadedTabs, setLoadedTabs] = useState<Set<TabId>>(
+    () => new Set<TabId>(['ACCOUNT_PERMISSIONS']),
+  );
 
   useEffect(() => {
-    if (loading) {
-      setHydrated(false);
-      return;
-    }
-    if (!data || hydrated) {
-      return;
-    }
-    if (data.source) {
-      const initial: Record<string, boolean> = {};
-      data.source.tabs.forEach(tab => {
-        initial[tab.masterToggle.id] = tab.masterToggle.isEnabled;
-        tab.permissions.forEach(permission => {
-          initial[permission.id] = permission.isEnabled;
-        });
-      });
-      setEnabledMap(initial);
-    }
-    setHydrated(true);
-  }, [data, hydrated, loading]);
-
-  const tabContent = useMemo(() => {
-    if (!data?.source) {
-      return null;
-    }
-    if (activeTab === 'VIRTUAL_CARD') {
-      return (
-        data.source.tabs.find(tab => tab.tabId === 'CARD_PERMISSIONS') ?? null
-      );
-    }
-    return data.source.tabs.find(tab => tab.tabId === activeTab) ?? null;
-  }, [activeTab, data]);
-
-  function toggle(id: string, next: boolean, warning?: string) {
-    if (next && warning) {
-      setDialog({
-        kind: 'enable',
-        permissionId: id,
-        title: 'Onay',
-        message: warning,
-      });
-      return;
-    }
-    setEnabledMap(current => ({ ...current, [id]: next }));
-    setDirty(true);
-  }
-
-  function save() {
-    const modal = data?.source?.notifications.saveConfirmationModal;
-    setDialog({
-      kind: 'save',
-      title: modal?.title ?? 'Kaydet',
-      message: modal?.description ?? 'Değişiklikler uygulanacak.',
-      confirmLabel: modal?.confirmButtonText ?? 'Onayla',
-      cancelLabel: modal?.cancelButtonText ?? 'Vazgeç',
+    setLoadedTabs(current => {
+      if (current.has(activeTab)) {
+        return current;
+      }
+      const next = new Set(current);
+      next.add(activeTab);
+      return next;
     });
-  }
+  }, [activeTab]);
 
-  function closeDialog() {
-    setDialog(null);
-  }
+  useEffect(() => {
+    setLoadedTabs(new Set<TabId>(['ACCOUNT_PERMISSIONS']));
+  }, [childId]);
 
-  function confirmDialog() {
-    if (!dialog) {
-      return;
-    }
-
-    if (dialog.kind === 'enable') {
-      setEnabledMap(current => ({
-        ...current,
-        [dialog.permissionId]: true,
-      }));
-      setDirty(true);
-      setDialog(null);
-      return;
-    }
-
-    if (dialog.kind === 'save') {
-      setDirty(false);
-      setDialog({
-        kind: 'saved',
-        title:
-          data?.source?.notifications.saveSuccessToast.title ?? 'Kaydedildi',
-        message:
-          data?.source?.notifications.saveSuccessToast.message ??
-          'Değişiklikler kaydedildi.',
-      });
-      return;
-    }
-
-    setDialog(null);
-  }
-
-  if (loading || error || !data || !hydrated) {
+  if ((loading && !data) || error || !data || !hydrated) {
     return (
       <View style={styles.page}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <View style={{ paddingTop: headerOffset, flex: 1 }}>
+          {error ? (
+            <ErrorState error={error} onRetry={reload} />
+          ) : (
+            <LoadingState />
+          )}
+        </View>
         <ScreenHeader
           title="Limit ve Yetki İşlemleri"
           onBack={() => navigation.goBack()}
+          {...OVERLAY_HEADER_PROPS}
         />
-        {loading || (!error && !hydrated) ? (
-          <LoadingState />
-        ) : (
-          <ErrorState error={error} onRetry={reload} />
-        )}
       </View>
     );
   }
 
-  const { source, tabLabels } = data;
+  const { source, tabLabels, toast } = data;
 
   if (!source || !tabContent) {
     return (
       <View style={styles.page}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <Text style={[styles.missing, { paddingTop: headerOffset + 20 }]}>
+          Yetki verisi bulunamadı.
+        </Text>
         <ScreenHeader
           title="Limit ve Yetki İşlemleri"
           onBack={() => navigation.goBack()}
+          {...OVERLAY_HEADER_PROPS}
         />
-        <Text style={styles.missing}>Yetki verisi bulunamadı.</Text>
       </View>
     );
   }
 
-  const sectionTitle =
-    activeTab === 'ACCOUNT_PERMISSIONS'
-      ? 'Cüzdan İşlem Yetkileri'
-      : activeTab === 'CARD_PERMISSIONS'
-        ? 'Fiziksel Kart Yetkileri'
-        : 'Sanal Kart Yetkileri';
-
-  const dialogPrimaryLabel =
-    dialog?.kind === 'enable'
-      ? 'Onayla'
-      : dialog?.kind === 'save'
-        ? dialog.confirmLabel
-        : 'Tamam';
-
-  const dialogSecondaryLabel =
-    dialog?.kind === 'enable'
-      ? 'Vazgeç'
-      : dialog?.kind === 'save'
-        ? dialog.cancelLabel
-        : undefined;
-
   return (
     <View style={styles.page}>
-      <StatusBar barStyle="dark-content" />
-      <ScreenHeader
-        title="Limit ve Yetki İşlemleri"
-        onBack={() => navigation.goBack()}
-      />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      {snackbarVisible ? (
+        <SafeAreaView
+          edges={['top', 'left', 'right']}
+          style={styles.snackbarSafe}
+        >
+          <View style={styles.snackbarSlot}>
+            <Snackbar
+              visible
+              title={toast.title}
+              message={toast.message}
+              onDismiss={dismissSnackbar}
+              position="inline"
+            />
+          </View>
+        </SafeAreaView>
+      ) : (
+        <ScreenHeader
+          title="Limit ve Yetki İşlemleri"
+          onBack={() => navigation.goBack()}
+          {...OVERLAY_HEADER_PROPS}
+        />
+      )}
 
-      <View style={styles.segment}>
-        {tabLabels.map(tab => {
-          const active = activeTab === tab.id;
-          return (
-            <Pressable
-              key={tab.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => setActiveTab(tab.id)}
-              style={[styles.segmentItem, active && styles.segmentItemActive]}
-            >
-              <Text
-                style={[
-                  styles.segmentText,
-                  active && styles.segmentTextActive,
-                ]}
+      <View
+        style={[
+          styles.segmentWrap,
+          !snackbarVisible && { paddingTop: headerOffset + 12 },
+          snackbarVisible && styles.segmentWrapAfterSnackbar,
+        ]}
+      >
+        <View style={styles.segment}>
+          {tabLabels.map(tab => {
+            const active = activeTab === tab.id;
+            return (
+              <Pressable
+                key={tab.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => setActiveTab(tab.id)}
+                style={[styles.segmentItem, active && styles.segmentItemActive]}
               >
-                {tab.label}
-              </Text>
-            </Pressable>
+                <Text
+                  style={[
+                    styles.segmentText,
+                    active && styles.segmentTextActive,
+                  ]}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={styles.tabHost}>
+        {tabLabels.map(tab => {
+          if (!loadedTabs.has(tab.id)) {
+            return null;
+          }
+
+          const TabScreen = PERMISSION_TAB_LOADERS[tab.id];
+          const tabNode =
+            source.tabs.find(item => item.tabId === tab.id) ?? null;
+          if (!tabNode) {
+            return null;
+          }
+
+          const active = activeTab === tab.id;
+
+          return (
+            <View
+              key={tab.id}
+              style={[styles.tabPane, !active && styles.tabPaneHidden]}
+              pointerEvents={active ? 'auto' : 'none'}
+              accessibilityElementsHidden={!active}
+              importantForAccessibility={
+                active ? 'auto' : 'no-hide-descendants'
+              }
+            >
+              <Suspense fallback={<LoadingState />}>
+                <TabScreen
+                  tab={tabNode}
+                  enabledMap={enabledMap}
+                  committedEnabled={committedEnabled}
+                  limits={limits}
+                  defaultMonthlyLimit={defaultMonthlyLimit}
+                  saving={saving}
+                  onToggle={toggle}
+                  onLimitChange={changeLimit}
+                />
+              </Suspense>
+            </View>
           );
         })}
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.sectionLabel}>{sectionTitle}</Text>
-        <View style={styles.group}>
-          <View style={[styles.row, styles.rowDivider]}>
-            <View style={styles.rowCopy}>
-              <Text style={styles.rowTitle}>{tabContent.masterToggle.title}</Text>
-              <Text style={styles.rowDescription}>
-                {tabContent.masterToggle.description}
-              </Text>
-            </View>
-            <Switch
-              value={enabledMap[tabContent.masterToggle.id]}
-              onValueChange={value =>
-                toggle(tabContent.masterToggle.id, value)
-              }
-              trackColor={{
-                false: switchColors.trackFalse,
-                true: switchColors.trackTrue,
-              }}
-              thumbColor={switchColors.thumb}
-            />
-          </View>
-
-          {tabContent.permissions.map((permission, index) => {
-            const parentEnabled =
-              enabledMap[permission.dependsOn ?? tabContent.masterToggle.id] !==
-              false;
-            const enabled = enabledMap[permission.id] && parentEnabled;
-            return (
-              <View key={permission.id}>
-                <View
-                  style={[
-                    styles.row,
-                    index < tabContent.permissions.length - 1 &&
-                      !enabled &&
-                      styles.rowDivider,
-                  ]}
-                >
-                  <View style={styles.rowCopy}>
-                    <Text style={styles.rowTitle}>{permission.title}</Text>
-                    <Text style={styles.rowDescription}>
-                      {permission.description}
-                    </Text>
-                  </View>
-                  <Switch
-                    disabled={!parentEnabled}
-                    value={enabled}
-                    onValueChange={value =>
-                      toggle(
-                        permission.id,
-                        value,
-                        permission.requiresConfirmationOnEnable
-                          ? permission.confirmationWarning
-                          : undefined,
-                      )
-                    }
-                    trackColor={{
-                      false: switchColors.trackFalse,
-                      true: switchColors.trackTrue,
-                    }}
-                    thumbColor={switchColors.thumb}
-                  />
-                </View>
-                {enabled && permission.id === 'perm_money_transfer' && (
-                  <View style={styles.limitBox}>
-                    <Text style={styles.limitLabel}>
-                      Para Gönderme Limiti (Aylık)
-                    </Text>
-                    <TextInput
-                      value={limits.perm_money_transfer}
-                      onChangeText={value => {
-                        setLimits(current => ({
-                          ...current,
-                          perm_money_transfer: value,
-                        }));
-                        setDirty(true);
-                      }}
-                      keyboardType="decimal-pad"
-                      style={styles.limitInput}
-                    />
-                  </View>
-                )}
-              </View>
-            );
-          })}
-        </View>
-      </ScrollView>
-
       <SafeAreaView edges={['bottom']} style={styles.footer}>
         <PrimaryButton
           label="Kart Ayarlarını Güncelle"
-          disabled={!dirty}
-          onPress={save}
+          disabled={!dirty || saving}
+          loading={saving}
+          onPress={() => {
+            void save();
+          }}
         />
       </SafeAreaView>
-
-      <AppModal
-        visible={dialog !== null}
-        variant={
-          dialog?.kind === 'saved'
-            ? 'success'
-            : dialog?.kind === 'enable' || dialog?.kind === 'save'
-              ? 'confirm'
-              : 'none'
-        }
-        title={dialog?.title ?? ''}
-        message={dialog?.message}
-        primaryLabel={dialogPrimaryLabel}
-        onPrimary={confirmDialog}
-        secondaryLabel={dialogSecondaryLabel}
-        onSecondary={closeDialog}
-        onRequestClose={closeDialog}
-      />
     </View>
   );
 }

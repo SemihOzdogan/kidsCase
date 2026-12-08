@@ -1,15 +1,15 @@
 import { Platform, StyleSheet } from 'react-native';
 import { ms } from '../../layout';
-import { colors } from '../../theme';
+import type { ColorTokens } from '../../theme';
 
-export function createStyles(windowWidth: number) {
+export function createStyles(windowWidth: number, colors: ColorTokens) {
   const pad = ms(16, 0.5, windowWidth);
-  const pillHeight = ms(44, 0.35, windowWidth);
+  const pillHeight = ms(40, 0.35, windowWidth);
   // Android: elevated scroll children paint above absolute headers — keep cards flat
   const cardElevation = Platform.OS === 'android' ? 0 : 2;
 
   return StyleSheet.create({
-    page: { flex: 1, backgroundColor: '#F4F5F8' },
+    page: { flex: 1, backgroundColor: colors.page },
     scrollShell: {
       flex: 1,
       zIndex: 0,
@@ -24,7 +24,7 @@ export function createStyles(windowWidth: number) {
     heroCard: {
       backgroundColor: colors.white,
       borderRadius: 24,
-      paddingHorizontal: 20,
+      paddingHorizontal: 12,
       paddingTop: 20,
       paddingBottom: 24,
       marginBottom: 18,
@@ -43,50 +43,51 @@ export function createStyles(windowWidth: number) {
     },
     segmentRow: {
       alignSelf: 'stretch',
+      width: '100%',
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 12,
+      gap: 10,
       marginBottom: 20,
     },
     segmentPill: {
       flex: 1,
+      alignSelf: 'stretch',
       height: pillHeight,
       borderRadius: 999,
+      borderWidth: 2,
       alignItems: 'center',
       justifyContent: 'center',
     },
     segmentPillActive: {
       backgroundColor: colors.ink,
+      borderColor: colors.ink,
     },
     segmentPillIdle: {
       backgroundColor: colors.white,
-      borderWidth: 1.5,
-      borderColor: colors.ink,
+      borderColor: colors.textPrimary,
     },
     segmentIcon: {
       width: ms(24, 0.3, windowWidth),
       height: ms(24, 0.3, windowWidth),
     },
     title: {
-      color: colors.ink,
+      color: colors.textPrimary,
       fontSize: 22,
       fontWeight: '800',
       lineHeight: 28,
       textAlign: 'center',
       marginBottom: 10,
-      paddingHorizontal: 4,
       alignSelf: 'stretch',
     },
     description: {
-      color: '#6E7585',
+      color: colors.muted,
       fontSize: 14,
       lineHeight: 21,
       textAlign: 'center',
-      paddingHorizontal: 2,
       alignSelf: 'stretch',
     },
     sectionLabel: {
-      color: '#6E7585',
+      color: colors.muted,
       fontSize: 13,
       fontWeight: '700',
       marginBottom: 10,
@@ -111,14 +112,14 @@ export function createStyles(windowWidth: number) {
       marginBottom: 14,
     },
     emptyTitle: {
-      color: colors.ink,
+      color: colors.textPrimary,
       fontSize: 17,
       fontWeight: '800',
       textAlign: 'center',
       marginBottom: 8,
     },
     emptyCopy: {
-      color: '#6E7585',
+      color: colors.muted,
       fontSize: 13,
       lineHeight: 19,
       textAlign: 'center',
@@ -127,7 +128,7 @@ export function createStyles(windowWidth: number) {
       paddingHorizontal: pad,
       paddingTop: 10,
       paddingBottom: 8,
-      backgroundColor: '#F4F5F8',
+      backgroundColor: colors.page,
       zIndex: 200,
       elevation: 8,
     },

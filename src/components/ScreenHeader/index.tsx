@@ -1,18 +1,26 @@
-import React from 'react';
+import React, { useMemo, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { BackButton } from '../BackButton';
 import { Text } from '../AppText';
-import { styles } from './styles';
+import { createStyles } from './styles';
+
+/** Matches ScreenHeader bar minHeight — use for overlay content padding. */
+export const HEADER_BAR_HEIGHT = 52;
+
+/** Frosted floating header used on Kliq Ailem flow screens. */
+export const OVERLAY_HEADER_PROPS = {
+  overlay: true,
+  frostOpacity: 0.9,
+} as const;
 
 type Props = {
   title: string;
   onBack?: () => void;
-  /** Floats above scroll content with a soft translucent wash. */
+  right?: ReactNode;
   overlay?: boolean;
-  /** 0–1 wash strength when overlay is enabled. */
   frostOpacity?: number;
-  /** Frost tint; defaults to page gray, not pure white. */
   frostColor?: string;
 };
 
@@ -34,25 +42,25 @@ function toRgba(hex: string, opacity: number) {
 export function ScreenHeader({
   title,
   onBack,
+  right,
   overlay = false,
   frostOpacity = 0.9,
-  frostColor = '#F4F5F8',
+  frostColor,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const frost = toRgba(frostColor, frostOpacity);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const frost = toRgba(frostColor ?? colors.pageAlt, frostOpacity);
+  const dynamicStyle = {
+    paddingTop: insets.top,
+    backgroundColor: overlay ? frost : 'transparent',
+  };
 
   return (
     <View
       collapsable={false}
       pointerEvents="box-none"
-      style={[
-        styles.root,
-        overlay && styles.rootOverlay,
-        {
-          paddingTop: insets.top,
-          backgroundColor: overlay ? frost : 'transparent',
-        },
-      ]}
+      style={[styles.root, overlay && styles.rootOverlay, dynamicStyle]}
     >
       <View style={styles.bar} pointerEvents="auto">
         {onBack ? (
@@ -63,7 +71,7 @@ export function ScreenHeader({
         <Text numberOfLines={1} style={styles.title}>
           {title}
         </Text>
-        <View style={styles.sideSlot} />
+        <View style={styles.sideSlot}>{right}</View>
       </View>
     </View>
   );

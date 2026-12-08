@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { ms, sp } from '../../layout';
-import { colors } from '../../theme';
+import type { ColorTokens } from '../../theme';
 
 export const styles = StyleSheet.create({
   gradientImage: {
@@ -14,7 +14,10 @@ export const styles = StyleSheet.create({
   },
 });
 
-export function createPromoSliderStyles(width: number) {
+export function createPromoSliderStyles(
+  width: number,
+  colors: ColorTokens,
+) {
   const promoHeight = Math.max(ms(136, 0.45, width), width < 360 ? 128 : 136);
   const artSize = Math.min(
     Math.round(promoHeight * 0.96),
@@ -71,20 +74,24 @@ export function createPromoSliderStyles(width: number) {
       gap: ms(6, 0.5, width),
       marginBottom: 2,
     },
+    eyebrowIcon: {
+      width: ms(14, 0.4, width),
+      height: ms(14, 0.4, width),
+    },
     eyebrow: {
-      color: colors.white,
+      color: colors.onInk,
       fontSize: sp(11, width),
       fontWeight: '600',
       flexShrink: 1,
     },
     title: {
-      color: colors.white,
+      color: colors.onInk,
       fontSize: sp(15, width),
       fontWeight: '800',
       lineHeight: sp(19, width),
     },
     description: {
-      color: colors.white,
+      color: colors.onInk,
       fontSize: sp(11, width),
       lineHeight: sp(15, width),
       fontWeight: '500',

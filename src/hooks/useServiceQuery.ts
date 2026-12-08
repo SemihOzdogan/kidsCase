@@ -8,10 +8,6 @@ export type ServiceQueryState<T> = {
   reload: () => void;
 };
 
-/**
- * Loads async service data once (or when `deps` / reload change).
- * Errors are normalized to AppError for consistent UI handling.
- */
 export function useServiceQuery<T>(
   loader: () => Promise<T>,
   deps: unknown[] = [],
@@ -22,6 +18,9 @@ export function useServiceQuery<T>(
   const [reloadKey, setReloadKey] = useState(0);
 
   const reload = useCallback(() => {
+    // Sync so focus-refresh doesn't paint stale content for a frame.
+    setLoading(true);
+    setError(null);
     setReloadKey(key => key + 1);
   }, []);
 

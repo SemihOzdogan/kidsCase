@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StatusBar } from 'react-native';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import {
@@ -6,6 +6,7 @@ import {
   type NativeStackHeaderLeftProps,
 } from '@react-navigation/native-stack';
 import { BackButton } from '../components/BackButton';
+import { useAppTheme } from '../hooks/useAppTheme';
 import { AddChild } from '../screens/AddChild';
 import { Cards } from '../screens/Cards';
 import { ChildDetail } from '../screens/ChildDetail';
@@ -18,7 +19,7 @@ import { Notifications } from '../screens/Notifications';
 import { Onboarding } from '../screens/Onboarding';
 import { Permissions } from '../screens/Permissions';
 import { Transactions } from '../screens/Transactions';
-import { colors, fonts } from '../theme';
+import { fonts } from '../theme';
 import type { KidsStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<KidsStackParamList>();
@@ -32,42 +33,64 @@ function StackHeaderLeft({ canGoBack }: NativeStackHeaderLeftProps) {
 }
 
 export function RootNavigator() {
+  const { colors, isDark } = useAppTheme();
+  const screenOptions = useMemo(
+    () => ({
+      headerTitleAlign: 'center' as const,
+      headerShadowVisible: false,
+      headerBackButtonDisplayMode: 'minimal' as const,
+      headerLeftBackgroundVisible: false,
+      headerRightBackgroundVisible: false,
+      headerTintColor: colors.textPrimary,
+      headerStyle: { backgroundColor: colors.white },
+      contentStyle: { backgroundColor: colors.pageAlt },
+      headerTitleStyle: {
+        fontFamily: fonts.semiBold,
+        fontSize: 17,
+        color: colors.textPrimary,
+      },
+      headerLeft: StackHeaderLeft,
+    }),
+    [colors],
+  );
+
   return (
     <>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <NavigationContainer>
         <Stack.Navigator
           initialRouteName="Home"
-          screenOptions={{
-            headerTitleAlign: 'center',
-            headerShadowVisible: false,
-            headerBackButtonDisplayMode: 'minimal',
-            headerLeftBackgroundVisible: false,
-            headerRightBackgroundVisible: false,
-            headerTintColor: colors.ink,
-            headerStyle: { backgroundColor: colors.white },
-            headerTitleStyle: {
-              fontFamily: fonts.semiBold,
-              fontSize: 17,
-              color: colors.ink,
-            },
-            headerLeft: StackHeaderLeft,
-          }}
+          screenOptions={screenOptions}
         >
           <Stack.Screen
             name="Home"
             component={Home}
-            options={{ headerShown: false }}
+            options={{
+              headerShown: false,
+              gestureEnabled: false,
+              animation: 'none',
+              fullScreenGestureEnabled: false,
+            }}
           />
           <Stack.Screen
             name="Cards"
             component={Cards}
-            options={{ headerShown: false }}
+            options={{
+              headerShown: false,
+              gestureEnabled: false,
+              animation: 'none',
+              fullScreenGestureEnabled: false,
+            }}
           />
           <Stack.Screen
             name="History"
             component={History}
-            options={{ headerShown: false }}
+            options={{
+              headerShown: false,
+              gestureEnabled: false,
+              animation: 'none',
+              fullScreenGestureEnabled: false,
+            }}
           />
           <Stack.Screen
             name="Transactions"
@@ -77,7 +100,7 @@ export function RootNavigator() {
           <Stack.Screen
             name="Detail"
             component={Detail}
-            options={{ title: 'İşlem Detayı' }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Notifications"

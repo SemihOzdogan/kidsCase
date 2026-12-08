@@ -12,10 +12,11 @@ import {
   TransactionFilters,
   type TransactionFiltersValue,
 } from '../../components/TransactionFilters';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getTransactionFilterTypes, getTransactions } from '../../services';
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Transactions'>;
 
@@ -26,6 +27,8 @@ const INITIAL_FILTERS: TransactionFiltersValue = {
 };
 
 export function Transactions({ navigation }: Props) {
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { data, loading, error, reload } = useServiceQuery(async () => {
     const [transactions, filterTypes] = await Promise.all([
       getTransactions(),
@@ -77,7 +80,7 @@ export function Transactions({ navigation }: Props) {
 
   return (
     <View style={styles.page}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <ScreenHeader
         title="Hesap Hareketlerim"
         onBack={() => navigation.goBack()}

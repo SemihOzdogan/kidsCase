@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, View } from 'react-native';
 import type { OperationKind } from '../../constants/operations';
-import { colors } from '../../theme';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { Icon, type IconName } from '../Icon';
 import { styles } from './styles';
 
@@ -9,7 +9,7 @@ type OperationIconProps = {
   kind: OperationKind;
 };
 
-const ASSET_ICONS: Partial<
+const ASSET_ICONS_LIGHT: Partial<
   Record<OperationKind, ReturnType<typeof require>>
 > = {
   western: require('../../assets/icons/wu.png'),
@@ -17,6 +17,13 @@ const ASSET_ICONS: Partial<
   family: require('../../assets/icons/multitransaction.png'),
   qr: require('../../assets/icons/qr.png'),
   faq: require('../../assets/icons/question.png'),
+};
+
+const ASSET_ICONS_DARK: Partial<
+  Record<OperationKind, ReturnType<typeof require>>
+> = {
+  ...ASSET_ICONS_LIGHT,
+  fast: require('../../assets/icons/dark/fast.png'),
 };
 
 const MATERIAL_ICONS: Partial<Record<OperationKind, IconName>> = {
@@ -27,7 +34,8 @@ const MATERIAL_ICONS: Partial<Record<OperationKind, IconName>> = {
 };
 
 export function OperationIcon({ kind }: OperationIconProps) {
-  const asset = ASSET_ICONS[kind];
+  const { colors, isDark } = useAppTheme();
+  const asset = (isDark ? ASSET_ICONS_DARK : ASSET_ICONS_LIGHT)[kind];
   if (asset) {
     return (
       <Image

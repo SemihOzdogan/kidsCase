@@ -1,12 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   type ViewStyle,
 } from 'react-native';
-import { colors } from '../../theme';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { Text } from '../AppText';
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 type Props = {
   label: string;
@@ -25,6 +25,8 @@ export function PrimaryButton({
   variant = 'primary',
   style,
 }: Props) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const isDanger = variant === 'dangerOutline';
   const isOutline = variant === 'outline';
   const isDisabled = disabled || loading;

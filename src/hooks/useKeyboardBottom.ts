@@ -13,9 +13,6 @@ function offsetFromEvent(event: {
   return gap <= 8 ? 0 : Math.max(0, gap);
 }
 
-/**
- * Tracks keyboard open state and bottom offset for accessory bars.
- */
 export function useKeyboardBottom() {
   const [bottomOffset, setBottomOffset] = useState(0);
   const [keyboardOpen, setKeyboardOpen] = useState(false);

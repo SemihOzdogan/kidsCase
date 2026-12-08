@@ -1,31 +1,35 @@
-import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Text } from '../AppText';
-import { colors } from '../../theme';
+import React, { useMemo } from 'react';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { useAppTheme } from '../../hooks/useAppTheme';
 
-type LoadingStateProps = {
-  message?: string;
+type Props = {
+  style?: StyleProp<ViewStyle>;
 };
 
-export function LoadingState({ message = 'Yükleniyor…' }: LoadingStateProps) {
+export function LoadingState({ style }: Props) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        container: {
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.pageAlt,
+        },
+      }),
+    [colors],
+  );
+
   return (
-    <View style={styles.container}>
-      <ActivityIndicator size="large" color={colors.ink} />
-      <Text style={styles.message}>{message}</Text>
+    <View style={[styles.container, style]}>
+      <ActivityIndicator size="large" color={colors.textPrimary} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    padding: 24,
-  },
-  message: {
-    color: colors.ink,
-    opacity: 0.7,
-  },
-});

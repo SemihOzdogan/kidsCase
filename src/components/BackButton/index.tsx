@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, Pressable } from 'react-native';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { styles } from './styles';
 
 type Props = {
@@ -8,6 +9,8 @@ type Props = {
 };
 
 export function BackButton({ onPress, disabled }: Props) {
+  const { colors } = useAppTheme();
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -21,6 +24,7 @@ export function BackButton({ onPress, disabled }: Props) {
         source={require('../../assets/icons/back.png')}
         style={styles.icon}
         resizeMode="contain"
+        tintColor={colors.textPrimary}
       />
     </Pressable>
   );

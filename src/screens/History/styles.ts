@@ -1,13 +1,18 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../../theme';
+import type { ColorTokens } from '../../theme';
 
-export const styles = StyleSheet.create({
-  operationsPage: {
-    flex: 1,
-    backgroundColor: colors.pageAlt,
-  },
-  operationsBody: {
-    flex: 1,
-    backgroundColor: colors.pageAlt,
-  },
-});
+export function createStyles(colors: ColorTokens) {
+  return StyleSheet.create({
+    operationsPage: {
+      flex: 1,
+      backgroundColor: colors.pageAlt,
+    },
+    operationsBody: {
+      flex: 1,
+      backgroundColor: colors.pageAlt,
+    },
+    operationsLoading: {
+      paddingTop: 72,
+    },
+  });
+}

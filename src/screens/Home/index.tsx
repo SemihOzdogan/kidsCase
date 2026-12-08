@@ -14,26 +14,36 @@ import {
   formatBalance,
   formatDateTime,
 } from '../../../transactions';
+import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
 import { BottomNav } from '../../components/BottomNav';
 import { ErrorState } from '../../components/ErrorState';
 import { Icon, type IconName } from '../../components/Icon';
 import { LoadingState } from '../../components/LoadingState';
-import { PromoSlider } from '../../components/PromoSlider';
+import { ProfileModal } from '../../components/ProfileModal';
+import {
+  PromoSlider,
+  type PromoSlide,
+} from '../../components/PromoSlider';
 import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
-import { useChildrenStoreVersion } from '../../hooks/useChildrenStoreVersion';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import { ms } from '../../layout';
+import { navigateToTab } from '../../navigation/navigateToTab';
 import type { KidsStackParamList } from '../../navigation/types';
 import {
   getHomeQuickActions,
   getParentInfo,
   getPromoSlides,
   getTransactions,
-  hasRegisteredChildren,
 } from '../../services';
-import { colors } from '../../theme';
+import {
+  selectChildrenRevision,
+  selectHasUnread,
+  useChildrenStore,
+  useNotificationsStore,
+} from '../../store';
 import { copyText } from '../../utils/clipboard';
 import { getNameInitials } from '../../utils/initials';
 import { createStyles } from './styles';
@@ -48,13 +58,17 @@ const COPY_FEEDBACK_MS = 1400;
 export function Home({ navigation }: Props) {
   const { width: windowWidth } = useWindowDimensions();
   const pagePad = ms(HOME_SIDE_PADDING, 0.5, windowWidth);
+  const { colors } = useAppTheme();
   const styles = useMemo(
-    () => createStyles(windowWidth),
-    [windowWidth],
+    () => createStyles(windowWidth, colors),
+    [windowWidth, colors],
   );
   const [copiedField, setCopiedField] = useState<CopiedField>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [selectedPromo, setSelectedPromo] = useState<PromoSlide | null>(null);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const storeVersion = useChildrenStoreVersion();
+  const childrenRevision = useChildrenStore(selectChildrenRevision);
+  const hasUnread = useNotificationsStore(selectHasUnread);
 
   const { data, loading, error, reload } = useServiceQuery(async () => {
     const [parentInfo, transactions, promoSlides, quickActions] =
@@ -70,7 +84,7 @@ export function Home({ navigation }: Props) {
       promoSlides,
       quickActions,
     };
-  }, [storeVersion]);
+  }, [childrenRevision]);
   useRefreshOnFocus(reload);
 
   useEffect(() => {
@@ -85,13 +99,13 @@ export function Home({ navigation }: Props) {
     return (
       <View style={styles.homePage}>
         {loading ? (
-          <LoadingState />
+          <LoadingState style={styles.homeLoading} />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}
         <BottomNav
           active="Home"
-          onNavigate={route => navigation.navigate(route)}
+          onNavigate={route => navigateToTab(navigation, route)}
         />
       </View>
     );
@@ -152,6 +166,7 @@ export function Home({ navigation }: Props) {
           contentContainerStyle={styles.homeScrollContent}
         >
           <View style={styles.hero}>
+            <View style={styles.heroOverscrollFill} />
             <View style={styles.homeHeader}>
               <View style={styles.accountDetails}>
                 <Pressable
@@ -190,7 +205,11 @@ export function Home({ navigation }: Props) {
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Bildirimler"
+                accessibilityLabel={
+                  hasUnread
+                    ? 'Bildirimler, okunmamış bildirim var'
+                    : 'Bildirimler'
+                }
                 onPress={() => navigation.navigate('Notifications')}
                 style={styles.bellButton}
               >
@@ -198,11 +217,19 @@ export function Home({ navigation }: Props) {
                   source={require('../../assets/icons/bell.png')}
                   style={styles.bellIcon}
                   resizeMode="contain"
+                  tintColor={colors.onInk}
                 />
+                {hasUnread ? <View style={styles.bellBadge} /> : null}
               </Pressable>
-              <View style={styles.profileCircle}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Profil: ${parentInfo.fullName}`}
+                onPress={() => setProfileOpen(true)}
+                style={styles.profileCircle}
+                hitSlop={6}
+              >
                 <Text style={styles.profileInitial}>{parentInitials}</Text>
-              </View>
+              </Pressable>
             </View>
             <Text style={styles.balanceLabel}>Toplam Bakiye</Text>
             <Text
@@ -235,11 +262,8 @@ export function Home({ navigation }: Props) {
             <PromoSlider
               slides={promoSlides}
               sideInset={PROMO_SIDE_INSET}
-              onPressSlide={() => {
-                void hasRegisteredChildren().then(has => {
-                  navigation.navigate(has ? 'FamilyList' : 'Onboarding');
-                });
-              }}
+              paused={selectedPromo != null}
+              onPressSlide={slide => setSelectedPromo(slide)}
             />
 
             <View style={styles.sectionHeader}>
@@ -307,7 +331,48 @@ export function Home({ navigation }: Props) {
       </SafeAreaView>
       <BottomNav
         active="Home"
-        onNavigate={route => navigation.navigate(route)}
+        onNavigate={route => navigateToTab(navigation, route)}
+      />
+
+      <ProfileModal
+        visible={profileOpen}
+        initials={parentInitials}
+        fullName={parentInfo.fullName}
+        contractActive={Boolean(parentInfo.hasActiveContract)}
+        balanceValue={
+          parentInfo.formattedTotalBalance ??
+          formatBalance(parentInfo.totalBalance)
+        }
+        rows={[
+          {
+            id: 'kliq',
+            label: 'Kliq ID',
+            value: parentInfo.parentId,
+            copyValue: parentInfo.parentId,
+          },
+          {
+            id: 'iban',
+            label: 'IBAN',
+            value: formattedIban,
+            copyValue: iban || undefined,
+          },
+        ]}
+        onClose={() => setProfileOpen(false)}
+      />
+
+      <AppModal
+        visible={selectedPromo != null}
+        variant="none"
+        wide
+        title={selectedPromo?.title ?? ''}
+        message={
+          selectedPromo
+            ? `${selectedPromo.eyebrow}\n\n${selectedPromo.description}`
+            : undefined
+        }
+        primaryLabel="Tamam"
+        onPrimary={() => setSelectedPromo(null)}
+        onRequestClose={() => setSelectedPromo(null)}
       />
     </View>
   );

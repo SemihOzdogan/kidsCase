@@ -1,25 +1,24 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
-import { useChildrenStoreVersion } from '../../hooks/useChildrenStoreVersion';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import {
-  getFamilyScenarioSync,
-  setFamilyScenario,
-} from '../../services/childrenStore';
+  selectFamilyScenario,
+  useChildrenStore,
+} from '../../store';
 import type { FamilyScenario } from '../../services/types';
 import { Text } from '../AppText';
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 const OPTIONS: { id: FamilyScenario; label: string }[] = [
   { id: 'NO_CHILDREN', label: 'Çocuk yok' },
   { id: 'WITH_CHILDREN', label: 'Çocuk var' },
 ];
 
-/**
- * Demo control to switch family mock scenarios without editing JSON.
- */
 export function ScenarioSwitcher() {
-  useChildrenStoreVersion();
-  const active = getFamilyScenarioSync();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const active = useChildrenStore(selectFamilyScenario);
+  const setFamilyScenario = useChildrenStore(s => s.setFamilyScenario);
 
   return (
     <View style={styles.wrap}>

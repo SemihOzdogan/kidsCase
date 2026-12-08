@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -7,11 +7,11 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { colors } from '../../theme';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { Text } from '../AppText';
 import { Icon, type IconName } from '../Icon';
 import { PrimaryButton } from '../PrimaryButton';
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export type AppModalVariant = 'success' | 'error' | 'confirm' | 'none';
 
@@ -21,46 +21,22 @@ export type AppModalProps = {
   message?: string;
   errorCode?: string;
   variant?: AppModalVariant;
-  /** Optional custom illustration (replaces the default variant icon). */
   illustration?: ImageSourcePropType;
   primaryLabel: string;
   onPrimary: () => void;
   secondaryLabel?: string;
   onSecondary?: () => void;
-  /** `outline` matches Figma ghost buttons; `text` is a plain text link. */
   secondaryVariant?: 'text' | 'outline';
   primaryDisabled?: boolean;
   secondaryDisabled?: boolean;
   primaryLoading?: boolean;
   secondaryLoading?: boolean;
   onRequestClose?: () => void;
+  /** Slightly wider card (less side inset). */
+  wide?: boolean;
   children?: React.ReactNode;
 };
 
-const VARIANT_ICON: Record<
-  Exclude<AppModalVariant, 'none'>,
-  { name: IconName; wrap: object; color: string }
-> = {
-  success: {
-    name: 'check',
-    wrap: styles.successIcon,
-    color: colors.darkGreen,
-  },
-  error: {
-    name: 'priority-high',
-    wrap: styles.errorIcon,
-    color: colors.danger,
-  },
-  confirm: {
-    name: 'info-outline',
-    wrap: styles.confirmIcon,
-    color: colors.ink,
-  },
-};
-
-/**
- * App-styled dialog. Prefer this over React Native `Alert`.
- */
 export function AppModal({
   visible,
   title,
@@ -78,10 +54,35 @@ export function AppModal({
   primaryLoading = false,
   secondaryLoading = false,
   onRequestClose,
+  wide = false,
   children,
 }: AppModalProps) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
+  const variantIcon: Record<
+    Exclude<AppModalVariant, 'none'>,
+    { name: IconName; wrap: object; color: string }
+  > = {
+    success: {
+      name: 'check',
+      wrap: styles.successIcon,
+      color: colors.darkGreen,
+    },
+    error: {
+      name: 'priority-high',
+      wrap: styles.errorIcon,
+      color: colors.danger,
+    },
+    confirm: {
+      name: 'info-outline',
+      wrap: styles.confirmIcon,
+      color: colors.textPrimary,
+    },
+  };
+
   const icon =
-    illustration || variant === 'none' ? null : VARIANT_ICON[variant];
+    illustration || variant === 'none' ? null : variantIcon[variant];
   const actionsLocked =
     primaryDisabled ||
     secondaryDisabled ||
@@ -100,9 +101,15 @@ export function AppModal({
       }
       statusBarTranslucent
     >
-      <View style={styles.backdrop} pointerEvents="auto">
+      <View
+        style={[styles.backdrop, wide && styles.backdropWide]}
+        pointerEvents="auto"
+      >
         <Pressable style={styles.backdropDismiss} disabled={actionsLocked} />
-        <View style={styles.card} accessibilityViewIsModal>
+        <View
+          style={[styles.card, wide && styles.cardWide]}
+          accessibilityViewIsModal
+        >
           {illustration ? (
             <Image
               source={illustration}
@@ -156,7 +163,7 @@ export function AppModal({
                   style={styles.secondary}
                 >
                   {secondaryLoading ? (
-                    <ActivityIndicator color={colors.ink} />
+                    <ActivityIndicator color={colors.textPrimary} />
                   ) : (
                     <Text style={styles.secondaryText}>{secondaryLabel}</Text>
                   )}

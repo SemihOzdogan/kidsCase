@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -7,8 +8,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { ms } from '../../layout';
-import { colors } from '../../theme';
 import { Text } from '../AppText';
 import { Icon } from '../Icon';
 import { PromoGradient } from './PromoGradient';
@@ -16,22 +17,28 @@ import { PromoIllustration } from './PromoIllustration';
 import type { PromoSlide } from './slides';
 import { createPromoSliderStyles } from './styles';
 
+const slide1Icon = require('../../assets/images/slide1.png');
+
 type PromoSliderProps = {
   slides: PromoSlide[];
   sideInset?: number;
-  onPressSlide?: () => void;
+  /** When true, auto-advance stays paused (e.g. while a detail modal is open). */
+  paused?: boolean;
+  onPressSlide?: (slide: PromoSlide) => void;
 };
 
 export function PromoSlider({
   slides,
   sideInset = 7,
+  paused = false,
   onPressSlide,
 }: PromoSliderProps) {
   const { width: windowWidth } = useWindowDimensions();
+  const { colors } = useAppTheme();
   const inset = ms(sideInset, 0.5, windowWidth);
   const styles = useMemo(
-    () => createPromoSliderStyles(windowWidth),
-    [windowWidth],
+    () => createPromoSliderStyles(windowWidth, colors),
+    [windowWidth, colors],
   );
 
   const [promoIndex, setPromoIndex] = useState(0);
@@ -54,7 +61,7 @@ export function PromoSlider({
   }
 
   useEffect(() => {
-    if (promoPaused || promoWidth <= 0 || slideCount === 0) {
+    if (paused || promoPaused || promoWidth <= 0 || slideCount === 0) {
       return;
     }
 
@@ -69,7 +76,7 @@ export function PromoSlider({
     }, 5000);
 
     return () => clearInterval(timer);
-  }, [promoPaused, promoWidth, slideCount]);
+  }, [paused, promoPaused, promoWidth, slideCount]);
 
   if (slideCount === 0) {
     return null;
@@ -114,8 +121,11 @@ export function PromoSlider({
           scrollEventThrottle={16}
         >
           {slides.map(slide => (
-            <View
+            <Pressable
               key={slide.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${slide.title}. ${slide.description}`}
+              onPress={() => onPressSlide?.(slide)}
               style={[styles.card, { width: promoWidth || windowWidth }]}
             >
               <PromoGradient />
@@ -125,10 +135,11 @@ export function PromoSlider({
                 </View>
                 <View style={styles.copy}>
                   <View style={styles.eyebrowRow}>
-                    <Icon
-                      name="currency-exchange"
-                      size={14}
-                      color={colors.white}
+                    <Image
+                      source={slide1Icon}
+                      style={styles.eyebrowIcon}
+                      resizeMode="contain"
+                      accessibilityIgnoresInvertColors
                     />
                     <Text style={styles.eyebrow} numberOfLines={1}>
                       {slide.eyebrow}
@@ -141,16 +152,11 @@ export function PromoSlider({
                     {slide.description}
                   </Text>
                 </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${slide.title} detay`}
-                  onPress={onPressSlide}
-                  style={styles.arrow}
-                >
+                <View style={styles.arrow} pointerEvents="none">
                   <Icon name="arrow-forward" size={18} color={colors.ink} />
-                </Pressable>
+                </View>
               </View>
-            </View>
+            </Pressable>
           ))}
         </ScrollView>
       </View>

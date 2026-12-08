@@ -1,5 +1,10 @@
+import {
+  useChildrenStore,
+  useNotificationsStore,
+  usePermissionsStore,
+  type PermissionUpdatePayload,
+} from '../store';
 import { apiClient, artificialDelay } from './apiClient';
-import { registerChild as registerChildInStore } from './childrenStore';
 import type {
   CandidateChild,
   ChildDetailMeta,
@@ -102,12 +107,18 @@ export async function verifyFamilyMember(input: {
   );
 }
 
-/** Registers a SUCCESS candidate and enables the WITH_CHILDREN family scenario. */
 export async function registerChild(
   candidateId: string,
 ): Promise<RegisteredChild | null> {
   await artificialDelay();
-  return registerChildInStore(candidateId);
+  const registered = useChildrenStore.getState().registerChild(candidateId);
+  if (registered) {
+    useNotificationsStore.getState().createNotification({
+      title: 'Aile üyesi eklendi',
+      body: `${registered.fullName} aile üyesi olarak eklendi.`,
+    });
+  }
+  return registered;
 }
 
 export async function getChildDetailMeta(): Promise<ChildDetailMeta> {
@@ -124,20 +135,65 @@ function formatTransactionDateTime(iso: string): string {
   return `${date}.${month}.${year} - ${time}`;
 }
 
+function formatAbsoluteAmount(amount: number) {
+  return `${Math.abs(amount).toLocaleString('tr-TR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} TL`;
+}
+
+type RawTransactionItem = {
+  id: string;
+  title: string;
+  category: string;
+  status: string;
+  amount: number;
+  date: string;
+  icon?: string;
+  categoryIcon?: string;
+  formattedDate?: string;
+  channel?: string;
+  fee?: number;
+  detail?: {
+    headline?: string;
+    subheadline?: string;
+    rows?: Array<{ label: string; value: string; emphasize?: boolean }>;
+  };
+};
+
+function buildDefaultDetailRows(
+  item: RawTransactionItem,
+  formattedDateTime: string,
+  fee: number,
+) {
+  const rows = [
+    { label: 'İşlem Tipi', value: item.category },
+    { label: 'İşlem Tarihi', value: formattedDateTime },
+    { label: 'Kanal', value: item.channel ?? 'İnternet-Mobil' },
+    { label: 'Tutar', value: formatAbsoluteAmount(item.amount) },
+  ];
+  if (fee > 0) {
+    rows.push({ label: 'İşlem Ücreti', value: formatAbsoluteAmount(fee) });
+  }
+  rows.push({ label: 'Açıklama', value: '-' });
+  return rows;
+}
+
 function mapTransactionItem(
-  item: {
-    id: string;
-    title: string;
-    category: string;
-    status: string;
-    amount: number;
-    date: string;
-    icon?: string;
-    categoryIcon?: string;
-    formattedDate?: string;
-  },
+  item: RawTransactionItem,
   childId?: string,
 ): NormalizedTransaction {
+  const formattedDateTime =
+    item.formattedDate ?? formatTransactionDateTime(item.date);
+  const fee = item.fee ?? 0;
+  const amountInKurus = Math.round(item.amount * 100);
+  const feeInKurus = Math.round(fee * 100);
+  const totalInKurus = Math.abs(amountInKurus) + feeInKurus;
+  const detailRows =
+    item.detail?.rows && item.detail.rows.length > 0
+      ? item.detail.rows
+      : buildDefaultDetailRows(item, formattedDateTime, fee);
+
   return {
     id: item.id,
     title: item.title,
@@ -146,10 +202,16 @@ function mapTransactionItem(
     status: item.status,
     day: item.date.slice(0, 10),
     time: item.date.slice(11, 16),
-    amountInKurus: Math.round(item.amount * 100),
+    amountInKurus,
+    feeInKurus,
+    totalInKurus,
     icon: item.icon ?? item.categoryIcon,
-    formattedDateTime:
-      item.formattedDate ?? formatTransactionDateTime(item.date),
+    formattedDateTime,
+    channel: item.channel ?? 'İnternet-Mobil',
+    headline: item.detail?.headline ?? item.title,
+    subheadline: item.detail?.subheadline ?? item.category,
+    detailRows,
+    formattedTotal: formatAbsoluteAmount(totalInKurus / 100),
   };
 }
 
@@ -244,31 +306,35 @@ export async function getTransactionFilterTypes(): Promise<string[]> {
 // ── Permissions ─────────────────────────────────────────────────────
 
 export async function getPermissionsData(): Promise<PermissionsData> {
-  const { data } = await apiClient.get<PermissionsData>('/permissions');
-  return data;
+  // Local Zustand document — already hydrated at app boot.
+  return usePermissionsStore.getState().getPermissionsData();
 }
 
 export async function getPermissionsByChildId(
   childId: string,
 ): Promise<ChildPermissions | null> {
-  const data = await getPermissionsData();
-  const permissions =
-    data.permissionsByChild[
-      childId as keyof PermissionsData['permissionsByChild']
-    ];
-  if (permissions) {
-    return permissions;
-  }
+  return usePermissionsStore.getState().getChildPermissions(childId);
+}
 
-  // Newly registered children reuse the chd_101 template in mock mode.
-  const template = data.permissionsByChild.chd_101;
-  if (!template) {
-    return null;
-  }
-  return {
-    ...template,
-    childId,
-  };
+export async function updateChildPermissions(
+  childId: string,
+  payload: PermissionUpdatePayload,
+): Promise<ChildPermissions> {
+  await artificialDelay();
+  const updated = usePermissionsStore
+    .getState()
+    .updateChildPermissions(childId, payload);
+  const child = useChildrenStore
+    .getState()
+    .getChildrenData()
+    .registeredChildren.find(item => item.id === childId);
+  useNotificationsStore.getState().createNotification({
+    title: 'Limit ve yetkiler güncellendi',
+    body: child
+      ? `${child.fullName} için limit ve yetki ayarları güncellendi.`
+      : 'Limit ve yetki ayarları güncellendi.',
+  });
+  return updated;
 }
 
 // ── Content / UI payloads ───────────────────────────────────────────

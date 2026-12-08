@@ -10,6 +10,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "^3.1.1",
     "@react-native-clipboard/clipboard": "^1.17.2",
     "@react-native-community/datetimepicker": "^9.3.0",
     "@react-native-picker/picker": "^2.13.4",
@@ -19,11 +20,14 @@
     "@react-navigation/native-stack": "^7.21.2",
     "axios": "^1.22.0",
     "formik": "^2.4.9",
+    "immer": "^11.2.14",
     "react": "19.3.0",
     "react-native": "0.88.0",
+    "react-native-gesture-handler": "^3.5.1",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.31.0",
-    "yup": "^1.7.1"
+    "yup": "^1.7.1",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

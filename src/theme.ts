@@ -1,10 +1,55 @@
-export const colors = {
+export type ThemeMode = 'light' | 'dark';
+
+export type ColorTokens = {
+  ink: string;
+  green: string;
+  mintBright: string;
+  greenDeep: string;
+  darkGreen: string;
+  /** Card / elevated surface (light: white, dark: navy panel). */
+  white: string;
+  /** Explicit surface alias — same value as `white`. */
+  surface: string;
+  /** Text/icons on ink or other dark brand surfaces. */
+  onInk: string;
+  /** Primary body text on page backgrounds. */
+  textPrimary: string;
+  page: string;
+  pageAlt: string;
+  operationsPage: string;
+  muted: string;
+  mutedSoft: string;
+  navInactive: string;
+  navActive: string;
+  border: string;
+  danger: string;
+  dangerSoft: string;
+  expense: string;
+  expenseAlt: string;
+  mintSoft: string;
+  mintIcon: string;
+  iconWash: string;
+  txIconBg: string;
+  yellow: string;
+  yellowInk: string;
+  cardShadow: string;
+  link: string;
+  promoMid: string;
+  accentTeal: string;
+  /** Profile / sheet secondary surface. */
+  sheet: string;
+};
+
+export const lightColors: ColorTokens = {
   ink: '#242A46',
   green: '#05D989',
   mintBright: '#40FFB4',
   greenDeep: '#00D67D',
   darkGreen: '#08794F',
   white: '#FFFFFF',
+  surface: '#FFFFFF',
+  onInk: '#FFFFFF',
+  textPrimary: '#242A46',
   page: '#F7F8FB',
   pageAlt: '#F8F8FC',
   operationsPage: '#F8F7FC',
@@ -27,7 +72,50 @@ export const colors = {
   link: '#7345C6',
   promoMid: '#8B6EE5',
   accentTeal: '#45D9AD',
+  sheet: '#EBEEF4',
 };
+
+export const darkColors: ColorTokens = {
+  ink: '#0E1220',
+  green: '#05D989',
+  mintBright: '#40FFB4',
+  greenDeep: '#00D67D',
+  darkGreen: '#2ECC8A',
+  white: '#1C2438',
+  surface: '#1C2438',
+  onInk: '#FFFFFF',
+  textPrimary: '#EEF1F8',
+  page: '#121826',
+  pageAlt: '#161D2E',
+  operationsPage: '#161D2E',
+  muted: '#9AA3B5',
+  mutedSoft: '#8B93A5',
+  navInactive: '#8B93A5',
+  navActive: '#20C995',
+  border: '#2A3348',
+  danger: '#FF6B6F',
+  dangerSoft: '#3A1C1E',
+  expense: '#E07A7F',
+  expenseAlt: '#C96A70',
+  mintSoft: '#14352C',
+  mintIcon: '#1A3F34',
+  iconWash: '#232B3D',
+  txIconBg: '#1E2740',
+  yellow: '#F6DF4A',
+  yellowInk: '#2A2614',
+  cardShadow: '#000000',
+  link: '#9B7AE8',
+  promoMid: '#A78BFA',
+  accentTeal: '#45D9AD',
+  sheet: '#1A2234',
+};
+
+/** Default light palette — prefer `useAppTheme().colors` for theme-aware UI. */
+export const colors: ColorTokens = lightColors;
+
+export function getColors(mode: ThemeMode): ColorTokens {
+  return mode === 'dark' ? darkColors : lightColors;
+}
 
 export const fonts = {
   thin: 'Urbanist-Thin',

@@ -1,4 +1,3 @@
-/** First letter of first name + first letter of last name. */
 export function getNameInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) {

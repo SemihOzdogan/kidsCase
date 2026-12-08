@@ -4,36 +4,38 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { colors } from '../../theme';
+import type { ColorTokens } from '../../theme';
 
-export const styles = StyleSheet.create({
-  circle: {
-    backgroundColor: '#222B45',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.white,
-    overflow: 'hidden',
-  },
-  placeholderCircle: {
-    backgroundColor: '#E4E6EC',
-    borderColor: colors.white,
-  },
-  initials: {
-    color: colors.white,
-    fontWeight: '800',
-  },
-  badge: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.mintBright,
-    borderWidth: 2,
-    borderColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export function createStyles(colors: ColorTokens) {
+  return StyleSheet.create({
+    circle: {
+      backgroundColor: '#222B45',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: colors.onInk,
+      overflow: 'hidden',
+    },
+    placeholderCircle: {
+      backgroundColor: colors.iconWash,
+      borderColor: colors.onInk,
+    },
+    initials: {
+      color: colors.onInk,
+      fontWeight: '800',
+    },
+    badge: {
+      position: 'absolute',
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.mintBright,
+      borderWidth: 2,
+      borderColor: colors.onInk,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
+}
 
 export function createAvatarSizeStyles(size: number): {
   root: ViewStyle;
@@ -43,8 +45,8 @@ export function createAvatarSizeStyles(size: number): {
   badge: ViewStyle;
   badgeIcon: ImageStyle;
 } {
-  const badgeSize = Math.max(Math.round(size * 0.38), 16);
-  const iconSize = Math.max(Math.round(badgeSize * 0.48), 8);
+  const badgeSize = Math.max(Math.round(size * 0.34), Math.min(14, size));
+  const iconSize = Math.max(Math.round(badgeSize * 0.48), 7);
 
   return {
     root: { width: size, height: size },

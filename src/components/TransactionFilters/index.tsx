@@ -1,13 +1,14 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { Text } from '../AppText';
 import { Icon } from '../Icon';
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export type TransactionFiltersValue = {
   kind: string;
@@ -21,7 +22,6 @@ type Props = {
   value: TransactionFiltersValue;
   onChange: (next: TransactionFiltersValue) => void;
   kindOptions?: string[];
-  /** ISO days YYYY-MM-DD available in the list */
   availableDays?: string[];
 };
 
@@ -90,6 +90,8 @@ export function TransactionFilters({
   kindOptions = DEFAULT_KINDS,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [picker, setPicker] = useState<PickerField | null>(null);
   const [kindDraft, setKindDraft] = useState('Tümü');
   const [dayDraft, setDayDraft] = useState('');
@@ -378,6 +380,8 @@ export function TransactionFilters({
                   kindDraftRef.current = next;
                   setKindDraft(next);
                 }}
+                style={{ color: colors.textPrimary }}
+                dropdownIconColor={colors.textPrimary}
               >
                 {kindOptions.map(option => (
                   <Picker.Item key={option} label={option} value={option} />
@@ -444,6 +448,7 @@ export function TransactionFilters({
                   setKindDraft(next);
                 }}
                 style={styles.iosPicker}
+                itemStyle={{ color: colors.textPrimary }}
               >
                 {kindOptions.map(option => (
                   <Picker.Item key={option} label={option} value={option} />
@@ -455,7 +460,7 @@ export function TransactionFilters({
                 mode="date"
                 display="spinner"
                 locale="tr-TR"
-                themeVariant="light"
+                themeVariant={isDark ? 'dark' : 'light'}
                 onChange={onDateChange}
                 style={styles.iosPicker}
                 minimumDate={

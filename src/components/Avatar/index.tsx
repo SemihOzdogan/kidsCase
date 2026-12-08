@@ -1,23 +1,19 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { getNameInitials } from '../../utils/initials';
 import { Text } from '../AppText';
-import { Icon } from '../Icon';
-import { createAvatarSizeStyles, styles } from './styles';
+import { createAvatarSizeStyles, createStyles } from './styles';
 
 const onlineIcon = require('../../assets/icons/online.png');
+const unknownIcon = require('../../assets/icons/unknown.png');
 
 type Props = {
   name: string;
   uri?: string | null;
   size?: number;
-  /** Green online badge (active member). */
   online?: boolean;
   showBadge?: boolean;
-  /**
-   * Member: photo or initials.
-   * Non-member (pending): gray silhouette placeholder.
-   */
   isMember?: boolean;
 };
 
@@ -29,6 +25,8 @@ export function Avatar({
   showBadge = false,
   isMember = true,
 }: Props) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [imageFailed, setImageFailed] = useState(false);
   const initials = getNameInitials(name);
   const sizeStyles = createAvatarSizeStyles(size);
@@ -46,10 +44,11 @@ export function Avatar({
         ]}
       >
         {showPlaceholder ? (
-          <Icon
-            name="person"
-            size={Math.round(size * 0.52)}
-            color="#9AA0AE"
+          <Image
+            source={unknownIcon}
+            style={sizeStyles.image}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
           />
         ) : showImage ? (
           <Image

@@ -11,13 +11,21 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Formik } from 'formik';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { Text, TextInput } from '../../components/AppText';
 import { AppModal } from '../../components/AppModal';
 import { Icon } from '../../components/Icon';
 import { KeyboardDoneAccessory } from '../../components/KeyboardDoneAccessory';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { ScreenHeader } from '../../components/ScreenHeader';
+import {
+  HEADER_BAR_HEIGHT,
+  OVERLAY_HEADER_PROPS,
+  ScreenHeader,
+} from '../../components/ScreenHeader';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { useKeyboardBottom } from '../../hooks/useKeyboardBottom';
 import {
   COUNTRY_DIAL_CODES,
@@ -30,8 +38,7 @@ import {
   verifyFamilyMember,
   type CandidateChild,
 } from '../../services';
-import { colors } from '../../theme';
-import { styles } from './styles';
+import { createStyles } from './styles';
 import {
   ADD_CHILD_INITIAL_VALUES,
   createAddChildSchema,
@@ -78,6 +85,10 @@ function formatTrGsmDisplay(digits: string): string {
 }
 
 export function AddChild({ navigation }: Props) {
+  const insets = useSafeAreaInsets();
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const headerOffset = insets.top + HEADER_BAR_HEIGHT;
   const { keyboardOpen } = useKeyboardBottom();
   const [country, setCountry] = useState<CountryDialCode>(DEFAULT_COUNTRY);
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
@@ -270,17 +281,14 @@ export function AddChild({ navigation }: Props) {
 
         return (
           <View style={styles.page}>
-            <StatusBar barStyle="dark-content" />
-            <ScreenHeader
-              title="Aile Üyesi Ekle"
-              onBack={() => navigation.goBack()}
-            />
-
+            <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
             <TouchableWithoutFeedback
               onPress={Keyboard.dismiss}
               accessible={false}
             >
-              <View style={styles.content}>
+              <View
+                style={[styles.content, { paddingTop: headerOffset + 20 }]}
+              >
               <View style={styles.fieldGroup}>
                 <View>
                   <View style={styles.gsmRow}>
@@ -380,6 +388,12 @@ export function AddChild({ navigation }: Props) {
               </View>
               </View>
             </TouchableWithoutFeedback>
+
+            <ScreenHeader
+              title="Aile Üyesi Ekle"
+              onBack={() => navigation.goBack()}
+              {...OVERLAY_HEADER_PROPS}
+            />
 
             {!keyboardOpen ? (
               <SafeAreaView edges={['bottom']} style={styles.footer}>

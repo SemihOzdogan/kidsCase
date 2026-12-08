@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 import { ms, sp } from '../../layout';
-import { colors } from '../../theme';
+import type { ColorTokens } from '../../theme';
 
-export function createStyles(width: number) {
+export function createStyles(width: number, colors: ColorTokens) {
   const quickSize = Math.min(
     ms(72, 0.5, width),
     Math.floor((width - ms(32, 0.5, width) - ms(36, 0.5, width)) / 4),
@@ -13,6 +13,9 @@ export function createStyles(width: number) {
       flex: 1,
       backgroundColor: colors.pageAlt,
     },
+    homeLoading: {
+      paddingTop: ms(72, 0.5, width),
+    },
     homeMain: { flex: 1, backgroundColor: colors.ink },
     homeScroll: { flex: 1, backgroundColor: colors.pageAlt },
     homeScrollContent: {
@@ -20,11 +23,21 @@ export function createStyles(width: number) {
       paddingBottom: ms(12, 0.5, width),
     },
     homeContent: { paddingBottom: ms(20, 0.5, width) },
+    /** Fills iOS top rubber-band so overscroll stays ink, not pageAlt white. */
+    heroOverscrollFill: {
+      position: 'absolute',
+      top: -400,
+      left: 0,
+      right: 0,
+      height: 400,
+      backgroundColor: colors.ink,
+    },
     hero: {
       backgroundColor: colors.ink,
       paddingHorizontal: ms(18, 0.5, width),
       paddingTop: ms(18, 0.5, width),
       paddingBottom: ms(42, 0.5, width),
+      overflow: 'visible',
     },
     homeHeader: {
       flexDirection: 'row',
@@ -45,7 +58,7 @@ export function createStyles(width: number) {
       minWidth: 0,
     },
     accountId: {
-      color: colors.white,
+      color: colors.onInk,
       fontSize: sp(12, width),
       fontWeight: '600',
       flexShrink: 1,
@@ -64,7 +77,7 @@ export function createStyles(width: number) {
       width: ms(10, 0.5, width),
       height: ms(11, 0.5, width),
       borderWidth: 1,
-      borderColor: colors.white,
+      borderColor: colors.onInk,
       borderRadius: 2,
     },
     copyFront: {
@@ -74,7 +87,7 @@ export function createStyles(width: number) {
       width: ms(10, 0.5, width),
       height: ms(11, 0.5, width),
       borderWidth: 1,
-      borderColor: colors.white,
+      borderColor: colors.onInk,
       borderRadius: 2,
       backgroundColor: colors.ink,
     },
@@ -105,13 +118,24 @@ export function createStyles(width: number) {
       width: ms(24, 0.5, width),
       height: ms(24, 0.5, width),
     },
+    bellBadge: {
+      position: 'absolute',
+      top: ms(4, 0.5, width),
+      right: ms(4, 0.5, width),
+      width: ms(9, 0.5, width),
+      height: ms(9, 0.5, width),
+      borderRadius: ms(5, 0.5, width),
+      backgroundColor: colors.danger,
+      borderWidth: 1.5,
+      borderColor: colors.ink,
+    },
     profileCircle: {
       width: ms(40, 0.5, width),
       height: ms(40, 0.5, width),
       borderRadius: ms(20, 0.5, width),
       backgroundColor: colors.mintBright,
       borderWidth: 2,
-      borderColor: colors.white,
+      borderColor: colors.onInk,
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
@@ -122,7 +146,7 @@ export function createStyles(width: number) {
       fontWeight: '800',
     },
     balanceLabel: {
-      color: colors.white,
+      color: colors.onInk,
       fontSize: sp(17, width),
       fontWeight: '600',
     },
@@ -175,7 +199,7 @@ export function createStyles(width: number) {
       minWidth: 0,
     },
     sectionTitle: {
-      color: colors.ink,
+      color: colors.textPrimary,
       fontSize: sp(16, width),
       fontWeight: '700',
       flexShrink: 1,
@@ -219,14 +243,14 @@ export function createStyles(width: number) {
       flexShrink: 0,
     },
     transactionIconText: {
-      color: colors.ink,
+      color: colors.textPrimary,
       fontSize: sp(17, width),
       fontWeight: '700',
     },
-    incomeText: { color: colors.ink },
+    incomeText: { color: colors.textPrimary },
     transactionCopy: { flex: 1, gap: 3, minWidth: 0 },
     rowTitle: {
-      color: colors.ink,
+      color: colors.textPrimary,
       fontSize: sp(12, width),
       fontWeight: '700',
       flexShrink: 1,

@@ -1,6 +1,48 @@
 {
   "parentTransactions": [
     {
+      "id": "ptrx_1010",
+      "title": "FAST",
+      "category": "Giden Para Transferi",
+      "icon": "outgoing",
+      "type": "EXPENSE",
+      "status": "COMPLETED",
+      "amount": -9340.0,
+      "formattedAmount": "-9.340,00 TL",
+      "currency": "TRY",
+      "date": "2025-03-17T09:10:00Z",
+      "formattedDate": "02.02.2025 - 09:10",
+      "channel": "İnternet-Mobil",
+      "fee": 18.0,
+      "detail": {
+        "headline": "FAST",
+        "subheadline": "Giden Para Transferi",
+        "rows": [
+          { "label": "Gönderen Hesap Adı", "value": "TL Hesabı" },
+          {
+            "label": "Gönderen IBAN",
+            "value": "TR11 1111 1111 1111 1111 1111 14"
+          },
+          {
+            "label": "Alıcı IBAN",
+            "value": "TR11 0000 1111 2222 3333"
+          },
+          { "label": "Alıcı Ad Soyad/Unvan", "value": "Selim Fırat" },
+          { "label": "Alıcı Kolay Adres Tipi", "value": "-" },
+          { "label": "Kolay Adres Bilgisi", "value": "-" },
+          {
+            "label": "İşlem Tipi",
+            "value": "FAST Giden Para Transfer"
+          },
+          { "label": "İşlem Tarihi", "value": "02.02.2025 - 09:10" },
+          { "label": "Kanal", "value": "İnternet-Mobil" },
+          { "label": "Tutar", "value": "9.340,00 TL" },
+          { "label": "İşlem Ücreti", "value": "18,00 TL" },
+          { "label": "Açıklama", "value": "-" }
+        ]
+      }
+    },
+    {
       "id": "ptrx_1001",
       "title": "Starbucks Coffee",
       "category": "Giden para",

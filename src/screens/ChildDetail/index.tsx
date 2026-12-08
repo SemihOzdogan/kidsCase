@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -6,7 +6,10 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { formatBalance } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
@@ -14,16 +17,24 @@ import { ErrorState } from '../../components/ErrorState';
 import { Icon } from '../../components/Icon';
 import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { ScreenHeader } from '../../components/ScreenHeader';
+import {
+  HEADER_BAR_HEIGHT,
+  OVERLAY_HEADER_PROPS,
+  ScreenHeader,
+} from '../../components/ScreenHeader';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getChildById, getChildDetailMeta } from '../../services';
-import { colors } from '../../theme';
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'ChildDetail'>;
 
 export function ChildDetail({ navigation, route }: Props) {
+  const insets = useSafeAreaInsets();
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const headerOffset = insets.top + HEADER_BAR_HEIGHT;
   const childId = route.params.childId;
   const headerTitle = route.params.childName ?? '';
   const { data, loading, error, reload } = useServiceQuery(async () => {
@@ -37,15 +48,19 @@ export function ChildDetail({ navigation, route }: Props) {
   if (loading || error || !data) {
     return (
       <View style={styles.page}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <View style={{ paddingTop: headerOffset, flex: 1 }}>
+          {loading ? (
+            <LoadingState />
+          ) : (
+            <ErrorState error={error} onRetry={reload} />
+          )}
+        </View>
         <ScreenHeader
           title={headerTitle}
           onBack={() => navigation.goBack()}
+          {...OVERLAY_HEADER_PROPS}
         />
-        {loading ? (
-          <LoadingState />
-        ) : (
-          <ErrorState error={error} onRetry={reload} />
-        )}
       </View>
     );
   }
@@ -56,8 +71,15 @@ export function ChildDetail({ navigation, route }: Props) {
   if (!child) {
     return (
       <View style={styles.page}>
-        <ScreenHeader title={title} onBack={() => navigation.goBack()} />
-        <Text style={styles.missing}>Çocuk bulunamadı.</Text>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <Text style={[styles.missing, { paddingTop: headerOffset + 20 }]}>
+          Çocuk bulunamadı.
+        </Text>
+        <ScreenHeader
+          title={title}
+          onBack={() => navigation.goBack()}
+          {...OVERLAY_HEADER_PROPS}
+        />
       </View>
     );
   }
@@ -77,22 +99,29 @@ export function ChildDetail({ navigation, route }: Props) {
 
   return (
     <View style={styles.page}>
-      <StatusBar barStyle="dark-content" />
-      <ScreenHeader title={title} onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: headerOffset + 8 },
+        ]}
+        scrollIndicatorInsets={{ top: headerOffset }}
+      >
         <View style={styles.summaryCard}>
-          <Avatar
-            name={child.fullName}
-            uri={child.avatarUrl}
-            size={56}
-            isMember={child.status === 'ACTIVE'}
-            online={child.status === 'ACTIVE'}
-          />
-          <View style={styles.summaryCopy}>
-            <Text style={styles.iban}>{iban}</Text>
-            <Text style={styles.balance}>
-              Bakiye: {formatBalance(child.account.balance)}
-            </Text>
+          <View style={styles.summaryInner}>
+            <Avatar
+              name={child.fullName}
+              uri={child.avatarUrl}
+              size={52}
+              isMember={child.status === 'ACTIVE'}
+              online={child.status === 'ACTIVE'}
+            />
+            <View style={styles.summaryCopy}>
+              <Text style={styles.iban}>{iban}</Text>
+              <Text style={styles.balance}>
+                Bakiye: {formatBalance(child.account.balance)}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -128,6 +157,11 @@ export function ChildDetail({ navigation, route }: Props) {
           ))}
         </View>
       </ScrollView>
+      <ScreenHeader
+        title={title}
+        onBack={() => navigation.goBack()}
+        {...OVERLAY_HEADER_PROPS}
+      />
       <SafeAreaView edges={['bottom']} style={styles.footer}>
         <PrimaryButton
           label="Hesabı Kapat"

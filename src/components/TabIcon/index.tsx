@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, View } from 'react-native';
 import type { TabRoute } from '../../constants/tabs';
-import { colors } from '../../theme';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { styles } from './styles';
 
 const accountTabIcons = {
@@ -14,7 +14,6 @@ const transactionTabIcons = {
   inactive: require('../../assets/icons/bottomtab/passiveTransactions.png'),
 };
 
-/** Asset iç doluluğu farklı; görsel boyutu eşitlemek için scale */
 const VISUAL_SCALE: Record<TabRoute, number> = {
   Home: 1.18,
   Cards: 1.18,
@@ -27,19 +26,18 @@ type TabIconProps = {
 };
 
 export function TabIcon({ route, selected }: TabIconProps) {
+  const { colors } = useAppTheme();
   const color = selected ? colors.navActive : colors.navInactive;
   const scale = VISUAL_SCALE[route];
 
   let source = selected
     ? transactionTabIcons.active
     : transactionTabIcons.inactive;
-  let tintColor: string | undefined;
 
   if (route === 'Home') {
     source = selected ? accountTabIcons.active : accountTabIcons.inactive;
   } else if (route === 'Cards') {
     source = cardsTabIcon;
-    tintColor = color;
   }
 
   return (
@@ -48,7 +46,7 @@ export function TabIcon({ route, selected }: TabIconProps) {
         source={source}
         style={[
           styles.tabIcon,
-          tintColor ? { tintColor } : null,
+          { tintColor: color },
           scale !== 1 ? { transform: [{ scale }] } : null,
         ]}
         resizeMode="contain"

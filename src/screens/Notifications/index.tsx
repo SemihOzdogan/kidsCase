@@ -1,73 +1,151 @@
-import React from 'react';
-import { FlatList, Image, Pressable, StatusBar, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import {
+  FlatList,
+  Image,
+  Pressable,
+  RefreshControl,
+  StatusBar,
+  View,
+} from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
-import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import type { KidsStackParamList } from '../../navigation/types';
-import { getNotifications } from '../../services';
-import { colors } from '../../theme';
-import { styles } from './styles';
+import { artificialDelay } from '../../services';
+import type { NotificationItem } from '../../services/types';
+import {
+  selectNotifications,
+  sortNotificationsByDate,
+  useNotificationsStore,
+} from '../../store';
+import { NotificationRow } from './NotificationRow';
+import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Notifications'>;
 
 export function Notifications({ navigation }: Props) {
-  const {
-    data: items,
-    loading,
-    error,
-    reload,
-  } = useServiceQuery(() => getNotifications(), []);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const notifications = useNotificationsStore(selectNotifications);
+  const list = useMemo(
+    () => sortNotificationsByDate(notifications),
+    [notifications],
+  );
+  const markAllRead = useNotificationsStore(s => s.markAllRead);
+  const deleteNotification = useNotificationsStore(s => s.deleteNotification);
+  const clearAll = useNotificationsStore(s => s.clearAll);
 
-  if (loading || error || !items) {
-    return (
-      <View style={styles.page}>
-        <NotificationsHeader onBack={() => navigation.goBack()} />
-        {loading ? (
-          <LoadingState />
-        ) : (
-          <ErrorState error={error} onRetry={reload} />
-        )}
-      </View>
-    );
-  }
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [clearAllVisible, setClearAllVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        markAllRead();
+      };
+    }, [markAllRead]),
+  );
+
+  const handleDelete = useCallback(
+    (id: string) => {
+      setOpenId(current => (current === id ? null : current));
+      deleteNotification(id);
+    },
+    [deleteNotification],
+  );
+
+  const confirmClearAll = useCallback(() => {
+    setClearAllVisible(false);
+    setOpenId(null);
+    clearAll();
+  }, [clearAll]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await artificialDelay();
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
 
   return (
     <View style={styles.page}>
       <View style={styles.body}>
-        <NotificationsHeader onBack={() => navigation.goBack()} />
-        {items.length === 0 ? (
-          <View style={styles.empty}>
-            <Text style={styles.emptyText}>
-              Yeni bildiriminiz bulunmamaktadır
-            </Text>
-          </View>
-        ) : (
-          <FlatList
-            style={styles.list}
-            data={items}
-            keyExtractor={item => item.id}
-            contentContainerStyle={styles.content}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <View style={styles.row}>
-                <Text style={styles.title}>{item.title}</Text>
-                <Text style={styles.bodyText}>{item.body}</Text>
-                {item.formattedDate ? (
-                  <Text style={styles.time}>{item.formattedDate}</Text>
-                ) : null}
-              </View>
-            )}
-          />
-        )}
+        <NotificationsHeader
+          onBack={() => navigation.goBack()}
+          onClearAll={
+            list.length > 0 ? () => setClearAllVisible(true) : undefined
+          }
+        />
+        <FlatList
+          style={styles.list}
+          data={list}
+          keyExtractor={(item: NotificationItem) => item.id}
+          extraData={openId}
+          contentContainerStyle={[
+            styles.content,
+            list.length === 0 && styles.emptyContent,
+          ]}
+          showsVerticalScrollIndicator={false}
+          onScrollBeginDrag={() => setOpenId(null)}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                void onRefresh();
+              }}
+              tintColor={colors.textPrimary}
+              colors={[colors.textPrimary]}
+            />
+          }
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <Text style={styles.emptyText}>
+                Yeni bildiriminiz bulunmamaktadır
+              </Text>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <NotificationRow
+              item={item}
+              openId={openId}
+              onOpenChange={setOpenId}
+              onDelete={handleDelete}
+            />
+          )}
+        />
       </View>
+
+      <AppModal
+        visible={clearAllVisible}
+        variant="confirm"
+        title="Tüm bildirimler silinsin mi?"
+        message="Bu işlem geri alınamaz."
+        primaryLabel="Sil"
+        onPrimary={confirmClearAll}
+        secondaryLabel="Vazgeç"
+        onSecondary={() => setClearAllVisible(false)}
+        onRequestClose={() => setClearAllVisible(false)}
+      />
     </View>
   );
 }
 
-function NotificationsHeader({ onBack }: { onBack: () => void }) {
+function NotificationsHeader({
+  onBack,
+  onClearAll,
+}: {
+  onBack: () => void;
+  onClearAll?: () => void;
+}) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.headerSafe}>
       <StatusBar barStyle="light-content" />
@@ -83,11 +161,23 @@ function NotificationsHeader({ onBack }: { onBack: () => void }) {
             source={require('../../assets/icons/back.png')}
             style={styles.backIcon}
             resizeMode="contain"
-            tintColor={colors.white}
+            tintColor={colors.onInk}
           />
         </Pressable>
         <Text style={styles.heading}>Bildirimler</Text>
-        <View style={styles.headerSide} />
+        {onClearAll ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Tümünü sil"
+            hitSlop={8}
+            onPress={onClearAll}
+            style={styles.clearAllButton}
+          >
+            <Text style={styles.clearAllText}>Tümünü sil</Text>
+          </Pressable>
+        ) : (
+          <View style={styles.headerSide} />
+        )}
       </View>
     </SafeAreaView>
   );

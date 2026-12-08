@@ -6,26 +6,22 @@ import axios, {
 } from 'axios';
 import childDetailMock from '../mock-data/childDetail.json';
 import homeMock from '../mock-data/home.json';
-import notificationsMock from '../mock-data/notifications.json';
 import onboardingMock from '../mock-data/onboarding.json';
 import operationsMock from '../mock-data/operations.json';
-import permissionsMock from '../mock-data/permissions.json';
 import promoMock from '../mock-data/promo.json';
 import transactionsMetaMock from '../mock-data/transactionsMeta.json';
 import transactionsMock from '../mock-data/transactions.json';
-import { getChildrenState } from './childrenStore';
+import {
+  useChildrenStore,
+  useNotificationsStore,
+  usePermissionsStore,
+} from '../store';
 import { toAppError } from './errors';
 
-const MIN_DELAY_MS = 400;
-const MAX_DELAY_MS = 800;
+const DELAY_MS = 500;
 
-/** Artificial network latency between 400ms and 800ms (inclusive). */
-export function artificialDelay(
-  minMs = MIN_DELAY_MS,
-  maxMs = MAX_DELAY_MS,
-): Promise<void> {
-  const span = Math.max(0, maxMs - minMs);
-  const ms = minMs + Math.floor(Math.random() * (span + 1));
+/** Artificial network latency (fixed). */
+export function artificialDelay(ms = DELAY_MS): Promise<void> {
   return new Promise(resolve => {
     setTimeout(resolve, ms);
   });
@@ -34,18 +30,17 @@ export function artificialDelay(
 type MockPayload = unknown | (() => unknown);
 
 const mockRoutes: Record<string, MockPayload> = {
-  '/children': () => getChildrenState(),
+  '/children': () => useChildrenStore.getState().getChildrenData(),
   '/onboarding': onboardingMock,
-  '/notifications': notificationsMock,
+  '/notifications': () => useNotificationsStore.getState().getNotificationsData(),
   '/transactions': transactionsMock,
   '/transactions-meta': transactionsMetaMock,
-  '/permissions': permissionsMock,
+  '/permissions': () => usePermissionsStore.getState().getPermissionsData(),
   '/promo': promoMock,
   '/operations': operationsMock,
   '/home': homeMock,
   '/child-detail': childDetailMock,
 };
-
 function resolvePath(url?: string, baseURL?: string): string {
   const raw = url ?? '';
   if (raw.startsWith('http') || raw.startsWith('mock://')) {

@@ -3,9 +3,7 @@ export type CountryDialCode = {
   name: string;
   flag: string;
   dialCode: string;
-  /** Local national number length (without country code). */
   nationalLength: number;
-  /** Use Turkish (xxx) xxx xx xx mask. */
   useTrMask?: boolean;
 };
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { BottomNav } from '../../components/BottomNav';
@@ -6,18 +6,21 @@ import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { OperationsMenu } from '../../components/OperationsMenu';
 import { ScenarioSwitcher } from '../../components/ScenarioSwitcher';
-import { useChildrenStoreVersion } from '../../hooks/useChildrenStoreVersion';
-import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
+import type { OperationItem } from '../../constants/operations';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
+import { navigateToTab } from '../../navigation/navigateToTab';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getOperations, hasRegisteredChildren } from '../../services';
-import type { OperationItem } from '../../constants/operations';
-import { styles } from './styles';
+import { selectChildrenRevision, useChildrenStore } from '../../store';
+import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'History'>;
 
 export function History({ navigation }: Props) {
-  const storeVersion = useChildrenStoreVersion();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const childrenRevision = useChildrenStore(selectChildrenRevision);
   const [navigating, setNavigating] = useState(false);
   const { data, loading, error, reload } = useServiceQuery(async () => {
     const [items, hasChildren] = await Promise.all([
@@ -25,8 +28,7 @@ export function History({ navigation }: Props) {
       hasRegisteredChildren(),
     ]);
     return { items: items as OperationItem[], hasChildren };
-  }, [storeVersion]);
-  useRefreshOnFocus(reload);
+  }, [childrenRevision]);
 
   async function openFamily() {
     if (navigating) {
@@ -41,20 +43,24 @@ export function History({ navigation }: Props) {
     }
   }
 
-  if (loading || error || !data) {
+  if ((loading && !data) || (error && !data)) {
     return (
       <View style={styles.operationsPage}>
         {loading ? (
-          <LoadingState />
+          <LoadingState style={styles.operationsLoading} />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}
         <BottomNav
           active="History"
-          onNavigate={route => navigation.navigate(route)}
+          onNavigate={route => navigateToTab(navigation, route)}
         />
       </View>
     );
+  }
+
+  if (!data) {
+    return null;
   }
 
   return (
@@ -71,7 +77,7 @@ export function History({ navigation }: Props) {
         />
         <BottomNav
           active="History"
-          onNavigate={route => navigation.navigate(route)}
+          onNavigate={route => navigateToTab(navigation, route)}
         />
       </View>
     </View>

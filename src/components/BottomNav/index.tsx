@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_ITEMS, type TabRoute } from '../../constants/tabs';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { Text } from '../AppText';
 import { TabIcon } from '../TabIcon';
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 export type BottomNavProps = {
   active: TabRoute;
@@ -13,6 +14,8 @@ export type BottomNavProps = {
 
 export function BottomNav({ active, onNavigate }: BottomNavProps) {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <View style={styles.dock} pointerEvents="box-none">

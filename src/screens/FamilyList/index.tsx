@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -7,18 +7,23 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { formatBalance } from '../../../transactions';
 import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
 import { ErrorState } from '../../components/ErrorState';
-import { Icon } from '../../components/Icon';
 import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { ScreenHeader } from '../../components/ScreenHeader';
-import { useChildrenStoreVersion } from '../../hooks/useChildrenStoreVersion';
-import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
+import {
+  HEADER_BAR_HEIGHT,
+  OVERLAY_HEADER_PROPS,
+  ScreenHeader,
+} from '../../components/ScreenHeader';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import {
@@ -27,18 +32,23 @@ import {
   getRegisteredChildren,
   type RegisteredChild,
 } from '../../services';
-import { colors } from '../../theme';
-import { styles } from './styles';
+import { selectChildrenRevision, useChildrenStore } from '../../store';
+import { createStyles } from './styles';
 
 const emptyFamilyAvatarArt = require('../../assets/images/emptyFamilyAvatar.png');
 const waitingApproveArt = require('../../assets/images/waitingApprove.png');
+const arrowRightIcon = require('../../assets/icons/arrow-right.png');
 
 const PENDING_STATUS = 'PENDING_APPROVAL';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'FamilyList'>;
 
 export function FamilyList({ navigation }: Props) {
-  const storeVersion = useChildrenStoreVersion();
+  const insets = useSafeAreaInsets();
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const headerOffset = insets.top + HEADER_BAR_HEIGHT;
+  const childrenRevision = useChildrenStore(selectChildrenRevision);
   const [pendingChild, setPendingChild] = useState<RegisteredChild | null>(
     null,
   );
@@ -49,18 +59,24 @@ export function FamilyList({ navigation }: Props) {
       getOnboarding(),
     ]);
     return { children, canAddMore, onboarding };
-  }, [storeVersion]);
-  useRefreshOnFocus(reload);
+  }, [childrenRevision]);
 
   if (loading || error || !data) {
     return (
       <View style={styles.page}>
-        <ScreenHeader title="Kliq Ailem" onBack={() => navigation.goBack()} />
-        {loading ? (
-          <LoadingState />
-        ) : (
-          <ErrorState error={error} onRetry={reload} />
-        )}
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <View style={{ paddingTop: headerOffset, flex: 1 }}>
+          {loading ? (
+            <LoadingState />
+          ) : (
+            <ErrorState error={error} onRetry={reload} />
+          )}
+        </View>
+        <ScreenHeader
+          title="Kliq Ailem"
+          onBack={() => navigation.goBack()}
+          {...OVERLAY_HEADER_PROPS}
+        />
       </View>
     );
   }
@@ -80,13 +96,13 @@ export function FamilyList({ navigation }: Props) {
 
   return (
     <View style={styles.page}>
-      <StatusBar barStyle="dark-content" />
-      <ScreenHeader title="Kliq Ailem" onBack={() => navigation.goBack()} />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <FlatList
         style={styles.listView}
         data={children}
         keyExtractor={item => item.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingTop: headerOffset + 8 }]}
+        scrollIndicatorInsets={{ top: headerOffset }}
         ListHeaderComponent={
           children.length > 0 ? (
             <Text style={styles.sectionLabel}>Kliq Ailem</Text>
@@ -129,24 +145,36 @@ export function FamilyList({ navigation }: Props) {
                 online={!isPending && item.status === 'ACTIVE'}
               />
               <View style={styles.cardCopy}>
-                <View style={styles.nameRow}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {item.fullName}
-                  </Text>
-                  {isPending ? (
-                    <View style={styles.pendingBadge}>
-                      <Text style={styles.pendingBadgeText}>Onay Bekliyor</Text>
-                    </View>
-                  ) : null}
-                </View>
+                <Text style={styles.name} numberOfLines={1}>
+                  {item.fullName}
+                </Text>
                 <Text style={styles.balance}>
                   {formatBalance(item.account.balance)}
                 </Text>
               </View>
-              <Icon name="chevron-right" size={22} color={colors.muted} />
+              <View style={styles.trailing}>
+                {isPending ? (
+                  <View style={styles.pendingBadge}>
+                    <Text style={styles.pendingBadgeText} numberOfLines={1}>
+                      Onay Bekliyor
+                    </Text>
+                  </View>
+                ) : null}
+                <Image
+                  source={arrowRightIcon}
+                  style={styles.arrowRight}
+                  resizeMode="contain"
+                  tintColor={colors.textPrimary}
+                />
+              </View>
             </Pressable>
           );
         }}
+      />
+      <ScreenHeader
+        title="Kliq Ailem"
+        onBack={() => navigation.goBack()}
+        {...OVERLAY_HEADER_PROPS}
       />
       <SafeAreaView edges={['bottom']} style={styles.footer}>
         <PrimaryButton

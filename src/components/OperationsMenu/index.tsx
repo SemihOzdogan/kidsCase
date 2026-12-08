@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { FlatList, Pressable, StatusBar, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { OperationItem, OperationKind } from '../../constants/operations';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { Text } from '../AppText';
 import { OperationIcon } from '../OperationIcon';
-import { styles } from './styles';
+import { createStyles } from './styles';
 
 type OperationsMenuProps = {
   items: OperationItem[];
@@ -17,6 +18,9 @@ export function OperationsMenu({
   onSelect,
   listHeader,
 }: OperationsMenuProps) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <>
       <SafeAreaView
@@ -34,7 +38,7 @@ export function OperationsMenu({
         keyExtractor={item => item.label}
         contentContainerStyle={styles.operationsList}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={listHeader ?? null}
+        ListHeaderComponent={listHeader ?? undefined}
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="button"

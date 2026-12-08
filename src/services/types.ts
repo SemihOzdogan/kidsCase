@@ -31,6 +31,12 @@ export type OperationKind = OperationItem['kind'];
 export type HomeData = typeof homeMock;
 export type ChildDetailMeta = typeof childDetailMock;
 
+export type TransactionDetailRow = {
+  label: string;
+  value: string;
+  emphasize?: boolean;
+};
+
 export type NormalizedTransaction = {
   id: string;
   title: string;
@@ -40,13 +46,23 @@ export type NormalizedTransaction = {
   day: string;
   time: string;
   amountInKurus: number;
+  feeInKurus: number;
+  totalInKurus: number;
   icon?: string;
   formattedDateTime?: string;
+  channel?: string;
+  headline?: string;
+  subheadline?: string;
+  detailRows: TransactionDetailRow[];
+  formattedTotal?: string;
 };
 
 export type NotificationItem = {
   id: string;
   title: string;
   body: string;
+  createdAt?: string;
   formattedDate?: string;
+  /** Missing/false = unread. */
+  read?: boolean;
 };

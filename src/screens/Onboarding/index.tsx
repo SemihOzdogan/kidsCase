@@ -17,14 +17,17 @@ import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { ScreenHeader } from '../../components/ScreenHeader';
+import {
+  HEADER_BAR_HEIGHT,
+  OVERLAY_HEADER_PROPS,
+  ScreenHeader,
+} from '../../components/ScreenHeader';
+import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getOnboarding } from '../../services';
-import { colors } from '../../theme';
+import type { ColorTokens } from '../../theme';
 import { createStyles } from './styles';
-
-const HEADER_BAR_HEIGHT = 52;
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Onboarding'>;
 type TabKey = 'family' | 'shield';
@@ -38,7 +41,8 @@ const secureIcon = require('../../assets/icons/secure.png');
 export function Onboarding({ navigation }: Props) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [width, colors]);
   const [tab, setTab] = useState<TabKey>('family');
   const {
     data: onboarding,
@@ -51,11 +55,19 @@ export function Onboarding({ navigation }: Props) {
   if (loading || error || !onboarding) {
     return (
       <View style={styles.page}>
-        {loading ? (
-          <LoadingState />
-        ) : (
-          <ErrorState error={error} onRetry={reload} />
-        )}
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <View style={{ paddingTop: headerOffset, flex: 1 }}>
+          {loading ? (
+            <LoadingState />
+          ) : (
+            <ErrorState error={error} onRetry={reload} />
+          )}
+        </View>
+        <ScreenHeader
+          title="Kliq Ailem"
+          onBack={() => navigation.goBack()}
+          {...OVERLAY_HEADER_PROPS}
+        />
       </View>
     );
   }
@@ -65,7 +77,7 @@ export function Onboarding({ navigation }: Props) {
 
   return (
     <View style={styles.page}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <View style={styles.scrollShell}>
         <ScrollView
@@ -91,12 +103,14 @@ export function Onboarding({ navigation }: Props) {
                 onPress={() => setTab('family')}
                 icon={multiPersonIcon}
                 styles={styles}
+                colors={colors}
               />
               <SegmentPill
                 active={tab === 'shield'}
                 onPress={() => setTab('shield')}
                 icon={secureIcon}
                 styles={styles}
+                colors={colors}
               />
             </View>
 
@@ -125,9 +139,7 @@ export function Onboarding({ navigation }: Props) {
       <ScreenHeader
         title="Kliq Ailem"
         onBack={() => navigation.goBack()}
-        overlay
-        frostColor="#F4F5F8"
-        frostOpacity={0.9}
+        {...OVERLAY_HEADER_PROPS}
       />
 
       <SafeAreaView edges={['bottom']} style={styles.footerBar}>
@@ -145,11 +157,13 @@ function SegmentPill({
   onPress,
   icon,
   styles,
+  colors,
 }: {
   active: boolean;
   onPress: () => void;
   icon: ImageSourcePropType;
   styles: ReturnType<typeof createStyles>;
+  colors: ColorTokens;
 }) {
   return (
     <Pressable
@@ -165,7 +179,7 @@ function SegmentPill({
         source={icon}
         style={styles.segmentIcon}
         resizeMode="contain"
-        tintColor={active ? colors.white : colors.ink}
+        tintColor={active ? colors.onInk : colors.textPrimary}
       />
     </Pressable>
   );
