@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, StatusBar, View } from 'react-native';
+import { FlatList, Image, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
-import { PrimaryButton } from '../../components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
   OVERLAY_HEADER_PROPS,
@@ -25,6 +24,8 @@ import { getChildTransactions, getTransactionFilterTypes } from '../../services'
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'ChildTransactions'>;
+
+const emptyTransactionsArt = require('../../assets/images/emptyTransactions.png');
 
 const INITIAL_FILTERS: TransactionFiltersValue = {
   kind: 'Tümü',
@@ -66,7 +67,6 @@ export function ChildTransactions({ navigation, route }: Props) {
             emptyState?: {
               title: string;
               description: string;
-              ctaText?: string;
             };
           }
         ).emptyState
@@ -134,20 +134,20 @@ export function ChildTransactions({ navigation, route }: Props) {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyTitle}>
-                {emptyState?.title ?? 'Henüz Hesap Hareketi Bulunmuyor'}
-              </Text>
-              <Text style={styles.emptyCopy}>
-                {emptyState?.description ??
-                  'Seçili döneme ait işlem bulunamadı.'}
-              </Text>
-              {emptyState?.ctaText ? (
-                <PrimaryButton
-                  label={emptyState.ctaText}
-                  style={styles.emptyCta}
-                  onPress={() => undefined}
+              <View style={styles.emptyCard}>
+                <Image
+                  source={emptyTransactionsArt}
+                  style={styles.emptyArt}
+                  resizeMode="contain"
                 />
-              ) : null}
+                <Text style={styles.emptyTitle}>
+                  {emptyState?.title ?? 'İşlem Bulunamadı'}
+                </Text>
+                <Text style={styles.emptyCopy}>
+                  {emptyState?.description ??
+                    'Seçilen tarih ve işlem türüne ait işlemin bulunmuyor.'}
+                </Text>
+              </View>
             </View>
           }
           renderItem={({ item }) => (

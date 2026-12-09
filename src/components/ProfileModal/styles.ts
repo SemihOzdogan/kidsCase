@@ -185,6 +185,17 @@ export function createStyles(colors: ColorTokens) {
       fontSize: 11,
       fontWeight: '700',
     },
+    shareChip: {
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 999,
+      backgroundColor: colors.mintSoft,
+    },
+    shareChipText: {
+      color: colors.darkGreen,
+      fontSize: 11,
+      fontWeight: '700',
+    },
     footer: {
       paddingHorizontal: 20,
       paddingTop: 10,

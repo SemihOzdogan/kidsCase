@@ -23,11 +23,8 @@ export function History({ navigation }: Props) {
   const childrenRevision = useChildrenStore(selectChildrenRevision);
   const [navigating, setNavigating] = useState(false);
   const { data, loading, error, reload } = useServiceQuery(async () => {
-    const [items, hasChildren] = await Promise.all([
-      getOperations(),
-      hasRegisteredChildren(),
-    ]);
-    return { items: items as OperationItem[], hasChildren };
+    const items = (await getOperations()) as OperationItem[];
+    return { items };
   }, [childrenRevision]);
 
   async function openFamily() {
@@ -68,7 +65,7 @@ export function History({ navigation }: Props) {
       <View style={styles.operationsBody}>
         <OperationsMenu
           items={data.items}
-          listHeader={<ScenarioSwitcher />}
+          listHeader={__DEV__ ? <ScenarioSwitcher /> : null}
           onSelect={kind => {
             if (kind === 'family') {
               void openFamily();

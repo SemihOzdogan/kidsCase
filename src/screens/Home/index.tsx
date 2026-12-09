@@ -42,10 +42,14 @@ import {
 } from '../../store';
 import { copyText } from '../../utils/clipboard';
 import { getNameInitials } from '../../utils/initials';
+import {
+  formatIbanGroups,
+  shareIbanDetails,
+} from '../../utils/shareAccount';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Home'>;
-type CopiedField = 'kliq' | 'iban' | null;
+type CopiedField = 'kliq' | null;
 
 const HOME_SIDE_PADDING = 16;
 const PROMO_SIDE_INSET = 0;
@@ -125,9 +129,7 @@ export function Home({ navigation }: Props) {
   const parentInitials =
     parentInfo.initials ?? getNameInitials(parentInfo.fullName);
   const iban = parentInfo.iban ?? '';
-  const formattedIban = iban
-    ? iban.replace(/(.{4})/g, '$1 ').trim()
-    : '—';
+  const formattedIban = iban ? formatIbanGroups(iban) : '—';
 
   async function handleCopy(field: Exclude<CopiedField, null>, value: string) {
     const ok = await copyText(value);
@@ -143,6 +145,13 @@ export function Home({ navigation }: Props) {
       setCopiedField(null);
       copyResetRef.current = null;
     }, COPY_FEEDBACK_MS);
+  }
+
+  async function handleShareIban() {
+    if (!iban) {
+      return;
+    }
+    await shareIbanDetails(parentInfo.fullName, iban);
   }
 
   function renderCopyIcon(active: boolean) {
@@ -193,20 +202,16 @@ export function Home({ navigation }: Props) {
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    copiedField === 'iban'
-                      ? 'IBAN kopyalandı'
-                      : `IBAN kopyala: ${formattedIban}`
-                  }
+                  accessibilityLabel={`IBAN paylaş: ${formattedIban}`}
                   disabled={!iban}
-                  onPress={() => handleCopy('iban', iban)}
+                  onPress={handleShareIban}
                   style={styles.accountLine}
                   hitSlop={6}
                 >
                   <Text style={styles.accountId} numberOfLines={1}>
                     {formattedIban}
                   </Text>
-                  {renderCopyIcon(copiedField === 'iban')}
+                  {renderCopyIcon(false)}
                 </Pressable>
               </View>
               <Pressable
@@ -336,6 +341,11 @@ export function Home({ navigation }: Props) {
             label: 'IBAN',
             value: formattedIban,
             copyValue: iban || undefined,
+            onShare: iban
+              ? () => {
+                  void shareIbanDetails(parentInfo.fullName, iban);
+                }
+              : undefined,
           },
         ]}
         onClose={() => setProfileOpen(false)}

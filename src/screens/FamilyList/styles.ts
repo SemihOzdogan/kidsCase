@@ -53,6 +53,12 @@ export function createStyles(colors: ColorTokens) {
       fontWeight: '700',
       fontFamily: fonts.bold,
     },
+    closedBadge: {
+      backgroundColor: colors.dangerSoft,
+    },
+    closedBadgeText: {
+      color: colors.danger,
+    },
     balance: {
       color: colors.textPrimary,
       fontSize: 12,

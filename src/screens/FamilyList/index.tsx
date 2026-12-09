@@ -40,6 +40,7 @@ const waitingApproveArt = require('../../assets/images/waitingApprove.png');
 const arrowRightIcon = require('../../assets/icons/arrow-right.png');
 
 const PENDING_STATUS = 'PENDING_APPROVAL';
+const CLOSED_STATUS = 'CLOSED';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'FamilyList'>;
 
@@ -94,6 +95,16 @@ export function FamilyList({ navigation }: Props) {
     });
   }
 
+  function statusBadge(item: RegisteredChild): string | null {
+    if (item.status === PENDING_STATUS) {
+      return 'Onay Bekliyor';
+    }
+    if (item.status === CLOSED_STATUS) {
+      return 'Hesap Kapalı';
+    }
+    return null;
+  }
+
   return (
     <View style={styles.page}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
@@ -127,13 +138,13 @@ export function FamilyList({ navigation }: Props) {
         }
         renderItem={({ item }) => {
           const isPending = item.status === PENDING_STATUS;
+          const isClosed = item.status === CLOSED_STATUS;
+          const badge = statusBadge(item);
           return (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
-                isPending
-                  ? `${item.fullName}, Onay Bekliyor`
-                  : item.fullName
+                badge ? `${item.fullName}, ${badge}` : item.fullName
               }
               onPress={() => onPressChild(item)}
               style={styles.card}
@@ -141,22 +152,35 @@ export function FamilyList({ navigation }: Props) {
               <Avatar
                 name={item.fullName}
                 uri={item.avatarUrl}
-                isMember={!isPending}
-                online={!isPending && item.status === 'ACTIVE'}
+                isMember={!isPending && !isClosed}
+                online={item.status === 'ACTIVE'}
               />
               <View style={styles.cardCopy}>
                 <Text style={styles.name} numberOfLines={1}>
                   {item.fullName}
                 </Text>
                 <Text style={styles.balance}>
-                  {formatBalance(item.account.balance)}
+                  {isClosed
+                    ? 'Hesap kapalı'
+                    : formatBalance(item.account.balance)}
                 </Text>
               </View>
               <View style={styles.trailing}>
-                {isPending ? (
-                  <View style={styles.pendingBadge}>
-                    <Text style={styles.pendingBadgeText} numberOfLines={1}>
-                      Onay Bekliyor
+                {badge ? (
+                  <View
+                    style={[
+                      styles.pendingBadge,
+                      isClosed && styles.closedBadge,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.pendingBadgeText,
+                        isClosed && styles.closedBadgeText,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {badge}
                     </Text>
                   </View>
                 ) : null}

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -11,6 +11,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { formatBalance } from '../../../transactions';
+import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
 import { ErrorState } from '../../components/ErrorState';
@@ -25,10 +26,35 @@ import {
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
-import { getChildById, getChildDetailMeta } from '../../services';
+import {
+  closeChildAccount,
+  getChildAccountCloseBlockReason,
+  getChildById,
+  getChildDetailMeta,
+  reopenChildAccount,
+} from '../../services';
+import { selectChildrenRevision, useChildrenStore } from '../../store';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'ChildDetail'>;
+type DetailModal = 'confirmClose' | 'blockedClose' | 'confirmReopen' | null;
+
+function blockedCloseMessage(balance: number, blockedAmount: number): string {
+  const parts: string[] = [];
+  if (balance > 0) {
+    parts.push(`${formatBalance(balance)} bakiye`);
+  }
+  if (blockedAmount > 0) {
+    parts.push(`${formatBalance(blockedAmount)} bloke tutar`);
+  }
+
+  const fundsText =
+    parts.length > 0
+      ? `Hesapta ${parts.join(' ve ')} bulunmaktadır.`
+      : 'Hesapta kapatmaya engel tutar bulunmaktadır.';
+
+  return `${fundsText} Hesabı kapatmak için bakiyeyi aktarmanız ve bloke tutarların çözülmesini beklemeniz gerekir.`;
+}
 
 export function ChildDetail({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
@@ -37,13 +63,17 @@ export function ChildDetail({ navigation, route }: Props) {
   const headerOffset = insets.top + HEADER_BAR_HEIGHT;
   const childId = route.params.childId;
   const headerTitle = route.params.childName ?? '';
+  const childrenRevision = useChildrenStore(selectChildrenRevision);
+  const [detailModal, setDetailModal] = useState<DetailModal>(null);
+  const [closing, setClosing] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const { data, loading, error, reload } = useServiceQuery(async () => {
     const [child, meta] = await Promise.all([
       getChildById(childId),
       getChildDetailMeta(),
     ]);
     return { child, meta };
-  }, [childId]);
+  }, [childId, childrenRevision]);
 
   if (loading || error || !data) {
     return (
@@ -84,16 +114,69 @@ export function ChildDetail({ navigation, route }: Props) {
     );
   }
 
+  const isClosed = child.status === 'CLOSED';
   const iban = child.account.iban.replace(/(.{4})/g, '$1 ').trim();
   const accountActions = meta.accountActions;
+  const closeBlockReason = getChildAccountCloseBlockReason(child);
 
   function onAction(key: string) {
+    if (isClosed) {
+      return;
+    }
     if (key === 'transactions') {
       navigation.navigate('ChildTransactions', { childId });
       return;
     }
     if (key === 'permissions') {
       navigation.navigate('Permissions', { childId });
+    }
+  }
+
+  function onPressCloseAccount() {
+    if (closeBlockReason === 'ALREADY_CLOSED') {
+      return;
+    }
+    if (closeBlockReason) {
+      setDetailModal('blockedClose');
+      return;
+    }
+    setDetailModal('confirmClose');
+  }
+
+  async function confirmCloseAccount() {
+    if (closing) {
+      return;
+    }
+    setClosing(true);
+    try {
+      const result = await closeChildAccount(childId);
+      if (result.status === 'blocked') {
+        setDetailModal(
+          result.reason === 'ALREADY_CLOSED' ? null : 'blockedClose',
+        );
+        return;
+      }
+      setDetailModal(null);
+      navigation.goBack();
+    } finally {
+      setClosing(false);
+    }
+  }
+
+  async function confirmReopenAccount() {
+    if (reopening) {
+      return;
+    }
+    setReopening(true);
+    try {
+      const reopened = await reopenChildAccount(childId);
+      if (!reopened) {
+        return;
+      }
+      setDetailModal(null);
+      navigation.goBack();
+    } finally {
+      setReopening(false);
     }
   }
 
@@ -117,45 +200,69 @@ export function ChildDetail({ navigation, route }: Props) {
               online={child.status === 'ACTIVE'}
             />
             <View style={styles.summaryCopy}>
-              <Text style={styles.iban}>{iban}</Text>
-              <Text style={styles.balance}>
-                Bakiye: {formatBalance(child.account.balance)}
-              </Text>
+              {isClosed ? (
+                <>
+                  <Text style={styles.iban}>Hesap kapalı</Text>
+                  <Text style={styles.balance}>
+                    Aile üyeliği devam ediyor
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.iban}>{iban}</Text>
+                  <Text style={styles.balance}>
+                    Bakiye: {formatBalance(child.account.balance)}
+                  </Text>
+                </>
+              )}
             </View>
           </View>
         </View>
 
-        <Text style={styles.sectionLabel}>Hesap ve Kart Ayarları</Text>
-        <View style={styles.group}>
-          {accountActions.map((action, index) => (
-            <Pressable
-              key={action.key}
-              accessibilityRole="button"
-              onPress={() => onAction(action.key)}
-              style={[
-                styles.row,
-                index < accountActions.length - 1 && styles.rowDivider,
-              ]}
-            >
-              <Text style={styles.rowLabel}>{action.label}</Text>
-              <Icon name="chevron-right" size={22} color={colors.muted} />
-            </Pressable>
-          ))}
-        </View>
+        {!isClosed ? (
+          <>
+            <Text style={styles.sectionLabel}>Hesap ve Kart Ayarları</Text>
+            <View style={styles.group}>
+              {accountActions.map((action, index) => (
+                <Pressable
+                  key={action.key}
+                  accessibilityRole="button"
+                  onPress={() => onAction(action.key)}
+                  style={[
+                    styles.row,
+                    index < accountActions.length - 1 && styles.rowDivider,
+                  ]}
+                >
+                  <Text style={styles.rowLabel}>{action.label}</Text>
+                  <Icon name="chevron-right" size={22} color={colors.muted} />
+                </Pressable>
+              ))}
+            </View>
 
-        <Text style={styles.sectionLabel}>Finansal Ayarlar</Text>
-        <View style={styles.group}>
-          {meta.financialActions.map(action => (
-            <Pressable
-              key={action.key}
-              accessibilityRole="button"
-              style={styles.row}
-            >
-              <Text style={styles.rowLabel}>{action.label}</Text>
-              <Icon name="chevron-right" size={22} color={colors.muted} />
-            </Pressable>
-          ))}
-        </View>
+            <Text style={styles.sectionLabel}>Finansal Ayarlar</Text>
+            <View style={styles.group}>
+              {meta.financialActions.map(action => (
+                <Pressable
+                  key={action.key}
+                  accessibilityRole="button"
+                  style={styles.row}
+                >
+                  <Text style={styles.rowLabel}>{action.label}</Text>
+                  <Icon name="chevron-right" size={22} color={colors.muted} />
+                </Pressable>
+              ))}
+            </View>
+          </>
+        ) : (
+          <View style={styles.group}>
+            <View style={styles.row}>
+              <Text style={styles.rowLabel}>
+                Bu üyenin Kliq Kids hesabı kapatıldı. Yeni hesap açarak tekrar
+                ürün kullanmaya başlayabilirsiniz.
+              </Text>
+            </View>
+          </View>
+        )}
       </ScrollView>
       <ScreenHeader
         title={title}
@@ -163,12 +270,78 @@ export function ChildDetail({ navigation, route }: Props) {
         {...OVERLAY_HEADER_PROPS}
       />
       <SafeAreaView edges={['bottom']} style={styles.footer}>
-        <PrimaryButton
-          label="Hesabı Kapat"
-          variant="dangerOutline"
-          onPress={() => undefined}
-        />
+        {isClosed ? (
+          <PrimaryButton
+            label="Yeni Hesap Aç"
+            onPress={() => setDetailModal('confirmReopen')}
+          />
+        ) : (
+          <PrimaryButton
+            label="Hesabı Kapat"
+            variant="dangerOutline"
+            onPress={onPressCloseAccount}
+          />
+        )}
       </SafeAreaView>
+
+      <AppModal
+        visible={detailModal === 'confirmClose'}
+        variant="confirm"
+        title="Hesap kapatılsın mı?"
+        message={`${child.fullName} hesabı kapatılacak. Aile üyeliği devam eder; kart ve hesap kullanımı sonlanır.`}
+        primaryLabel="Hesabı Kapat"
+        primaryLoading={closing}
+        onPrimary={() => {
+          void confirmCloseAccount();
+        }}
+        secondaryLabel="Vazgeç"
+        onSecondary={() => {
+          if (!closing) {
+            setDetailModal(null);
+          }
+        }}
+        onRequestClose={() => {
+          if (!closing) {
+            setDetailModal(null);
+          }
+        }}
+      />
+
+      <AppModal
+        visible={detailModal === 'blockedClose'}
+        variant="error"
+        title="Hesap kapatılamıyor"
+        message={blockedCloseMessage(
+          child.account.balance,
+          child.account.blockedAmount,
+        )}
+        primaryLabel="Anladım"
+        onPrimary={() => setDetailModal(null)}
+        onRequestClose={() => setDetailModal(null)}
+      />
+
+      <AppModal
+        visible={detailModal === 'confirmReopen'}
+        variant="confirm"
+        title="Yeni hesap açılsın mı?"
+        message={`${child.fullName} için yeni bir Kliq Kids hesabı açılacak. Eski hesap geri açılmaz.`}
+        primaryLabel="Hesap Aç"
+        primaryLoading={reopening}
+        onPrimary={() => {
+          void confirmReopenAccount();
+        }}
+        secondaryLabel="Vazgeç"
+        onSecondary={() => {
+          if (!reopening) {
+            setDetailModal(null);
+          }
+        }}
+        onRequestClose={() => {
+          if (!reopening) {
+            setDetailModal(null);
+          }
+        }}
+      />
     </View>
   );
 }

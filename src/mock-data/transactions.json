@@ -321,9 +321,8 @@
       "items": [],
       "emptyState": {
         "illustrationKey": "empty_transactions",
-        "title": "Henüz Hesap Hareketi Bulunmuyor",
-        "description": "Çocuğunuzun hesabında seçili döneme ait herhangi bir harcama veya para transferi işlemi gerçekleşmemiştir.",
-        "ctaText": "Harçlık Gönder"
+        "title": "İşlem Bulunamadı",
+        "description": "Seçilen tarih ve işlem türüne ait işlemin bulunmuyor."
       }
     }
   }

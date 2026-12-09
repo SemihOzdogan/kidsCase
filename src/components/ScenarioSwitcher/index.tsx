@@ -14,7 +14,16 @@ const OPTIONS: { id: FamilyScenario; label: string }[] = [
   { id: 'WITH_CHILDREN', label: 'Çocuk var' },
 ];
 
+/** Dev-only control to preview empty vs seeded family states. */
 export function ScenarioSwitcher() {
+  if (!__DEV__) {
+    return null;
+  }
+
+  return <ScenarioSwitcherInner />;
+}
+
+function ScenarioSwitcherInner() {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const active = useChildrenStore(selectFamilyScenario);

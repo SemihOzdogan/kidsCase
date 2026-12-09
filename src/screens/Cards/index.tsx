@@ -139,6 +139,12 @@ export function Cards({ navigation }: Props) {
     cards.push(parentCard);
   }
   for (const child of data.children) {
+    if (child.status === 'CLOSED') {
+      continue;
+    }
+    if (child.account?.card?.cardStatus === 'CANCELLED') {
+      continue;
+    }
     const childCard = buildChildCard(child, () =>
       navigation.navigate('ChildDetail', {
         childId: child.id,

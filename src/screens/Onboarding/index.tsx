@@ -114,7 +114,14 @@ export function Onboarding({ navigation }: Props) {
               />
             </View>
 
-            <Text style={styles.title}>{content.title}</Text>
+            <Text
+              style={styles.title}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              {content.title}
+            </Text>
             <Text style={styles.description}>{content.description}</Text>
           </View>
 

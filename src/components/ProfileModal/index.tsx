@@ -20,6 +20,7 @@ type ProfileRow = {
   label: string;
   value: string;
   copyValue?: string;
+  onShare?: () => void;
 };
 
 type Props = {
@@ -281,41 +282,50 @@ export function ProfileModal({
             </View>
 
             <View style={styles.panel}>
-              {rows.map((row, index) => {
+              {rows.map(row => {
                 const canCopy = Boolean(row.copyValue ?? row.value);
+                const canShare = Boolean(row.onShare);
                 const copied = copiedId === row.id;
 
                 return (
-                  <Pressable
-                    key={row.id}
-                    accessibilityRole={canCopy ? 'button' : 'text'}
-                    accessibilityLabel={
-                      canCopy
-                        ? copied
-                          ? `${row.label} kopyalandı`
-                          : `${row.label} kopyala`
-                        : `${row.label}: ${row.value}`
-                    }
-                    disabled={!canCopy}
-                    onPress={() => {
-                      handleCopy(row);
-                    }}
-                    style={[styles.row, styles.rowDivider]}
-                  >
+                  <View key={row.id} style={[styles.row, styles.rowDivider]}>
                     <View style={styles.rowCopy}>
                       <Text style={styles.rowLabel}>{row.label}</Text>
                       <Text style={styles.rowValue} numberOfLines={2}>
                         {row.value}
                       </Text>
                     </View>
+                    {canShare ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${row.label} paylaş`}
+                        onPress={row.onShare}
+                        style={styles.shareChip}
+                        hitSlop={4}
+                      >
+                        <Text style={styles.shareChipText}>Paylaş</Text>
+                      </Pressable>
+                    ) : null}
                     {canCopy ? (
-                      <View style={styles.copyChip}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          copied
+                            ? `${row.label} kopyalandı`
+                            : `${row.label} kopyala`
+                        }
+                        onPress={() => {
+                          handleCopy(row);
+                        }}
+                        style={styles.copyChip}
+                        hitSlop={4}
+                      >
                         <Text style={styles.copyChipText}>
                           {copied ? 'Kopyalandı' : 'Kopyala'}
                         </Text>
-                      </View>
+                      </Pressable>
                     ) : null}
-                  </Pressable>
+                  </View>
                 );
               })}
 

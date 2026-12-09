@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, StatusBar, View } from 'react-native';
+import { FlatList, Image, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
@@ -19,6 +19,8 @@ import { getTransactionFilterTypes, getTransactions } from '../../services';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Transactions'>;
+
+const emptyTransactionsArt = require('../../assets/images/emptyTransactions.png');
 
 const INITIAL_FILTERS: TransactionFiltersValue = {
   kind: 'Tümü',
@@ -115,10 +117,18 @@ export function Transactions({ navigation }: Props) {
             />
           )}
           ListEmptyComponent={
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyText}>
-                Bu filtrelerle işlem bulunamadı.
-              </Text>
+            <View style={styles.empty}>
+              <View style={styles.emptyCard}>
+                <Image
+                  source={emptyTransactionsArt}
+                  style={styles.emptyArt}
+                  resizeMode="contain"
+                />
+                <Text style={styles.emptyTitle}>İşlem Bulunamadı</Text>
+                <Text style={styles.emptyCopy}>
+                  Seçilen tarih ve işlem türüne ait işlemin bulunmuyor.
+                </Text>
+              </View>
             </View>
           }
         />

@@ -52,11 +52,6 @@ export async function getFamilyScenario(): Promise<FamilyScenario> {
 
 export async function getRegisteredChildren(): Promise<RegisteredChild[]> {
   const data = await fetchChildrenData();
-  const scenario =
-    (data.activeScenario as FamilyScenario | undefined) ?? 'WITH_CHILDREN';
-  if (scenario === 'NO_CHILDREN') {
-    return [];
-  }
   return data.registeredChildren;
 }
 
@@ -121,6 +116,96 @@ export async function registerChild(
     });
   }
   return registered;
+}
+
+export type CloseChildAccountBlockedReason =
+  | 'NOT_FOUND'
+  | 'ALREADY_CLOSED'
+  | 'HAS_BALANCE'
+  | 'HAS_BLOCKED_FUNDS';
+
+export type CloseChildAccountResult =
+  | { status: 'closed'; child: RegisteredChild }
+  | {
+      status: 'blocked';
+      reason: CloseChildAccountBlockedReason;
+      child: RegisteredChild | null;
+      balance: number;
+      blockedAmount: number;
+    };
+
+/** Banking rule: close only when ledger balance and blocked funds are zero. */
+export function getChildAccountCloseBlockReason(
+  child: RegisteredChild,
+): Exclude<CloseChildAccountBlockedReason, 'NOT_FOUND'> | null {
+  if (child.status === 'CLOSED') {
+    return 'ALREADY_CLOSED';
+  }
+  if (child.account.balance > 0) {
+    return 'HAS_BALANCE';
+  }
+  if (child.account.blockedAmount > 0) {
+    return 'HAS_BLOCKED_FUNDS';
+  }
+  return null;
+}
+
+export async function closeChildAccount(
+  childId: string,
+): Promise<CloseChildAccountResult> {
+  await artificialDelay();
+  const child = await getChildById(childId);
+  if (!child) {
+    return {
+      status: 'blocked',
+      reason: 'NOT_FOUND',
+      child: null,
+      balance: 0,
+      blockedAmount: 0,
+    };
+  }
+
+  const blockReason = getChildAccountCloseBlockReason(child);
+  if (blockReason) {
+    return {
+      status: 'blocked',
+      reason: blockReason,
+      child,
+      balance: child.account.balance,
+      blockedAmount: child.account.blockedAmount,
+    };
+  }
+
+  const closed = useChildrenStore.getState().closeChildAccount(childId);
+  if (!closed) {
+    return {
+      status: 'blocked',
+      reason: 'NOT_FOUND',
+      child: null,
+      balance: 0,
+      blockedAmount: 0,
+    };
+  }
+
+  useNotificationsStore.getState().createNotification({
+    title: 'Hesap kapatıldı',
+    body: `${closed.fullName} hesabı kapatıldı. Aile üyeliği devam ediyor.`,
+  });
+  return { status: 'closed', child: closed };
+}
+
+export async function reopenChildAccount(
+  childId: string,
+): Promise<RegisteredChild | null> {
+  await artificialDelay();
+  const reopened = useChildrenStore.getState().reopenChildAccount(childId);
+  if (reopened) {
+    useNotificationsStore.getState().createNotification({
+      title: 'Yeni hesap açıldı',
+      body: `${reopened.fullName} için yeni hesap talebi alındı.`,
+    });
+  }
+  return reopened;
 }
 
 export async function getChildDetailMeta(): Promise<ChildDetailMeta> {

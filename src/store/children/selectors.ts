@@ -10,4 +10,8 @@ export const selectChildrenRevision = (s: ChildrenStore) =>
     s.scenarioOverride ?? 'null',
     s.seedFromJson ? '1' : '0',
     s.sessionAdditions.map(child => child.id).join(','),
+    Object.keys(s.memberOverrides)
+      .sort()
+      .map(id => `${id}:${s.memberOverrides[id]?.status ?? ''}`)
+      .join(','),
   ].join('|');
