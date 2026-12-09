@@ -17,27 +17,21 @@ export function createStyles(width: number, colors: ColorTokens) {
       paddingTop: ms(72, 0.5, width),
     },
     homeMain: { flex: 1, backgroundColor: colors.ink },
-    homeScroll: { flex: 1, backgroundColor: colors.pageAlt },
-    homeScrollContent: {
-      flexGrow: 1,
-      paddingBottom: ms(12, 0.5, width),
+    homeContent: {
+      flex: 1,
+      backgroundColor: colors.pageAlt,
+      paddingBottom: ms(8, 0.5, width),
     },
-    homeContent: { paddingBottom: ms(20, 0.5, width) },
-    /** Fills iOS top rubber-band so overscroll stays ink, not pageAlt white. */
-    heroOverscrollFill: {
-      position: 'absolute',
-      top: -400,
-      left: 0,
-      right: 0,
-      height: 400,
-      backgroundColor: colors.ink,
+    txList: { flex: 1 },
+    txListContent: {
+      paddingBottom: ms(12, 0.5, width),
+      flexGrow: 1,
     },
     hero: {
       backgroundColor: colors.ink,
       paddingHorizontal: ms(18, 0.5, width),
       paddingTop: ms(18, 0.5, width),
       paddingBottom: ms(42, 0.5, width),
-      overflow: 'visible',
     },
     homeHeader: {
       flexDirection: 'row',

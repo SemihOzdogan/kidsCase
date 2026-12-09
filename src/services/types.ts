@@ -60,8 +60,6 @@ export type NormalizedTransaction = {
   subheadline?: string;
   detailRows: TransactionDetailRow[];
   formattedTotal?: string;
-  /** When set, Home “Hesap Hareketlerim” uses this Figma order instead of date sort. */
-  homePreviewOrder?: number;
 };
 
 export type NotificationItem = {

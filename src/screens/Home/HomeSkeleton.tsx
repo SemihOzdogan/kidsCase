@@ -50,7 +50,9 @@ export function HomeSkeleton() {
         <Skeleton height={120} radius={18} style={styles.promo} />
 
         <Skeleton width="48%" height={16} style={styles.sectionHeader} />
-        <TransactionRowSkeleton count={2} />
+        <View style={styles.txList}>
+          <TransactionRowSkeleton count={4} />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -99,6 +101,9 @@ function createStyles(width: number, colors: ColorTokens) {
     },
     sectionHeader: {
       marginBottom: 10,
+    },
+    txList: {
+      flex: 1,
     },
   });
 }

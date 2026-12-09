@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../../transactions';
 import notificationsSeed from '../../mock-data/notifications.json';
 import type { NotificationItem } from '../../services/types';
 import { createPersistedAppStore } from '../_infra/createAppStore';
@@ -31,13 +32,6 @@ function isNotificationsDocument(
   return Array.isArray((value as NotificationsDocument).notifications);
 }
 
-function formatNotificationDate(iso: string): string {
-  const day = iso.slice(0, 10);
-  const time = iso.slice(11, 16);
-  const [year, month, date] = day.split('-');
-  return `${date}.${month}.${year} - ${time}`;
-}
-
 function sortNotifications(items: NotificationItem[]): NotificationItem[] {
   return [...items].sort((a, b) => {
     const left = a.createdAt ?? '';
@@ -54,7 +48,15 @@ export const useNotificationsStore = createPersistedAppStore<
   (set, get) => ({
     data: seedDocument(),
 
-    getNotifications: () => sortNotifications(clone(get().data.notifications)),
+    getNotifications: () =>
+      sortNotifications(
+        clone(get().data.notifications).map(item => ({
+          ...item,
+          formattedDate: item.createdAt
+            ? formatDateTime(item.createdAt)
+            : item.formattedDate,
+        })),
+      ),
 
     getNotificationsData: () => ({
       notifications: get().getNotifications(),
@@ -67,7 +69,7 @@ export const useNotificationsStore = createPersistedAppStore<
         title: input.title,
         body: input.body,
         createdAt,
-        formattedDate: formatNotificationDate(createdAt),
+        formattedDate: formatDateTime(createdAt),
         read: false,
       };
 

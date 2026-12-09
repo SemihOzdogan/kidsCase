@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
+import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { Icon } from '../../components/Icon';
 import { useAppTheme } from '../../hooks/useAppTheme';
@@ -142,8 +143,12 @@ export function NotificationRow({
           <Text style={[styles.bodyText, unread && styles.bodyTextUnread]}>
             {item.body}
           </Text>
-          {item.formattedDate ? (
-            <Text style={styles.time}>{item.formattedDate}</Text>
+          {item.createdAt || item.formattedDate ? (
+            <Text style={styles.time}>
+              {item.createdAt
+                ? formatDateTime(item.createdAt)
+                : item.formattedDate}
+            </Text>
           ) : null}
         </Pressable>
       </Animated.View>

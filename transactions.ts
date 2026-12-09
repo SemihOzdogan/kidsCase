@@ -22,13 +22,18 @@ export function formatDay(day: string) {
   }).format(new Date(`${day}T12:00:00`));
 }
 
-/** Figma: `16.03.2025 - 12:07` */
+/** Figma: `16.03.2025 - 12:07` — ISO timestamps use local wall clock. */
 export function formatDateTime(dayOrIso: string, time?: string) {
   if (dayOrIso.includes('T')) {
-    const day = dayOrIso.slice(0, 10);
-    const hhmm = dayOrIso.slice(11, 16);
-    const [year, month, date] = day.split('-');
-    return `${date}.${month}.${year} - ${hhmm}`;
+    const d = new Date(dayOrIso);
+    if (!Number.isNaN(d.getTime())) {
+      const date = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      return `${date}.${month}.${year} - ${hours}:${minutes}`;
+    }
   }
   const [year, month, date] = dayOrIso.split('-');
   const hhmm = time ?? '00:00';

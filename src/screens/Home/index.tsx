@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  FlatList,
   Image,
   Pressable,
-  ScrollView,
   StatusBar,
   useWindowDimensions,
   View,
@@ -113,19 +113,8 @@ export function Home({ navigation }: Props) {
 
   const { parentInfo, transactions, promoSlides, quickActions } = data;
 
-  const homePreview = transactions
-    .filter(
-      item =>
-        item.status === 'COMPLETED' && typeof item.homePreviewOrder === 'number',
-    )
-    .sort(
-      (left, right) =>
-        (left.homePreviewOrder ?? 0) - (right.homePreviewOrder ?? 0),
-    );
-  const recentTransactions =
-    homePreview.length > 0
-      ? homePreview
-      : transactions.filter(item => item.status === 'COMPLETED').slice(0, 2);
+  /** Newest first — same order as Transactions (“Tümünü Gör”). */
+  const recentTransactions = transactions.slice(0, 4);
   const parentInitials =
     parentInfo.initials ?? getNameInitials(parentInfo.fullName);
   const iban = parentInfo.iban ?? '';
@@ -175,130 +164,126 @@ export function Home({ navigation }: Props) {
     <View style={styles.homePage}>
       <StatusBar barStyle="light-content" />
       <SafeAreaView edges={['top']} style={styles.homeMain}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          style={styles.homeScroll}
-          contentContainerStyle={styles.homeScrollContent}
-        >
-          <View style={styles.hero}>
-            <View style={styles.heroOverscrollFill} />
-            <View style={styles.homeHeader}>
-              <View style={styles.accountDetails}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    copiedField === 'kliq'
-                      ? 'Kliq ID kopyalandı'
-                      : `Kliq ID kopyala: ${parentInfo.parentId}`
-                  }
-                  onPress={() => handleCopy('kliq', parentInfo.parentId)}
-                  style={styles.accountLine}
-                  hitSlop={6}
-                >
-                  <Text style={styles.accountId} numberOfLines={1}>
-                    Kliq ID: {parentInfo.parentId}
-                  </Text>
-                  {renderCopyIcon(copiedField === 'kliq')}
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`IBAN paylaş: ${formattedIban}`}
-                  disabled={!iban}
-                  onPress={handleShareIban}
-                  style={styles.accountLine}
-                  hitSlop={6}
-                >
-                  <Text style={styles.accountId} numberOfLines={1}>
-                    {formattedIban}
-                  </Text>
-                  {renderCopyIcon(false)}
-                </Pressable>
-              </View>
+        <View style={styles.hero}>
+          <View style={styles.homeHeader}>
+            <View style={styles.accountDetails}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={
-                  hasUnread
-                    ? 'Bildirimler, okunmamış bildirim var'
-                    : 'Bildirimler'
+                  copiedField === 'kliq'
+                    ? 'Kliq ID kopyalandı'
+                    : `Kliq ID kopyala: ${parentInfo.parentId}`
                 }
-                onPress={() => navigation.navigate('Notifications')}
-                style={styles.bellButton}
-              >
-                <Image
-                  source={require('../../assets/icons/bell.png')}
-                  style={styles.bellIcon}
-                  resizeMode="contain"
-                  tintColor={colors.onInk}
-                />
-                {hasUnread ? <View style={styles.bellBadge} /> : null}
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Profil: ${parentInfo.fullName}`}
-                onPress={() => setProfileOpen(true)}
-                style={styles.profileCircle}
+                onPress={() => handleCopy('kliq', parentInfo.parentId)}
+                style={styles.accountLine}
                 hitSlop={6}
               >
-                <Text style={styles.profileInitial}>{parentInitials}</Text>
+                <Text style={styles.accountId} numberOfLines={1}>
+                  Kliq ID: {parentInfo.parentId}
+                </Text>
+                {renderCopyIcon(copiedField === 'kliq')}
               </Pressable>
-            </View>
-            <Text style={styles.balanceLabel}>Toplam Bakiye</Text>
-            <Text
-              style={styles.balance}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}
-            >
-              {parentInfo.formattedTotalBalance ??
-                formatBalance(parentInfo.totalBalance)}
-            </Text>
-          </View>
-
-          <View style={[styles.homeContent, { paddingHorizontal: pagePad }]}>
-            <View style={styles.quickActions}>
-              {quickActions.map(action => (
-                <View key={action.label} style={styles.quickAction}>
-                  <Icon
-                    name={action.icon as IconName}
-                    size={22}
-                    color={colors.ink}
-                  />
-                  <Text style={styles.quickLabel} numberOfLines={1}>
-                    {action.label}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            <PromoSlider
-              slides={promoSlides}
-              sideInset={PROMO_SIDE_INSET}
-              paused={selectedPromo != null}
-              onPressSlide={slide => setSelectedPromo(slide)}
-            />
-
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle} numberOfLines={1}>
-                Hesap Hareketlerim
-              </Text>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => navigation.navigate('Transactions')}
-                hitSlop={8}
+                accessibilityLabel={`IBAN paylaş: ${formattedIban}`}
+                disabled={!iban}
+                onPress={handleShareIban}
+                style={styles.accountLine}
+                hitSlop={6}
               >
-                <View style={styles.linkRow}>
-                  <Text style={styles.link}>Tümünü Gör</Text>
-                  <Icon
-                    name="arrow-forward"
-                    size={14}
-                    color={colors.link}
-                  />
-                </View>
+                <Text style={styles.accountId} numberOfLines={1}>
+                  {formattedIban}
+                </Text>
+                {renderCopyIcon(false)}
               </Pressable>
             </View>
-            {recentTransactions.map(item => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                hasUnread
+                  ? 'Bildirimler, okunmamış bildirim var'
+                  : 'Bildirimler'
+              }
+              onPress={() => navigation.navigate('Notifications')}
+              style={styles.bellButton}
+            >
+              <Image
+                source={require('../../assets/icons/bell.png')}
+                style={styles.bellIcon}
+                resizeMode="contain"
+                tintColor={colors.onInk}
+              />
+              {hasUnread ? <View style={styles.bellBadge} /> : null}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Profil: ${parentInfo.fullName}`}
+              onPress={() => setProfileOpen(true)}
+              style={styles.profileCircle}
+              hitSlop={6}
+            >
+              <Text style={styles.profileInitial}>{parentInitials}</Text>
+            </Pressable>
+          </View>
+          <Text style={styles.balanceLabel}>Toplam Bakiye</Text>
+          <Text
+            style={styles.balance}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            {parentInfo.formattedTotalBalance ??
+              formatBalance(parentInfo.totalBalance)}
+          </Text>
+        </View>
+
+        <View style={[styles.homeContent, { paddingHorizontal: pagePad }]}>
+          <View style={styles.quickActions}>
+            {quickActions.map(action => (
+              <View key={action.label} style={styles.quickAction}>
+                <Icon
+                  name={action.icon as IconName}
+                  size={22}
+                  color={colors.ink}
+                />
+                <Text style={styles.quickLabel} numberOfLines={1}>
+                  {action.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <PromoSlider
+            slides={promoSlides}
+            sideInset={PROMO_SIDE_INSET}
+            paused={selectedPromo != null}
+            onPressSlide={slide => setSelectedPromo(slide)}
+          />
+
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle} numberOfLines={1}>
+              Hesap Hareketlerim
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => navigation.navigate('Transactions')}
+              hitSlop={8}
+            >
+              <View style={styles.linkRow}>
+                <Text style={styles.link}>Tümünü Gör</Text>
+                <Icon name="arrow-forward" size={14} color={colors.link} />
+              </View>
+            </Pressable>
+          </View>
+
+          <FlatList
+            style={styles.txList}
+            data={recentTransactions}
+            keyExtractor={item => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.txListContent}
+            renderItem={({ item }) => (
               <TransactionRow
-                key={item.id}
                 category={item.category}
                 title={item.title}
                 date={
@@ -311,9 +296,9 @@ export function Home({ navigation }: Props) {
                   navigation.navigate('Detail', { transactionId: item.id })
                 }
               />
-            ))}
-          </View>
-        </ScrollView>
+            )}
+          />
+        </View>
       </SafeAreaView>
       <BottomNav
         active="Home"

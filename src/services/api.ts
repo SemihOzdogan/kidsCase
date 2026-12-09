@@ -246,7 +246,6 @@ type RawTransactionItem = {
   formattedDate?: string;
   channel?: string;
   fee?: number;
-  homePreviewOrder?: number;
   detail?: {
     headline?: string;
     subheadline?: string;
@@ -305,7 +304,6 @@ function mapTransactionItem(
     subheadline: item.detail?.subheadline ?? item.category,
     detailRows,
     formattedTotal: formatAbsoluteAmount(totalInKurus / 100),
-    homePreviewOrder: item.homePreviewOrder,
   };
 }
 
