@@ -1,6 +1,34 @@
 {
   "parentTransactions": [
     {
+      "id": "ptrx_1001",
+      "title": "Starbucks Coffee",
+      "category": "Giden para",
+      "icon": "outgoing",
+      "type": "EXPENSE",
+      "status": "COMPLETED",
+      "amount": -90.0,
+      "formattedAmount": "-90,00 TL",
+      "currency": "TRY",
+      "date": "2025-03-16T12:07:00Z",
+      "formattedDate": "16.03.2025 - 12:07",
+      "homePreviewOrder": 1
+    },
+    {
+      "id": "ptrx_1002",
+      "title": "Garanti BBVA",
+      "category": "Bankadan para yükleme",
+      "icon": "bank",
+      "type": "INCOME",
+      "status": "COMPLETED",
+      "amount": 2400.0,
+      "formattedAmount": "+2.400,00 TL",
+      "currency": "TRY",
+      "date": "2025-03-12T11:40:00Z",
+      "formattedDate": "12.03.2025 - 11:40",
+      "homePreviewOrder": 2
+    },
+    {
       "id": "ptrx_1010",
       "title": "FAST",
       "category": "Giden Para Transferi",
@@ -10,7 +38,7 @@
       "amount": -9340.0,
       "formattedAmount": "-9.340,00 TL",
       "currency": "TRY",
-      "date": "2025-03-17T09:10:00Z",
+      "date": "2025-02-02T09:10:00Z",
       "formattedDate": "02.02.2025 - 09:10",
       "channel": "İnternet-Mobil",
       "fee": 18.0,
@@ -43,32 +71,6 @@
       }
     },
     {
-      "id": "ptrx_1001",
-      "title": "Starbucks Coffee",
-      "category": "Giden para",
-      "icon": "outgoing",
-      "type": "EXPENSE",
-      "status": "COMPLETED",
-      "amount": -90.0,
-      "formattedAmount": "-90,00 TL",
-      "currency": "TRY",
-      "date": "2025-03-16T12:07:00Z",
-      "formattedDate": "16.03.2025 - 12:07"
-    },
-    {
-      "id": "ptrx_1002",
-      "title": "Garanti BBVA",
-      "category": "Bankadan para yükleme",
-      "icon": "bank",
-      "type": "INCOME",
-      "status": "COMPLETED",
-      "amount": 2400.0,
-      "formattedAmount": "+2.400,00 TL",
-      "currency": "TRY",
-      "date": "2025-03-12T11:40:00Z",
-      "formattedDate": "12.03.2025 - 11:40"
-    },
-    {
       "id": "ptrx_1003",
       "title": "Selim Fırat",
       "category": "Gelen Para",
@@ -78,8 +80,8 @@
       "amount": 590.0,
       "formattedAmount": "+590,00 TL",
       "currency": "TRY",
-      "date": "2025-03-16T12:07:00Z",
-      "formattedDate": "16.03.2025 - 12:07"
+      "date": "2025-03-10T12:07:00Z",
+      "formattedDate": "10.03.2025 - 12:07"
     },
     {
       "id": "ptrx_1004",
@@ -104,8 +106,8 @@
       "amount": -90.0,
       "formattedAmount": "-90,00 TL",
       "currency": "TRY",
-      "date": "2025-03-15T18:22:00Z",
-      "formattedDate": "15.03.2025 - 18:22"
+      "date": "2025-03-08T18:22:00Z",
+      "formattedDate": "08.03.2025 - 18:22"
     },
     {
       "id": "ptrx_1006",
@@ -117,8 +119,8 @@
       "amount": 2400.0,
       "formattedAmount": "+2.400,00 TL",
       "currency": "TRY",
-      "date": "2025-03-15T09:10:00Z",
-      "formattedDate": "15.03.2025 - 09:10"
+      "date": "2025-03-07T09:10:00Z",
+      "formattedDate": "07.03.2025 - 09:10"
     },
     {
       "id": "ptrx_1007",

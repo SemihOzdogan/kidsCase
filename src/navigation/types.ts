@@ -9,6 +9,7 @@ export type KidsStackParamList = {
   FamilyList: undefined;
   AddChild: undefined;
   ChildDetail: { childId: string; childName?: string };
+  ParentDetail: { parentName?: string };
   ChildTransactions: { childId: string };
-  Permissions: { childId: string };
+  Permissions: { childId: string } | { parentId: string };
 };

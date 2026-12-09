@@ -9,11 +9,7 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  formatAmount,
-  formatBalance,
-  formatDateTime,
-} from '../../../transactions';
+import { formatBalance, formatDateTime } from '../../../transactions';
 import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
 import { BottomNav } from '../../components/BottomNav';
@@ -25,7 +21,7 @@ import {
   PromoSlider,
   type PromoSlide,
 } from '../../components/PromoSlider';
-import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
+import { TransactionRow } from '../../components/TransactionRow';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
@@ -113,9 +109,19 @@ export function Home({ navigation }: Props) {
 
   const { parentInfo, transactions, promoSlides, quickActions } = data;
 
-  const recentTransactions = transactions
-    .filter(item => item.status === 'COMPLETED')
-    .slice(0, 2);
+  const homePreview = transactions
+    .filter(
+      item =>
+        item.status === 'COMPLETED' && typeof item.homePreviewOrder === 'number',
+    )
+    .sort(
+      (left, right) =>
+        (left.homePreviewOrder ?? 0) - (right.homePreviewOrder ?? 0),
+    );
+  const recentTransactions =
+    homePreview.length > 0
+      ? homePreview
+      : transactions.filter(item => item.status === 'COMPLETED').slice(0, 2);
   const parentInitials =
     parentInfo.initials ?? getNameInitials(parentInfo.fullName);
   const iban = parentInfo.iban ?? '';
@@ -286,45 +292,20 @@ export function Home({ navigation }: Props) {
               </Pressable>
             </View>
             {recentTransactions.map(item => (
-              <Pressable
+              <TransactionRow
                 key={item.id}
-                accessibilityRole="button"
+                category={item.category}
+                title={item.title}
+                date={
+                  item.formattedDateTime ??
+                  formatDateTime(item.day, item.time)
+                }
+                amountInKurus={item.amountInKurus}
+                icon={item.icon}
                 onPress={() =>
                   navigation.navigate('Detail', { transactionId: item.id })
                 }
-                style={styles.transactionRow}
-              >
-                <View style={styles.transactionIcon}>
-                  <TransactionDirectionIcon
-                    income={item.amountInKurus > 0}
-                    kind={item.icon}
-                    size={22}
-                  />
-                </View>
-                <View style={styles.transactionCopy}>
-                  <Text style={styles.secondary} numberOfLines={1}>
-                    {item.category}
-                  </Text>
-                  <Text numberOfLines={1} style={styles.rowTitle}>
-                    {item.title}
-                  </Text>
-                </View>
-                <View style={styles.transactionMeta}>
-                  <Text style={styles.transactionDate} numberOfLines={1}>
-                    {item.formattedDateTime ??
-                      formatDateTime(item.day, item.time)}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.transactionAmount,
-                      item.amountInKurus > 0 && styles.incomeText,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {formatAmount(item.amountInKurus)}
-                  </Text>
-                </View>
-              </Pressable>
+              />
             ))}
           </View>
         </ScrollView>

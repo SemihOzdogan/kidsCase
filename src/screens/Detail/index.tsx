@@ -170,9 +170,7 @@ export function Detail({ navigation, route }: Props) {
             <Pressable
               accessibilityRole="button"
               style={[styles.actionButton, styles.repeatButton]}
-              onPress={() =>
-                Alert.alert('Tekrarla', 'İşlemi tekrarlama yakında eklenecek.')
-              }
+              onPress={() => {}}
             >
               <Text style={styles.actionLabel}>Tekrarla</Text>
             </Pressable>

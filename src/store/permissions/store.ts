@@ -1,5 +1,9 @@
 import permissionsSeed from '../../mock-data/permissions.json';
-import type { ChildPermissions, PermissionsData } from '../../services/types';
+import type {
+  ChildPermissions,
+  ParentPermissions,
+  PermissionsData,
+} from '../../services/types';
 import { formatMoneyInput } from '../../utils/money';
 import { createPersistedAppStore } from '../_infra/createAppStore';
 import type {
@@ -7,9 +11,9 @@ import type {
   PermissionsStore,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/permissions.db.v5';
-/** v5: virtual card tab matches Figma (card summary + spending limit). */
-const SCHEMA_VERSION = 5;
+const STORAGE_KEY = '@kidsCase/permissions.db.v6';
+/** v6: parent limit/yetki bag (permissionsByParent). */
+const SCHEMA_VERSION = 6;
 
 type PermissionNode = {
   id: string;
@@ -41,6 +45,9 @@ function isCurrentSchema(value: unknown): value is PermissionsData {
   if (typeof doc.defaultMonthlyLimit !== 'string') {
     return false;
   }
+  if (!doc.permissionsByParent?.['PRN-90812']) {
+    return false;
+  }
   const child = doc.permissionsByChild?.chd_101;
   const wallet = child?.tabs?.find(tab => tab.tabId === 'ACCOUNT_PERMISSIONS');
   if (!wallet) {
@@ -60,6 +67,50 @@ function isCurrentSchema(value: unknown): value is PermissionsData {
   const hasPhysicalSpendLimit = Boolean(physical?.spendingLimit?.limitLabel);
   const hasVirtualSpendLimit = Boolean(virtual?.spendingLimit?.limitLabel);
   return hasWalletLimits && hasPhysicalSpendLimit && hasVirtualSpendLimit;
+}
+
+function applyPermissionPayload(
+  tabs: TabNode[],
+  payload: PermissionUpdatePayload,
+  defaultLimit: string,
+) {
+  const byId = new Map(payload.permissions.map(item => [item.id, item]));
+  const masterById = new Map(
+    (payload.masterToggles ?? []).map(item => [item.id, item]),
+  );
+
+  tabs.forEach(tab => {
+    if (tab.masterToggle) {
+      const patch = masterById.get(tab.masterToggle.id);
+      if (patch) {
+        tab.masterToggle.isEnabled = patch.isEnabled;
+      }
+    }
+
+    if (tab.spendingLimit) {
+      const spendPatch = byId.get(tab.spendingLimit.id);
+      if (spendPatch) {
+        tab.spendingLimit.limitValue = formatMoneyInput(
+          spendPatch.limitValue?.trim()
+            ? spendPatch.limitValue
+            : defaultLimit,
+        );
+      }
+    }
+
+    tab.permissions.forEach(permission => {
+      const patch = byId.get(permission.id);
+      if (!patch) {
+        return;
+      }
+      permission.isEnabled = patch.isEnabled;
+      if (permission.limitLabel) {
+        permission.limitValue = formatMoneyInput(
+          patch.limitValue?.trim() ? patch.limitValue : defaultLimit,
+        );
+      }
+    });
+  });
 }
 
 export const usePermissionsStore = createPersistedAppStore<
@@ -99,15 +150,34 @@ export const usePermissionsStore = createPersistedAppStore<
       return clone(created);
     },
 
+    getParentPermissions: parentId => {
+      const existing = get().data.permissionsByParent[
+        parentId as keyof PermissionsData['permissionsByParent']
+      ];
+      if (existing) {
+        return clone(existing);
+      }
+
+      const seedTemplate = permissionsSeed.permissionsByParent['PRN-90812'];
+      const created: ParentPermissions = {
+        ...clone(seedTemplate),
+        parentId,
+        lastUpdatedAt: new Date().toISOString(),
+      };
+
+      set(state => {
+        (
+          state.data.permissionsByParent as Record<string, ParentPermissions>
+        )[parentId] = created;
+      });
+
+      return clone(created);
+    },
+
     updateChildPermissions: (childId, payload: PermissionUpdatePayload) => {
-      // Ensure child exists first (may mutate via getChildPermissions).
       get().getChildPermissions(childId);
 
       const defaultLimit = get().getDefaultMonthlyLimit();
-      const byId = new Map(payload.permissions.map(item => [item.id, item]));
-      const masterById = new Map(
-        (payload.masterToggles ?? []).map(item => [item.id, item]),
-      );
 
       set(state => {
         const bag = state.data.permissionsByChild as Record<
@@ -118,41 +188,11 @@ export const usePermissionsStore = createPersistedAppStore<
         if (!child) {
           return;
         }
-        const tabs = child.tabs as unknown as TabNode[];
-
-        tabs.forEach(tab => {
-          if (tab.masterToggle) {
-            const patch = masterById.get(tab.masterToggle.id);
-            if (patch) {
-              tab.masterToggle.isEnabled = patch.isEnabled;
-            }
-          }
-
-          if (tab.spendingLimit) {
-            const spendPatch = byId.get(tab.spendingLimit.id);
-            if (spendPatch) {
-              tab.spendingLimit.limitValue = formatMoneyInput(
-                spendPatch.limitValue?.trim()
-                  ? spendPatch.limitValue
-                  : defaultLimit,
-              );
-            }
-          }
-
-          tab.permissions.forEach(permission => {
-            const patch = byId.get(permission.id);
-            if (!patch) {
-              return;
-            }
-            permission.isEnabled = patch.isEnabled;
-            if (permission.limitLabel) {
-              permission.limitValue = formatMoneyInput(
-                patch.limitValue?.trim() ? patch.limitValue : defaultLimit,
-              );
-            }
-          });
-        });
-
+        applyPermissionPayload(
+          child.tabs as unknown as TabNode[],
+          payload,
+          defaultLimit,
+        );
         child.lastUpdatedAt = new Date().toISOString();
       });
 
@@ -160,6 +200,35 @@ export const usePermissionsStore = createPersistedAppStore<
         (
           get().data.permissionsByChild as Record<string, ChildPermissions>
         )[childId],
+      );
+    },
+
+    updateParentPermissions: (parentId, payload: PermissionUpdatePayload) => {
+      get().getParentPermissions(parentId);
+
+      const defaultLimit = get().getDefaultMonthlyLimit();
+
+      set(state => {
+        const bag = state.data.permissionsByParent as Record<
+          string,
+          ParentPermissions
+        >;
+        const parent = bag[parentId];
+        if (!parent) {
+          return;
+        }
+        applyPermissionPayload(
+          parent.tabs as unknown as TabNode[],
+          payload,
+          defaultLimit,
+        );
+        parent.lastUpdatedAt = new Date().toISOString();
+      });
+
+      return clone(
+        (
+          get().data.permissionsByParent as Record<string, ParentPermissions>
+        )[parentId],
       );
     },
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Edge color of splash artwork — never gray/white on cold start. -->
+    <color name="splash_background">#2EE2B2</color>
+</resources>

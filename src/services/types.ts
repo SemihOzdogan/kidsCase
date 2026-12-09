@@ -1,6 +1,7 @@
 import type childrenMock from '../mock-data/children.json';
 import type childDetailMock from '../mock-data/childDetail.json';
 import type homeMock from '../mock-data/home.json';
+import type parentDetailMock from '../mock-data/parentDetail.json';
 import type notificationsMock from '../mock-data/notifications.json';
 import type onboardingMock from '../mock-data/onboarding.json';
 import type operationsMock from '../mock-data/operations.json';
@@ -22,6 +23,9 @@ export type ChildTransactionsGroup =
 export type PermissionsData = typeof permissionsMock;
 export type ChildPermissions =
   PermissionsData['permissionsByChild'][keyof PermissionsData['permissionsByChild']];
+export type ParentPermissions =
+  PermissionsData['permissionsByParent'][keyof PermissionsData['permissionsByParent']];
+export type SubjectPermissions = ChildPermissions | ParentPermissions;
 export type PermissionSegmentTab = PermissionsData['segmentTabs'][number];
 export type PromoData = typeof promoMock;
 export type PromoSlide = PromoData['slides'][number];
@@ -30,6 +34,7 @@ export type OperationItem = OperationsData['items'][number];
 export type OperationKind = OperationItem['kind'];
 export type HomeData = typeof homeMock;
 export type ChildDetailMeta = typeof childDetailMock;
+export type ParentDetailMeta = typeof parentDetailMock;
 
 export type TransactionDetailRow = {
   label: string;
@@ -55,6 +60,8 @@ export type NormalizedTransaction = {
   subheadline?: string;
   detailRows: TransactionDetailRow[];
   formattedTotal?: string;
+  /** When set, Home “Hesap Hareketlerim” uses this Figma order instead of date sort. */
+  homePreviewOrder?: number;
 };
 
 export type NotificationItem = {

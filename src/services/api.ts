@@ -13,6 +13,8 @@ import type {
   ChildTransactionsGroup,
   FamilyScenario,
   HomeData,
+  ParentDetailMeta,
+  ParentPermissions,
   NormalizedTransaction,
   NotificationsData,
   NotificationItem,
@@ -126,6 +128,11 @@ export async function getChildDetailMeta(): Promise<ChildDetailMeta> {
   return data;
 }
 
+export async function getParentDetailMeta(): Promise<ParentDetailMeta> {
+  const { data } = await apiClient.get<ParentDetailMeta>('/parent-detail');
+  return data;
+}
+
 // ── Transactions ────────────────────────────────────────────────────
 
 function formatTransactionDateTime(iso: string): string {
@@ -154,6 +161,7 @@ type RawTransactionItem = {
   formattedDate?: string;
   channel?: string;
   fee?: number;
+  homePreviewOrder?: number;
   detail?: {
     headline?: string;
     subheadline?: string;
@@ -212,6 +220,7 @@ function mapTransactionItem(
     subheadline: item.detail?.subheadline ?? item.category,
     detailRows,
     formattedTotal: formatAbsoluteAmount(totalInKurus / 100),
+    homePreviewOrder: item.homePreviewOrder,
   };
 }
 
@@ -316,6 +325,12 @@ export async function getPermissionsByChildId(
   return usePermissionsStore.getState().getChildPermissions(childId);
 }
 
+export async function getPermissionsByParentId(
+  parentId: string,
+): Promise<ParentPermissions | null> {
+  return usePermissionsStore.getState().getParentPermissions(parentId);
+}
+
 export async function updateChildPermissions(
   childId: string,
   payload: PermissionUpdatePayload,
@@ -333,6 +348,25 @@ export async function updateChildPermissions(
     body: child
       ? `${child.fullName} için limit ve yetki ayarları güncellendi.`
       : 'Limit ve yetki ayarları güncellendi.',
+  });
+  return updated;
+}
+
+export async function updateParentPermissions(
+  parentId: string,
+  payload: PermissionUpdatePayload,
+): Promise<ParentPermissions> {
+  await artificialDelay();
+  const updated = usePermissionsStore
+    .getState()
+    .updateParentPermissions(parentId, payload);
+  const parent = useChildrenStore.getState().getChildrenData().parentInfo;
+  useNotificationsStore.getState().createNotification({
+    title: 'Limit ve yetkiler güncellendi',
+    body:
+      parent.parentId === parentId
+        ? `${parent.fullName} için limit ve yetki ayarları güncellendi.`
+        : 'Limit ve yetki ayarları güncellendi.',
   });
   return updated;
 }

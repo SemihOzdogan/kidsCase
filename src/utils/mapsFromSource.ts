@@ -1,4 +1,4 @@
-import type { ChildPermissions } from '../services';
+import type { SubjectPermissions } from '../services';
 import { formatMoneyInput } from './money';
 
 type PermissionLike = {
@@ -14,7 +14,7 @@ type MasterLike = {
 };
 
 export function mapsFromSource(
-  source: ChildPermissions,
+  source: SubjectPermissions,
   defaultMonthlyLimit: string,
 ): { enabled: Record<string, boolean>; limits: Record<string, string> } {
   const enabled: Record<string, boolean> = {};

@@ -19,7 +19,8 @@ import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import { navigateToTab } from '../../navigation/navigateToTab';
 import type { KidsStackParamList } from '../../navigation/types';
-import { getRegisteredChildren } from '../../services';
+import { getParentInfo, getRegisteredChildren } from '../../services';
+import type { ParentInfo, RegisteredChild } from '../../services';
 import { selectChildrenRevision, useChildrenStore } from '../../store';
 import { createStyles } from './styles';
 
@@ -27,19 +28,91 @@ const creditCardArt = require('../../assets/images/greenCard.png');
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Cards'>;
 
+type CardViewModel = {
+  id: string;
+  fullName: string;
+  avatarUrl?: string | null;
+  brand: string;
+  isMember: boolean;
+  maskedCardNumber: string;
+  cardStatus: string;
+  dailyLimit: number;
+  onPress?: () => void;
+};
+
+function statusLabelFor(cardStatus: string): string {
+  if (cardStatus === 'ACTIVE') {
+    return 'AKTİF';
+  }
+  if (cardStatus === 'PENDING') {
+    return 'BEKLEMEDE';
+  }
+  if (cardStatus === 'FROZEN') {
+    return 'DONDURULDU';
+  }
+  return String(cardStatus);
+}
+
+function buildParentCard(
+  parent: ParentInfo,
+  onPress: () => void,
+): CardViewModel | null {
+  const card = parent.card;
+  if (!card) {
+    return null;
+  }
+  return {
+    id: card.cardId,
+    fullName: parent.fullName,
+    brand: 'Kliq',
+    isMember: Boolean(parent.hasActiveContract),
+    maskedCardNumber: card.maskedCardNumber,
+    cardStatus: card.cardStatus,
+    dailyLimit: card.dailyLimit,
+    onPress,
+  };
+}
+
+function buildChildCard(
+  child: RegisteredChild,
+  onPress: () => void,
+): CardViewModel | null {
+  const card = child.account?.card;
+  if (!card) {
+    return null;
+  }
+  return {
+    id: child.id,
+    fullName: child.fullName,
+    avatarUrl: child.avatarUrl,
+    brand: 'Kliq Kids',
+    isMember: child.status === 'ACTIVE',
+    maskedCardNumber: card.maskedCardNumber,
+    cardStatus: card.cardStatus,
+    dailyLimit: card.dailyLimit,
+    onPress,
+  };
+}
+
 export function Cards({ navigation }: Props) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const childrenRevision = useChildrenStore(selectChildrenRevision);
   const {
-    data: children,
+    data,
     loading,
     error,
     reload,
-  } = useServiceQuery(() => getRegisteredChildren(), [childrenRevision]);
+  } = useServiceQuery(async () => {
+    const [parentInfo, children] = await Promise.all([
+      getParentInfo(),
+      getRegisteredChildren(),
+    ]);
+    return { parentInfo, children };
+  }, [childrenRevision]);
   useRefreshOnFocus(reload);
 
-  if (loading || error || !children) {
+  if (loading || error || !data) {
     return (
       <View style={styles.page}>
         <CardsHeader styles={styles} />
@@ -56,7 +129,26 @@ export function Cards({ navigation }: Props) {
     );
   }
 
-  const cards = children.filter(child => Boolean(child.account?.card));
+  const cards: CardViewModel[] = [];
+  const parentCard = buildParentCard(data.parentInfo, () =>
+    navigation.navigate('ParentDetail', {
+      parentName: data.parentInfo.fullName,
+    }),
+  );
+  if (parentCard) {
+    cards.push(parentCard);
+  }
+  for (const child of data.children) {
+    const childCard = buildChildCard(child, () =>
+      navigation.navigate('ChildDetail', {
+        childId: child.id,
+        childName: child.fullName,
+      }),
+    );
+    if (childCard) {
+      cards.push(childCard);
+    }
+  }
 
   return (
     <View style={styles.page}>
@@ -82,32 +174,24 @@ export function Cards({ navigation }: Props) {
           ) : (
             <>
               <Text style={styles.sectionLabel}>Kartlar</Text>
-              {cards.map(child => {
-                const cardStatus = child.account.card.cardStatus;
-                const isActive = cardStatus === 'ACTIVE';
-                const statusLabel =
-                  cardStatus === 'ACTIVE'
-                    ? 'AKTİF'
-                    : cardStatus === 'PENDING'
-                      ? 'BEKLEMEDE'
-                      : cardStatus === 'FROZEN'
-                        ? 'DONDURULDU'
-                        : String(cardStatus);
+              {cards.map(card => {
+                const isActive = card.cardStatus === 'ACTIVE';
+                const statusLabel = statusLabelFor(card.cardStatus);
 
                 return (
                   <Pressable
-                    key={child.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${child.fullName} kartı, ${statusLabel}`}
-                    onPress={() =>
-                      navigation.navigate('ChildDetail', {
-                        childId: child.id,
-                        childName: child.fullName,
-                      })
-                    }
+                    key={card.id}
+                    accessibilityRole={card.onPress ? 'button' : 'none'}
+                    accessibilityLabel={`${card.fullName} kartı, ${statusLabel}`}
+                    disabled={!card.onPress}
+                    onPress={card.onPress}
                     style={({ pressed }) => [
                       styles.cardShell,
-                      pressed && { opacity: 0.94, transform: [{ scale: 0.985 }] },
+                      Boolean(card.onPress) &&
+                        pressed && {
+                          opacity: 0.94,
+                          transform: [{ scale: 0.985 }],
+                        },
                     ]}
                   >
                     <View
@@ -140,7 +224,7 @@ export function Cards({ navigation }: Props) {
                       <View style={styles.cardTop}>
                         <View style={styles.brandRow}>
                           <View style={styles.brandMark} />
-                          <Text style={styles.cardBrand}>Kliq Kids</Text>
+                          <Text style={styles.cardBrand}>{card.brand}</Text>
                         </View>
                         <View
                           style={[
@@ -166,23 +250,22 @@ export function Cards({ navigation }: Props) {
 
                       <View style={styles.cardMid}>
                         <Text style={styles.cardNumber}>
-                          {child.account.card.maskedCardNumber}
+                          {card.maskedCardNumber}
                         </Text>
                         <View style={styles.holderRow}>
                           <Avatar
-                            name={child.fullName}
-                            uri={child.avatarUrl}
+                            name={card.fullName}
+                            uri={card.avatarUrl}
                             size={34}
-                            isMember={child.status === 'ACTIVE'}
+                            isMember={card.isMember}
                           />
                           <Text style={styles.cardName} numberOfLines={1}>
-                            {child.fullName}
+                            {card.fullName}
                           </Text>
                         </View>
                         <View style={styles.limitChip}>
                           <Text style={styles.cardLimit}>
-                            Günlük limit{' '}
-                            {formatBalance(child.account.card.dailyLimit)}
+                            Günlük limit {formatBalance(card.dailyLimit)}
                           </Text>
                         </View>
                       </View>

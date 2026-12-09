@@ -8,7 +8,14 @@
     "hasActiveContract": true,
     "maxAllowedChildren": 4,
     "totalBalance": 255500.0,
-    "formattedTotalBalance": "255.500,00 TL"
+    "formattedTotalBalance": "255.500,00 TL",
+    "card": {
+      "cardId": "crd_parent_01",
+      "maskedCardNumber": "5400 **** **** 2148",
+      "cardType": "PREPAID",
+      "cardStatus": "ACTIVE",
+      "dailyLimit": 25000.0
+    }
   },
   "registeredChildren": [
     {

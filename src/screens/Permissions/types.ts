@@ -1,4 +1,7 @@
-import type { ChildPermissions, PermissionSegmentTab } from '../../services';
+import type {
+  PermissionSegmentTab,
+  SubjectPermissions,
+} from '../../services';
 
 export type TabId = PermissionSegmentTab['id'];
 
@@ -33,7 +36,7 @@ export type MasterToggle = {
   isEnabled: boolean;
 };
 
-export type PermissionsTabNode = ChildPermissions['tabs'][number];
+export type PermissionsTabNode = SubjectPermissions['tabs'][number];
 
 export type PermissionsTabProps = {
   tab: PermissionsTabNode;

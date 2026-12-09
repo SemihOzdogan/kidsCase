@@ -1,17 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, StatusBar, View } from 'react-native';
+import { FlatList, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { formatAmount, formatDateTime } from '../../../transactions';
+import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
 import {
   matchesTransactionFilters,
   TransactionFilters,
   type TransactionFiltersValue,
 } from '../../components/TransactionFilters';
+import { TransactionRow } from '../../components/TransactionRow';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
@@ -100,46 +100,20 @@ export function Transactions({ navigation }: Props) {
           keyExtractor={item => item.id}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => {
-            const income = item.amountInKurus > 0;
-            return (
-              <Pressable
-                accessibilityRole="button"
-                style={styles.row}
-                onPress={() =>
-                  navigation.navigate('Detail', { transactionId: item.id })
-                }
-              >
-                <View style={styles.iconWrap}>
-                  <TransactionDirectionIcon
-                    income={income}
-                    kind={item.icon}
-                    size={24}
-                  />
-                </View>
-                <View style={styles.copy}>
-                  <Text style={styles.category} numberOfLines={1}>
-                    {item.category}
-                  </Text>
-                  <Text style={styles.title} numberOfLines={1}>
-                    {item.title}
-                  </Text>
-                </View>
-                <View style={styles.meta}>
-                  <Text style={styles.date} numberOfLines={1}>
-                    {item.formattedDateTime ??
-                      formatDateTime(item.day, item.time)}
-                  </Text>
-                  <Text
-                    style={[styles.amount, income && styles.amountIncome]}
-                    numberOfLines={1}
-                  >
-                    {formatAmount(item.amountInKurus)}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          }}
+          renderItem={({ item }) => (
+            <TransactionRow
+              category={item.category}
+              title={item.title}
+              date={
+                item.formattedDateTime ?? formatDateTime(item.day, item.time)
+              }
+              amountInKurus={item.amountInKurus}
+              icon={item.icon}
+              onPress={() =>
+                navigation.navigate('Detail', { transactionId: item.id })
+              }
+            />
+          )}
           ListEmptyComponent={
             <View style={styles.emptyCard}>
               <Text style={styles.emptyText}>

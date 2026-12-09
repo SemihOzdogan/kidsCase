@@ -1,4 +1,4 @@
-package com.kidscase
+package com.kliq.kidsCase
 
 import android.app.Application
 import com.facebook.react.PackageList

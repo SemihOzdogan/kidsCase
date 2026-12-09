@@ -165,3 +165,22 @@ export function urbanist(
 ): { fontFamily: string } {
   return { fontFamily: fonts[weight] };
 }
+
+/** Figma text styles — sizes + RN fontWeight (AppText maps to Urbanist). */
+export const type = {
+  bodyXs: {
+    fontSize: 10,
+    lineHeight: 14,
+    fontWeight: '400' as const,
+  },
+  bodyS: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '400' as const,
+  },
+  bodyM: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '500' as const,
+  },
+} as const;

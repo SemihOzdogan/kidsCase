@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, StatusBar, View } from 'react-native';
+import { FlatList, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatAmount, formatDateTime } from '../../../transactions';
+import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
@@ -12,12 +12,12 @@ import {
   OVERLAY_HEADER_PROPS,
   ScreenHeader,
 } from '../../components/ScreenHeader';
-import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
 import {
   matchesTransactionFilters,
   TransactionFilters,
   type TransactionFiltersValue,
 } from '../../components/TransactionFilters';
+import { TransactionRow } from '../../components/TransactionRow';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
@@ -150,38 +150,17 @@ export function ChildTransactions({ navigation, route }: Props) {
               ) : null}
             </View>
           }
-          renderItem={({ item }) => {
-            const income = item.amount > 0;
-            return (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() =>
-                  navigation.navigate('Detail', { transactionId: item.id })
-                }
-                style={styles.row}
-              >
-                <View style={styles.icon}>
-                  <TransactionDirectionIcon income={income} size={22} />
-                </View>
-                <View style={styles.copy}>
-                  <Text style={styles.subtitle} numberOfLines={1}>
-                    {item.category}
-                  </Text>
-                  <Text numberOfLines={1} style={styles.title}>
-                    {item.title}
-                  </Text>
-                </View>
-                <View style={styles.meta}>
-                  <Text style={styles.date}>{formatDateTime(item.date)}</Text>
-                  <Text
-                    style={[styles.amount, income && styles.incomeAmount]}
-                  >
-                    {formatAmount(Math.round(item.amount * 100))}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          }}
+          renderItem={({ item }) => (
+            <TransactionRow
+              category={item.category}
+              title={item.title}
+              date={formatDateTime(item.date)}
+              amountInKurus={Math.round(item.amount * 100)}
+              onPress={() =>
+                navigation.navigate('Detail', { transactionId: item.id })
+              }
+            />
+          )}
         />
       </View>
       <ScreenHeader

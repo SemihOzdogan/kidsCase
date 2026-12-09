@@ -24,13 +24,28 @@ import type { TabId } from './types';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Permissions'>;
 
+function subjectFromParams(
+  params: Props['route']['params'],
+): { type: 'child'; id: string } | { type: 'parent'; id: string } {
+  if ('parentId' in params && params.parentId) {
+    return { type: 'parent', id: params.parentId };
+  }
+  if ('childId' in params && params.childId) {
+    return { type: 'child', id: params.childId };
+  }
+  throw new Error('Permissions requires childId or parentId');
+}
+
 export function Permissions({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const headerOffset = insets.top + HEADER_BAR_HEIGHT;
-  const childId = route.params.childId;
-  const editor = usePermissionsEditor(childId);
+  const subject = useMemo(
+    () => subjectFromParams(route.params),
+    [route.params],
+  );
+  const editor = usePermissionsEditor(subject);
   const {
     data,
     loading,
@@ -71,7 +86,7 @@ export function Permissions({ navigation, route }: Props) {
 
   useEffect(() => {
     setLoadedTabs(new Set<TabId>(['ACCOUNT_PERMISSIONS']));
-  }, [childId]);
+  }, [subject.type, subject.id]);
 
   if ((loading && !data) || error || !data || !hydrated) {
     return (

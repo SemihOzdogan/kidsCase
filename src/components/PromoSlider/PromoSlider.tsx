@@ -36,6 +36,7 @@ export function PromoSlider({
   const { width: windowWidth } = useWindowDimensions();
   const { colors } = useAppTheme();
   const inset = ms(sideInset, 0.5, windowWidth);
+  const slideGap = ms(12, 0.5, windowWidth);
   const styles = useMemo(
     () => createPromoSliderStyles(windowWidth, colors),
     [windowWidth, colors],
@@ -45,38 +46,123 @@ export function PromoSlider({
   const [promoWidth, setPromoWidth] = useState(0);
   const [promoPaused, setPromoPaused] = useState(false);
   const promoScrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
-  const promoIndexRef = useRef(0);
+  const wrapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const slideCount = slides.length;
+  const canLoop = slideCount > 1;
+  const loopIndexRef = useRef(canLoop ? 1 : 0);
+  const pageStride = promoWidth > 0 ? promoWidth + slideGap : 0;
 
-  function onPromoScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    if (promoWidth <= 0 || slideCount === 0) {
+  const loopSlides = useMemo(() => {
+    if (!canLoop) {
+      return slides.map((slide, index) => ({
+        slide,
+        key: slide.id,
+        realIndex: index,
+      }));
+    }
+
+    return [
+      {
+        slide: slides[slideCount - 1],
+        key: `${slides[slideCount - 1].id}-clone-start`,
+        realIndex: slideCount - 1,
+      },
+      ...slides.map((slide, index) => ({
+        slide,
+        key: slide.id,
+        realIndex: index,
+      })),
+      {
+        slide: slides[0],
+        key: `${slides[0].id}-clone-end`,
+        realIndex: 0,
+      },
+    ];
+  }, [canLoop, slideCount, slides]);
+
+  function clearWrapTimer() {
+    if (wrapTimerRef.current != null) {
+      clearTimeout(wrapTimerRef.current);
+      wrapTimerRef.current = null;
+    }
+  }
+
+  function scrollToLoopIndex(index: number, animated: boolean) {
+    if (pageStride <= 0) {
       return;
     }
-    const nextIndex = Math.round(
-      event.nativeEvent.contentOffset.x / promoWidth,
+    promoScrollRef.current?.scrollTo({
+      x: index * pageStride,
+      animated,
+    });
+  }
+
+  function normalizeLoopIndex(index: number) {
+    if (!canLoop) {
+      return Math.max(0, Math.min(index, slideCount - 1));
+    }
+
+    if (index <= 0) {
+      return slideCount;
+    }
+    if (index >= slideCount + 1) {
+      return 1;
+    }
+    return index;
+  }
+
+  function applyLoopIndex(index: number, jumpIfClone: boolean) {
+    const needsJump =
+      canLoop && jumpIfClone && (index <= 0 || index >= slideCount + 1);
+    const normalized = normalizeLoopIndex(index);
+
+    if (needsJump) {
+      scrollToLoopIndex(normalized, false);
+    }
+
+    loopIndexRef.current = normalized;
+    setPromoIndex(canLoop ? normalized - 1 : normalized);
+  }
+
+  function onPromoScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (pageStride <= 0 || slideCount === 0) {
+      return;
+    }
+    const nextLoopIndex = Math.round(
+      event.nativeEvent.contentOffset.x / pageStride,
     );
-    const clamped = Math.max(0, Math.min(nextIndex, slideCount - 1));
-    promoIndexRef.current = clamped;
-    setPromoIndex(clamped);
+    applyLoopIndex(nextLoopIndex, true);
   }
 
   useEffect(() => {
-    if (paused || promoPaused || promoWidth <= 0 || slideCount === 0) {
+    return () => clearWrapTimer();
+  }, []);
+
+  useEffect(() => {
+    if (paused || promoPaused || pageStride <= 0 || !canLoop) {
       return;
     }
 
     const timer = setInterval(() => {
-      const nextIndex = (promoIndexRef.current + 1) % slideCount;
-      promoIndexRef.current = nextIndex;
-      setPromoIndex(nextIndex);
-      promoScrollRef.current?.scrollTo({
-        x: nextIndex * promoWidth,
-        animated: true,
-      });
+      clearWrapTimer();
+      const nextLoopIndex = loopIndexRef.current + 1;
+      const realIndex = (nextLoopIndex - 1) % slideCount;
+      setPromoIndex(realIndex);
+      loopIndexRef.current = nextLoopIndex;
+      scrollToLoopIndex(nextLoopIndex, true);
+
+      if (nextLoopIndex >= slideCount + 1) {
+        wrapTimerRef.current = setTimeout(() => {
+          applyLoopIndex(nextLoopIndex, true);
+        }, 350);
+      }
     }, 5000);
 
-    return () => clearInterval(timer);
-  }, [paused, promoPaused, promoWidth, slideCount]);
+    return () => {
+      clearInterval(timer);
+      clearWrapTimer();
+    };
+  }, [canLoop, paused, promoPaused, pageStride, slideCount]);
 
   if (slideCount === 0) {
     return null;
@@ -90,9 +176,13 @@ export function PromoSlider({
           const nextWidth = event.nativeEvent.layout.width;
           if (nextWidth > 0 && Math.abs(nextWidth - promoWidth) > 1) {
             setPromoWidth(nextWidth);
-            promoScrollRef.current?.scrollTo({
-              x: promoIndexRef.current * nextWidth,
-              animated: false,
+            const nextLoopIndex = canLoop ? promoIndex + 1 : promoIndex;
+            loopIndexRef.current = nextLoopIndex;
+            requestAnimationFrame(() => {
+              promoScrollRef.current?.scrollTo({
+                x: nextLoopIndex * (nextWidth + slideGap),
+                animated: false,
+              });
             });
           }
         }}
@@ -100,11 +190,16 @@ export function PromoSlider({
         <ScrollView
           ref={promoScrollRef}
           horizontal
-          pagingEnabled
           nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
           decelerationRate="fast"
-          onScrollBeginDrag={() => setPromoPaused(true)}
+          snapToInterval={pageStride || undefined}
+          snapToAlignment="start"
+          disableIntervalMomentum
+          onScrollBeginDrag={() => {
+            clearWrapTimer();
+            setPromoPaused(true);
+          }}
           onMomentumScrollEnd={event => {
             onPromoScroll(event);
             setPromoPaused(false);
@@ -120,13 +215,19 @@ export function PromoSlider({
           }}
           scrollEventThrottle={16}
         >
-          {slides.map(slide => (
+          {loopSlides.map((item, index) => (
             <Pressable
-              key={slide.id}
+              key={item.key}
               accessibilityRole="button"
-              accessibilityLabel={`${slide.title}. ${slide.description}`}
-              onPress={() => onPressSlide?.(slide)}
-              style={[styles.card, { width: promoWidth || windowWidth }]}
+              accessibilityLabel={`${item.slide.title}. ${item.slide.description}`}
+              onPress={() => onPressSlide?.(item.slide)}
+              style={[
+                styles.card,
+                {
+                  width: promoWidth || windowWidth,
+                  marginRight: index < loopSlides.length - 1 ? slideGap : 0,
+                },
+              ]}
             >
               <PromoGradient />
               <View style={styles.content}>
@@ -142,14 +243,14 @@ export function PromoSlider({
                       accessibilityIgnoresInvertColors
                     />
                     <Text style={styles.eyebrow} numberOfLines={1}>
-                      {slide.eyebrow}
+                      {item.slide.eyebrow}
                     </Text>
                   </View>
                   <Text style={styles.title} numberOfLines={2}>
-                    {slide.title}
+                    {item.slide.title}
                   </Text>
                   <Text style={styles.description} numberOfLines={3}>
-                    {slide.description}
+                    {item.slide.description}
                   </Text>
                 </View>
                 <View style={styles.arrow} pointerEvents="none">

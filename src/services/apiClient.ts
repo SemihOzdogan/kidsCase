@@ -8,6 +8,7 @@ import childDetailMock from '../mock-data/childDetail.json';
 import homeMock from '../mock-data/home.json';
 import onboardingMock from '../mock-data/onboarding.json';
 import operationsMock from '../mock-data/operations.json';
+import parentDetailMock from '../mock-data/parentDetail.json';
 import promoMock from '../mock-data/promo.json';
 import transactionsMetaMock from '../mock-data/transactionsMeta.json';
 import transactionsMock from '../mock-data/transactions.json';
@@ -40,6 +41,7 @@ const mockRoutes: Record<string, MockPayload> = {
   '/operations': operationsMock,
   '/home': homeMock,
   '/child-detail': childDetailMock,
+  '/parent-detail': parentDetailMock,
 };
 function resolvePath(url?: string, baseURL?: string): string {
   const raw = url ?? '';

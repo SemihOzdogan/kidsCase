@@ -17,6 +17,7 @@ import { History } from '../screens/History';
 import { Home } from '../screens/Home';
 import { Notifications } from '../screens/Notifications';
 import { Onboarding } from '../screens/Onboarding';
+import { ParentDetail } from '../screens/ParentDetail';
 import { Permissions } from '../screens/Permissions';
 import { Transactions } from '../screens/Transactions';
 import { fonts } from '../theme';
@@ -125,6 +126,11 @@ export function RootNavigator() {
           <Stack.Screen
             name="ChildDetail"
             component={ChildDetail}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="ParentDetail"
+            component={ParentDetail}
             options={{ headerShown: false }}
           />
           <Stack.Screen

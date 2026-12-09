@@ -6,9 +6,12 @@ import type {
 } from '../screens/Permissions/types';
 import {
   getPermissionsByChildId,
+  getPermissionsByParentId,
   getPermissionsData,
   updateChildPermissions,
+  updateParentPermissions,
 } from '../services';
+import type { SubjectPermissions } from '../services';
 import { mapsFromSource } from '../utils/mapsFromSource';
 import {
   DEFAULT_MONTHLY_LIMIT,
@@ -16,10 +19,34 @@ import {
 } from '../utils/money';
 import { useServiceQuery } from './useServiceQuery';
 
-export function usePermissionsEditor(childId: string) {
+export type PermissionsSubject =
+  | { type: 'child'; id: string }
+  | { type: 'parent'; id: string };
+
+function subjectKey(subject: PermissionsSubject): string {
+  return `${subject.type}:${subject.id}`;
+}
+
+function sourceMatchesSubject(
+  source: SubjectPermissions,
+  subject: PermissionsSubject,
+): boolean {
+  if (subject.type === 'child' && 'childId' in source) {
+    return source.childId === subject.id;
+  }
+  if (subject.type === 'parent' && 'parentId' in source) {
+    return source.parentId === subject.id;
+  }
+  return false;
+}
+
+export function usePermissionsEditor(subject: PermissionsSubject) {
+  const key = subjectKey(subject);
   const { data, loading, error, reload } = useServiceQuery(async () => {
     const [source, permissionsData] = await Promise.all([
-      getPermissionsByChildId(childId),
+      subject.type === 'child'
+        ? getPermissionsByChildId(subject.id)
+        : getPermissionsByParentId(subject.id),
       getPermissionsData(),
     ]);
     return {
@@ -33,7 +60,7 @@ export function usePermissionsEditor(childId: string) {
         message: 'Kart ayarları başarıyla güncellendi.',
       },
     };
-  }, [childId]);
+  }, [key]);
 
   const [activeTab, setActiveTab] = useState<TabId>('ACCOUNT_PERMISSIONS');
   const [dirty, setDirty] = useState(false);
@@ -63,23 +90,23 @@ export function usePermissionsEditor(childId: string) {
     setSnackbarVisible(false);
     setSaving(false);
     setActiveTab('ACCOUNT_PERMISSIONS');
-  }, [childId]);
+  }, [key]);
 
   // Before paint — avoids a blank/loading flash after data resolves.
   useLayoutEffect(() => {
     if (!data?.source || dirty) {
       return;
     }
-    if (data.source.childId !== childId) {
+    if (!sourceMatchesSubject(data.source, subject)) {
       return;
     }
     const incomingAt = data.source.lastUpdatedAt;
-    const key = `${childId}:${incomingAt}`;
-    if (hydratedKey === key) {
+    const hydrateKey = `${key}:${incomingAt}`;
+    if (hydratedKey === hydrateKey) {
       return;
     }
-    if (hydratedKey?.startsWith(`${childId}:`)) {
-      const hydratedAt = hydratedKey.slice(childId.length + 1);
+    if (hydratedKey?.startsWith(`${key}:`)) {
+      const hydratedAt = hydratedKey.slice(key.length + 1);
       if (hydratedAt > incomingAt) {
         return;
       }
@@ -88,8 +115,8 @@ export function usePermissionsEditor(childId: string) {
     setEnabledMap(maps.enabled);
     setCommittedEnabled(maps.enabled);
     setLimits(maps.limits);
-    setHydratedKey(key);
-  }, [childId, data?.source, defaultMonthlyLimit, dirty, hydratedKey]);
+    setHydratedKey(hydrateKey);
+  }, [key, subject, data?.source, defaultMonthlyLimit, dirty, hydratedKey]);
 
   const tabContent = useMemo(() => {
     if (!data?.source) {
@@ -178,12 +205,18 @@ export function usePermissionsEditor(childId: string) {
     setSaving(true);
     setSnackbarVisible(false);
     try {
-      const updated = await updateChildPermissions(childId, {
-        permissions: permissionsPayload,
-        masterToggles,
-      });
+      const updated =
+        subject.type === 'child'
+          ? await updateChildPermissions(subject.id, {
+              permissions: permissionsPayload,
+              masterToggles,
+            })
+          : await updateParentPermissions(subject.id, {
+              permissions: permissionsPayload,
+              masterToggles,
+            });
       const maps = mapsFromSource(updated, defaultMonthlyLimit);
-      setHydratedKey(`${childId}:${updated.lastUpdatedAt}`);
+      setHydratedKey(`${key}:${updated.lastUpdatedAt}`);
       setEnabledMap(maps.enabled);
       setCommittedEnabled(maps.enabled);
       setLimits(maps.limits);
@@ -196,7 +229,8 @@ export function usePermissionsEditor(childId: string) {
       setSaving(false);
     }
   }, [
-    childId,
+    key,
+    subject,
     data?.source,
     defaultMonthlyLimit,
     dirty,

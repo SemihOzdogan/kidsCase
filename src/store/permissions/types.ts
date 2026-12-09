@@ -1,6 +1,8 @@
 import type {
   ChildPermissions,
+  ParentPermissions,
   PermissionsData,
+  SubjectPermissions,
 } from '../../services/types';
 
 export type PermissionFieldPatch = {
@@ -22,13 +24,23 @@ export type PermissionsActions = {
   getPermissionsData: () => PermissionsData;
   getDefaultMonthlyLimit: () => string;
   getChildPermissions: (childId: string) => ChildPermissions;
+  getParentPermissions: (parentId: string) => ParentPermissions;
   updateChildPermissions: (
     childId: string,
     payload: PermissionUpdatePayload,
   ) => ChildPermissions;
+  updateParentPermissions: (
+    parentId: string,
+    payload: PermissionUpdatePayload,
+  ) => ParentPermissions;
   resetPermissionsState: () => Promise<void>;
 };
 
 export type PermissionsStore = PermissionsState & PermissionsActions;
 
-export type { ChildPermissions, PermissionsData };
+export type {
+  ChildPermissions,
+  ParentPermissions,
+  PermissionsData,
+  SubjectPermissions,
+};
