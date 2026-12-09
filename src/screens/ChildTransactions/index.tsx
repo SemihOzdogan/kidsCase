@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
 import {
   HEADER_BAR_HEIGHT,
   OVERLAY_HEADER_PROPS,
@@ -21,6 +20,7 @@ import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getChildTransactions, getTransactionFilterTypes } from '../../services';
+import { TransactionsSkeleton } from '../Transactions/TransactionsSkeleton';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'ChildTransactions'>;
@@ -99,11 +99,13 @@ export function ChildTransactions({ navigation, route }: Props) {
     return (
       <View style={styles.page}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={{ paddingTop: headerOffset, flex: 1 }}>
+        <View style={{ flex: 1 }}>
           {loading ? (
-            <LoadingState />
+            <TransactionsSkeleton contentTop={headerOffset + 8} />
           ) : (
-            <ErrorState error={error} onRetry={reload} />
+            <View style={{ paddingTop: headerOffset, flex: 1 }}>
+              <ErrorState error={error} onRetry={reload} />
+            </View>
           )}
         </View>
         <ScreenHeader

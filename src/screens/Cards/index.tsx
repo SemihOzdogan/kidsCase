@@ -13,7 +13,6 @@ import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
 import { BottomNav } from '../../components/BottomNav';
 import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
@@ -22,6 +21,7 @@ import type { KidsStackParamList } from '../../navigation/types';
 import { getParentInfo, getRegisteredChildren } from '../../services';
 import type { ParentInfo, RegisteredChild } from '../../services';
 import { selectChildrenRevision, useChildrenStore } from '../../store';
+import { CardsSkeleton } from './CardsSkeleton';
 import { createStyles } from './styles';
 
 const creditCardArt = require('../../assets/images/greenCard.png');
@@ -117,7 +117,7 @@ export function Cards({ navigation }: Props) {
       <View style={styles.page}>
         <CardsHeader styles={styles} />
         {loading ? (
-          <LoadingState />
+          <CardsSkeleton />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}

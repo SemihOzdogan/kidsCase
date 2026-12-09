@@ -15,7 +15,6 @@ import { Text } from '../../components/AppText';
 import { BottomNav } from '../../components/BottomNav';
 import { ErrorState } from '../../components/ErrorState';
 import { Icon, type IconName } from '../../components/Icon';
-import { LoadingState } from '../../components/LoadingState';
 import { ProfileModal } from '../../components/ProfileModal';
 import {
   PromoSlider,
@@ -46,6 +45,7 @@ import {
   formatIbanGroups,
   shareIbanDetails,
 } from '../../utils/shareAccount';
+import { HomeSkeleton } from './HomeSkeleton';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Home'>;
@@ -99,7 +99,7 @@ export function Home({ navigation }: Props) {
     return (
       <View style={styles.homePage}>
         {loading ? (
-          <LoadingState style={styles.homeLoading} />
+          <HomeSkeleton />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}

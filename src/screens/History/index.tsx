@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { BottomNav } from '../../components/BottomNav';
 import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
 import { OperationsMenu } from '../../components/OperationsMenu';
 import { ScenarioSwitcher } from '../../components/ScenarioSwitcher';
 import type { OperationItem } from '../../constants/operations';
@@ -13,6 +12,7 @@ import { navigateToTab } from '../../navigation/navigateToTab';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getOperations, hasRegisteredChildren } from '../../services';
 import { selectChildrenRevision, useChildrenStore } from '../../store';
+import { HistorySkeleton } from './HistorySkeleton';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'History'>;
@@ -44,7 +44,7 @@ export function History({ navigation }: Props) {
     return (
       <View style={styles.operationsPage}>
         {loading ? (
-          <LoadingState style={styles.operationsLoading} />
+          <HistorySkeleton />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}

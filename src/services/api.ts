@@ -400,19 +400,21 @@ export async function getTransactionFilterTypes(): Promise<string[]> {
 // ── Permissions ─────────────────────────────────────────────────────
 
 export async function getPermissionsData(): Promise<PermissionsData> {
-  // Local Zustand document — already hydrated at app boot.
+  await artificialDelay();
   return usePermissionsStore.getState().getPermissionsData();
 }
 
 export async function getPermissionsByChildId(
   childId: string,
 ): Promise<ChildPermissions | null> {
+  await artificialDelay();
   return usePermissionsStore.getState().getChildPermissions(childId);
 }
 
 export async function getPermissionsByParentId(
   parentId: string,
 ): Promise<ParentPermissions | null> {
+  await artificialDelay();
   return usePermissionsStore.getState().getParentPermissions(parentId);
 }
 

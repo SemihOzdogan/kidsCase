@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
@@ -7,7 +7,6 @@ import {
 } from 'react-native-safe-area-context';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
@@ -17,6 +16,12 @@ import {
 import { Snackbar } from '../../components/Snackbar';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import type { KidsStackParamList } from '../../navigation/types';
+import { artificialDelay } from '../../services/apiClient';
+import {
+  PermissionsSkeleton,
+  PermissionsTabSkeleton,
+} from './components/PermissionsSkeleton';
+import { PERMISSION_SEGMENT_TABS } from './constants';
 import { createStyles } from './styles';
 import { PERMISSION_TAB_LOADERS } from './tabs/registry';
 import { usePermissionsEditor } from '../../hooks/usePermissionsEditor';
@@ -68,37 +73,67 @@ export function Permissions({ navigation, route }: Props) {
     save,
   } = editor;
 
-  /** Keep visited tabs mounted after first lazy load (cache + state). */
+  /** Mounted tabs (stay cached after first visit). */
   const [loadedTabs, setLoadedTabs] = useState<Set<TabId>>(
     () => new Set<TabId>(['ACCOUNT_PERMISSIONS']),
   );
+  /** Tabs whose content finished its first (lazy) fetch — none ready until first delay. */
+  const [readyTabs, setReadyTabs] = useState<Set<TabId>>(() => new Set());
 
-  useEffect(() => {
+  const selectTab = (tabId: TabId) => {
     setLoadedTabs(current => {
-      if (current.has(activeTab)) {
+      if (current.has(tabId)) {
         return current;
       }
       const next = new Set(current);
-      next.add(activeTab);
+      next.add(tabId);
       return next;
     });
-  }, [activeTab]);
+    setActiveTab(tabId);
+  };
 
   useEffect(() => {
     setLoadedTabs(new Set<TabId>(['ACCOUNT_PERMISSIONS']));
+    setReadyTabs(new Set());
   }, [subject.type, subject.id]);
+
+  useEffect(() => {
+    if (!hydrated || readyTabs.has(activeTab)) {
+      return;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      await artificialDelay();
+      if (cancelled) {
+        return;
+      }
+      setReadyTabs(current => {
+        if (current.has(activeTab)) {
+          return current;
+        }
+        const next = new Set(current);
+        next.add(activeTab);
+        return next;
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, hydrated, readyTabs]);
 
   if ((loading && !data) || error || !data || !hydrated) {
     return (
       <View style={styles.page}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={{ paddingTop: headerOffset, flex: 1 }}>
-          {error ? (
+        {error ? (
+          <View style={{ paddingTop: headerOffset, flex: 1 }}>
             <ErrorState error={error} onRetry={reload} />
-          ) : (
-            <LoadingState />
-          )}
-        </View>
+          </View>
+        ) : (
+          <PermissionsSkeleton headerOffset={headerOffset} />
+        )}
         <ScreenHeader
           title="Limit ve Yetki İşlemleri"
           onBack={() => navigation.goBack()}
@@ -108,7 +143,8 @@ export function Permissions({ navigation, route }: Props) {
     );
   }
 
-  const { source, tabLabels, toast } = data;
+  const { source, toast } = data;
+  const tabLabels = PERMISSION_SEGMENT_TABS;
 
   if (!source || !tabContent) {
     return (
@@ -167,7 +203,7 @@ export function Permissions({ navigation, route }: Props) {
                 key={tab.id}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
-                onPress={() => setActiveTab(tab.id)}
+                onPress={() => selectTab(tab.id)}
                 style={[styles.segmentItem, active && styles.segmentItemActive]}
               >
                 <Text
@@ -199,6 +235,8 @@ export function Permissions({ navigation, route }: Props) {
 
           const active = activeTab === tab.id;
 
+          const tabReady = readyTabs.has(tab.id);
+
           return (
             <View
               key={tab.id}
@@ -209,7 +247,7 @@ export function Permissions({ navigation, route }: Props) {
                 active ? 'auto' : 'no-hide-descendants'
               }
             >
-              <Suspense fallback={<LoadingState />}>
+              {tabReady ? (
                 <TabScreen
                   tab={tabNode}
                   enabledMap={enabledMap}
@@ -220,7 +258,9 @@ export function Permissions({ navigation, route }: Props) {
                   onToggle={toggle}
                   onLimitChange={changeLimit}
                 />
-              </Suspense>
+              ) : (
+                <PermissionsTabSkeleton tabId={tab.id} />
+              )}
             </View>
           );
         })}

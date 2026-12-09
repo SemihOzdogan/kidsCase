@@ -4,7 +4,6 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import {
   matchesTransactionFilters,
@@ -17,6 +16,7 @@ import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getTransactionFilterTypes, getTransactions } from '../../services';
 import { createStyles } from './styles';
+import { TransactionsSkeleton } from './TransactionsSkeleton';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Transactions'>;
 
@@ -72,7 +72,7 @@ export function Transactions({ navigation }: Props) {
           onBack={() => navigation.goBack()}
         />
         {loading ? (
-          <LoadingState />
+          <TransactionsSkeleton />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}

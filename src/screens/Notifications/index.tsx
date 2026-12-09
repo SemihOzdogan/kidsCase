@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -22,6 +22,7 @@ import {
   useNotificationsStore,
 } from '../../store';
 import { NotificationRow } from './NotificationRow';
+import { NotificationsSkeleton } from './NotificationsSkeleton';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Notifications'>;
@@ -41,6 +42,19 @@ export function Notifications({ navigation }: Props) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [clearAllVisible, setClearAllVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [booting, setBooting] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    void artificialDelay().then(() => {
+      if (!cancelled) {
+        setBooting(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -79,46 +93,52 @@ export function Notifications({ navigation }: Props) {
         <NotificationsHeader
           onBack={() => navigation.goBack()}
           onClearAll={
-            list.length > 0 ? () => setClearAllVisible(true) : undefined
+            !booting && list.length > 0
+              ? () => setClearAllVisible(true)
+              : undefined
           }
         />
-        <FlatList
-          style={styles.list}
-          data={list}
-          keyExtractor={(item: NotificationItem) => item.id}
-          extraData={openId}
-          contentContainerStyle={[
-            styles.content,
-            list.length === 0 && styles.emptyContent,
-          ]}
-          showsVerticalScrollIndicator={false}
-          onScrollBeginDrag={() => setOpenId(null)}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => {
-                void onRefresh();
-              }}
-              tintColor={colors.textPrimary}
-              colors={[colors.textPrimary]}
-            />
-          }
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyText}>
-                Yeni bildiriminiz bulunmamaktadır
-              </Text>
-            </View>
-          }
-          renderItem={({ item }) => (
-            <NotificationRow
-              item={item}
-              openId={openId}
-              onOpenChange={setOpenId}
-              onDelete={handleDelete}
-            />
-          )}
-        />
+        {booting ? (
+          <NotificationsSkeleton />
+        ) : (
+          <FlatList
+            style={styles.list}
+            data={list}
+            keyExtractor={(item: NotificationItem) => item.id}
+            extraData={openId}
+            contentContainerStyle={[
+              styles.content,
+              list.length === 0 && styles.emptyContent,
+            ]}
+            showsVerticalScrollIndicator={false}
+            onScrollBeginDrag={() => setOpenId(null)}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  void onRefresh();
+                }}
+                tintColor={colors.textPrimary}
+                colors={[colors.textPrimary]}
+              />
+            }
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>
+                  Yeni bildiriminiz bulunmamaktadır
+                </Text>
+              </View>
+            }
+            renderItem={({ item }) => (
+              <NotificationRow
+                item={item}
+                openId={openId}
+                onOpenChange={setOpenId}
+                onDelete={handleDelete}
+              />
+            )}
+          />
+        )}
       </View>
 
       <AppModal

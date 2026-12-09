@@ -11,13 +11,13 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getTransactionById } from '../../services';
+import { DetailSkeleton } from './DetailSkeleton';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Detail'>;
@@ -68,7 +68,7 @@ export function Detail({ navigation, route }: Props) {
           right={homeButton}
         />
         {loading ? (
-          <LoadingState />
+          <DetailSkeleton />
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}

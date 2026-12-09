@@ -16,7 +16,6 @@ import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
 import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
@@ -33,6 +32,7 @@ import {
   type RegisteredChild,
 } from '../../services';
 import { selectChildrenRevision, useChildrenStore } from '../../store';
+import { FamilyListSkeleton } from './FamilyListSkeleton';
 import { createStyles } from './styles';
 
 const emptyFamilyAvatarArt = require('../../assets/images/emptyFamilyAvatar.png');
@@ -66,11 +66,13 @@ export function FamilyList({ navigation }: Props) {
     return (
       <View style={styles.page}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={{ paddingTop: headerOffset, flex: 1 }}>
+        <View style={{ flex: 1 }}>
           {loading ? (
-            <LoadingState />
+            <FamilyListSkeleton headerOffset={headerOffset} />
           ) : (
-            <ErrorState error={error} onRetry={reload} />
+            <View style={{ paddingTop: headerOffset, flex: 1 }}>
+              <ErrorState error={error} onRetry={reload} />
+            </View>
           )}
         </View>
         <ScreenHeader

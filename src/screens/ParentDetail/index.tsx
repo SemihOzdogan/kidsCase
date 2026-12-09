@@ -15,7 +15,6 @@ import { Text } from '../../components/AppText';
 import { Avatar } from '../../components/Avatar';
 import { ErrorState } from '../../components/ErrorState';
 import { Icon } from '../../components/Icon';
-import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
@@ -26,6 +25,7 @@ import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getParentDetailMeta, getParentInfo } from '../../services';
+import { ProfileDetailSkeleton } from '../ChildDetail/ProfileDetailSkeleton';
 import { createStyles } from '../ChildDetail/styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'ParentDetail'>;
@@ -48,11 +48,13 @@ export function ParentDetail({ navigation, route }: Props) {
     return (
       <View style={styles.page}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={{ paddingTop: headerOffset, flex: 1 }}>
+        <View style={{ flex: 1 }}>
           {loading ? (
-            <LoadingState />
+            <ProfileDetailSkeleton headerOffset={headerOffset} />
           ) : (
-            <ErrorState error={error} onRetry={reload} />
+            <View style={{ paddingTop: headerOffset, flex: 1 }}>
+              <ErrorState error={error} onRetry={reload} />
+            </View>
           )}
         </View>
         <ScreenHeader

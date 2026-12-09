@@ -15,7 +15,6 @@ import {
 } from 'react-native-safe-area-context';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
@@ -27,6 +26,7 @@ import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getOnboarding } from '../../services';
 import type { ColorTokens } from '../../theme';
+import { OnboardingSkeleton } from './OnboardingSkeleton';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Onboarding'>;
@@ -56,11 +56,13 @@ export function Onboarding({ navigation }: Props) {
     return (
       <View style={styles.page}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={{ paddingTop: headerOffset, flex: 1 }}>
+        <View style={{ flex: 1 }}>
           {loading ? (
-            <LoadingState />
+            <OnboardingSkeleton headerOffset={headerOffset} />
           ) : (
-            <ErrorState error={error} onRetry={reload} />
+            <View style={{ paddingTop: headerOffset, flex: 1 }}>
+              <ErrorState error={error} onRetry={reload} />
+            </View>
           )}
         </View>
         <ScreenHeader
