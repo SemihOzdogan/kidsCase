@@ -6,6 +6,7 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -31,6 +32,7 @@ import { createStyles } from '../ChildDetail/styles';
 type Props = NativeStackScreenProps<KidsStackParamList, 'ParentDetail'>;
 
 export function ParentDetail({ navigation, route }: Props) {
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -42,7 +44,7 @@ export function ParentDetail({ navigation, route }: Props) {
       getParentDetailMeta(),
     ]);
     return { parent, meta };
-  }, []);
+  }, [i18n.language]);
 
   if (loading || error || !data) {
     return (
@@ -88,7 +90,7 @@ export function ParentDetail({ navigation, route }: Props) {
   const iban = (parent.iban ?? '').replace(/(.{4})/g, '$1 ').trim();
   const isActive = Boolean(parent.hasActiveContract);
   const balanceText =
-    parent.formattedTotalBalance ?? formatBalance(parent.totalBalance);
+    formatBalance(parent.totalBalance);
 
   function onAction(key: string) {
     if (key === 'transactions') {
@@ -120,12 +122,14 @@ export function ParentDetail({ navigation, route }: Props) {
             />
             <View style={styles.summaryCopy}>
               <Text style={styles.iban}>{iban || '—'}</Text>
-              <Text style={styles.balance}>Bakiye: {balanceText}</Text>
+              <Text style={styles.balance}>
+                {t('account.balanceLine', { amount: balanceText })}
+              </Text>
             </View>
           </View>
         </View>
 
-        <Text style={styles.sectionLabel}>Hesap ve Kart Ayarları</Text>
+        <Text style={styles.sectionLabel}>{t('account.settings')}</Text>
         <View style={styles.group}>
           {meta.accountActions.map((action, index) => (
             <Pressable
@@ -143,7 +147,7 @@ export function ParentDetail({ navigation, route }: Props) {
           ))}
         </View>
 
-        <Text style={styles.sectionLabel}>Finansal Ayarlar</Text>
+        <Text style={styles.sectionLabel}>{t('account.financial')}</Text>
         <View style={styles.group}>
           {meta.financialActions.map(action => (
             <Pressable
@@ -164,7 +168,7 @@ export function ParentDetail({ navigation, route }: Props) {
       />
       <SafeAreaView edges={['bottom']} style={styles.footer}>
         <PrimaryButton
-          label="Hesabı Kapat"
+          label={t('account.closeAccount')}
           variant="dangerOutline"
           onPress={() => undefined}
         />

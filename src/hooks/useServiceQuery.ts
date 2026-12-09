@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppError, toAppError } from '../services/errors';
 
 export type ServiceQueryState<T> = {
@@ -16,6 +16,8 @@ export function useServiceQuery<T>(
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<AppError | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const dataRef = useRef<T | null>(null);
+  dataRef.current = data;
 
   const reload = useCallback(() => {
     // Sync so focus-refresh doesn't paint stale content for a frame.
@@ -26,7 +28,11 @@ export function useServiceQuery<T>(
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    const isInitialLoad = dataRef.current === null;
+    // Keep previous UI (e.g. open ProfileModal) while language/deps refresh.
+    if (isInitialLoad) {
+      setLoading(true);
+    }
     setError(null);
 
     loader()

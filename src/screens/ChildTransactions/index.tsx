@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Image, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
@@ -28,12 +29,13 @@ type Props = NativeStackScreenProps<KidsStackParamList, 'ChildTransactions'>;
 const emptyTransactionsArt = require('../../assets/images/emptyTransactions.png');
 
 const INITIAL_FILTERS: TransactionFiltersValue = {
-  kind: 'Tümü',
+  kind: 'ALL',
   startDay: '',
   endDay: '',
 };
 
 export function ChildTransactions({ navigation, route }: Props) {
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -45,19 +47,19 @@ export function ChildTransactions({ navigation, route }: Props) {
       getTransactionFilterTypes(),
     ]);
     return { group, filterTypes };
-  }, [childId]);
+  }, [childId, i18n.language]);
   const [filters, setFilters] =
     useState<TransactionFiltersValue>(INITIAL_FILTERS);
 
   const group = data?.group;
   const types = useMemo(() => {
     const fromTabs = (group?.filterTabs ?? [])
-      .map(tab => tab.label)
+      .map(tab => ('key' in tab ? String(tab.key) : ''))
       .filter(Boolean);
     if (fromTabs.length > 0) {
       return fromTabs;
     }
-    return data?.filterTypes ?? ['Tümü', 'Harcamalar', 'Gelen Transferler'];
+    return data?.filterTypes ?? ['ALL', 'EXPENSE', 'INCOME', 'PENDING_APPROVAL'];
   }, [group, data?.filterTypes]);
 
   const emptyState =
@@ -65,8 +67,9 @@ export function ChildTransactions({ navigation, route }: Props) {
       ? (
           group as {
             emptyState?: {
-              title: string;
-              description: string;
+              illustrationKey?: string;
+              title?: string;
+              description?: string;
             };
           }
         ).emptyState
@@ -87,7 +90,12 @@ export function ChildTransactions({ navigation, route }: Props) {
           amount: item.amount,
           type: item.type,
           status: item.status,
-          category: item.category,
+          category:
+            'category' in item && item.category
+              ? String(item.category)
+              : 'categoryCode' in item
+                ? String(item.categoryCode)
+                : undefined,
           icon: item.categoryIcon,
         },
         filters,
@@ -109,7 +117,7 @@ export function ChildTransactions({ navigation, route }: Props) {
           )}
         </View>
         <ScreenHeader
-          title="Hesap Hareketleri"
+          title={t('transaction.movements')}
           onBack={() => navigation.goBack()}
           {...OVERLAY_HEADER_PROPS}
         />
@@ -143,18 +151,21 @@ export function ChildTransactions({ navigation, route }: Props) {
                   resizeMode="contain"
                 />
                 <Text style={styles.emptyTitle}>
-                  {emptyState?.title ?? 'İşlem Bulunamadı'}
+                  {emptyState?.title ?? t('transaction.emptyTitle')}
                 </Text>
                 <Text style={styles.emptyCopy}>
-                  {emptyState?.description ??
-                    'Seçilen tarih ve işlem türüne ait işlemin bulunmuyor.'}
+                  {emptyState?.description ?? t('transaction.emptyCopy')}
                 </Text>
               </View>
             </View>
           }
           renderItem={({ item }) => (
             <TransactionRow
-              category={item.category}
+              category={
+                'category' in item && item.category
+                  ? String(item.category)
+                  : String(item.categoryCode ?? '')
+              }
               title={item.title}
               date={formatDateTime(item.date)}
               amountInKurus={Math.round(item.amount * 100)}
@@ -166,7 +177,7 @@ export function ChildTransactions({ navigation, route }: Props) {
         />
       </View>
       <ScreenHeader
-        title="Hesap Hareketleri"
+        title={t('transaction.movements')}
         onBack={() => navigation.goBack()}
         {...OVERLAY_HEADER_PROPS}
       />

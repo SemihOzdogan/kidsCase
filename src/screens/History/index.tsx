@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { BottomNav } from '../../components/BottomNav';
 import { ErrorState } from '../../components/ErrorState';
 import { OperationsMenu } from '../../components/OperationsMenu';
@@ -18,14 +19,15 @@ import { createStyles } from './styles';
 type Props = NativeStackScreenProps<KidsStackParamList, 'History'>;
 
 export function History({ navigation }: Props) {
+  const { i18n } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const childrenRevision = useChildrenStore(selectChildrenRevision);
   const [navigating, setNavigating] = useState(false);
   const { data, loading, error, reload } = useServiceQuery(async () => {
-    const items = (await getOperations()) as OperationItem[];
+    const items = await getOperations();
     return { items };
-  }, [childrenRevision]);
+  }, [childrenRevision, i18n.language]);
 
   async function openFamily() {
     if (navigating) {

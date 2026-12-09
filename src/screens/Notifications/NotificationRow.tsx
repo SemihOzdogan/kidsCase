@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { Icon } from '../../components/Icon';
@@ -25,6 +26,7 @@ export function NotificationRow({
   onOpenChange,
   onDelete,
 }: Props) {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const translateX = useRef(new Animated.Value(0)).current;
@@ -97,7 +99,7 @@ export function NotificationRow({
       <View style={styles.deleteRail} pointerEvents="box-none">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Bildirimi sil"
+          accessibilityLabel={t('notifications.deleteA11y')}
           onPress={() => {
             onOpenChange(null);
             onDelete(item.id);
@@ -105,7 +107,7 @@ export function NotificationRow({
           style={styles.deleteAction}
         >
           <Icon name="delete-outline" size={22} color={colors.onInk} />
-          <Text style={styles.deleteLabel}>Sil</Text>
+          <Text style={styles.deleteLabel}>{t('common.delete')}</Text>
         </Pressable>
       </View>
 
@@ -121,7 +123,7 @@ export function NotificationRow({
           }}
           style={[styles.row, unread ? styles.rowUnread : styles.rowRead]}
           accessibilityState={{ selected: unread }}
-          accessibilityHint="Sola kaydırıp Sil’e basarak silebilirsiniz"
+          accessibilityHint={t('notifications.swipeHint')}
         >
           <View style={styles.rowTop}>
             <View
@@ -137,7 +139,7 @@ export function NotificationRow({
               {item.title}
             </Text>
             <Text style={[styles.badge, unread && styles.badgeUnread]}>
-              {unread ? 'Yeni' : 'Okundu'}
+              {unread ? t('notifications.unread') : t('notifications.read')}
             </Text>
           </View>
           <Text style={[styles.bodyText, unread && styles.bodyTextUnread]}>

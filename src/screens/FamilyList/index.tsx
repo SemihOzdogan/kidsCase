@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -45,6 +46,7 @@ const CLOSED_STATUS = 'CLOSED';
 type Props = NativeStackScreenProps<KidsStackParamList, 'FamilyList'>;
 
 export function FamilyList({ navigation }: Props) {
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -60,7 +62,7 @@ export function FamilyList({ navigation }: Props) {
       getOnboarding(),
     ]);
     return { children, canAddMore, onboarding };
-  }, [childrenRevision]);
+  }, [childrenRevision, i18n.language]);
 
   if (loading || error || !data) {
     return (
@@ -76,7 +78,7 @@ export function FamilyList({ navigation }: Props) {
           )}
         </View>
         <ScreenHeader
-          title="Kliq Ailem"
+          title={t('family.title')}
           onBack={() => navigation.goBack()}
           {...OVERLAY_HEADER_PROPS}
         />
@@ -99,10 +101,10 @@ export function FamilyList({ navigation }: Props) {
 
   function statusBadge(item: RegisteredChild): string | null {
     if (item.status === PENDING_STATUS) {
-      return 'Onay Bekliyor';
+      return t('family.pending');
     }
     if (item.status === CLOSED_STATUS) {
-      return 'Hesap Kapalı';
+      return t('family.closed');
     }
     return null;
   }
@@ -118,7 +120,7 @@ export function FamilyList({ navigation }: Props) {
         scrollIndicatorInsets={{ top: headerOffset }}
         ListHeaderComponent={
           children.length > 0 ? (
-            <Text style={styles.sectionLabel}>Kliq Ailem</Text>
+            <Text style={styles.sectionLabel}>{t('family.title')}</Text>
           ) : (
             <View />
           )
@@ -163,7 +165,7 @@ export function FamilyList({ navigation }: Props) {
                 </Text>
                 <Text style={styles.balance}>
                   {isClosed
-                    ? 'Hesap kapalı'
+                    ? t('family.accountClosed')
                     : formatBalance(item.account.balance)}
                 </Text>
               </View>
@@ -198,7 +200,7 @@ export function FamilyList({ navigation }: Props) {
         }}
       />
       <ScreenHeader
-        title="Kliq Ailem"
+        title={t('family.title')}
         onBack={() => navigation.goBack()}
         {...OVERLAY_HEADER_PROPS}
       />
@@ -213,11 +215,11 @@ export function FamilyList({ navigation }: Props) {
       <AppModal
         visible={pendingChild != null}
         illustration={waitingApproveArt}
-        title="Bilgilendirme"
-        message="Üyelik süreci aktifleştirildiğinde detayları görebilirsin."
-        primaryLabel="Tamam"
+        title={t('common.info')}
+        message={t('family.pendingInfo')}
+        primaryLabel={t('common.ok')}
         onPrimary={() => setPendingChild(null)}
-        secondaryLabel="Hatırlatma Gönder"
+        secondaryLabel={t('family.remind')}
         secondaryVariant="outline"
         onSecondary={() => setPendingChild(null)}
         onRequestClose={() => setPendingChild(null)}

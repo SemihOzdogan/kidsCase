@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -39,6 +40,7 @@ const multiPersonIcon = require('../../assets/icons/multiPerson.png');
 const secureIcon = require('../../assets/icons/secure.png');
 
 export function Onboarding({ navigation }: Props) {
+  const { t, i18n } = useTranslation();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
@@ -49,7 +51,7 @@ export function Onboarding({ navigation }: Props) {
     loading,
     error,
     reload,
-  } = useServiceQuery(() => getOnboarding(), []);
+  } = useServiceQuery(() => getOnboarding(), [i18n.language]);
   const headerOffset = insets.top + HEADER_BAR_HEIGHT;
 
   if (loading || error || !onboarding) {
@@ -66,7 +68,7 @@ export function Onboarding({ navigation }: Props) {
           )}
         </View>
         <ScreenHeader
-          title="Kliq Ailem"
+          title={t('family.title')}
           onBack={() => navigation.goBack()}
           {...OVERLAY_HEADER_PROPS}
         />
@@ -127,7 +129,7 @@ export function Onboarding({ navigation }: Props) {
             <Text style={styles.description}>{content.description}</Text>
           </View>
 
-          <Text style={styles.sectionLabel}>Kliq Ailem</Text>
+          <Text style={styles.sectionLabel}>{t('family.title')}</Text>
 
           <View style={styles.emptyCard}>
             <Image
@@ -146,7 +148,7 @@ export function Onboarding({ navigation }: Props) {
       </View>
 
       <ScreenHeader
-        title="Kliq Ailem"
+        title={t('family.title')}
         onBack={() => navigation.goBack()}
         {...OVERLAY_HEADER_PROPS}
       />

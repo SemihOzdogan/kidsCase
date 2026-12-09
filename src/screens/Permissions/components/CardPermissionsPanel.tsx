@@ -10,6 +10,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Text } from '../../../components/AppText';
 import { MoneyInput } from '../../../components/MoneyInput';
 import { useAppTheme } from '../../../hooks/useAppTheme';
@@ -76,6 +77,7 @@ export function CardPermissionsPanel({
   styles,
   switchColors,
 }: Props) {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
   const sectionTitle =
     ('tabTitle' in tab && tab.tabTitle) || fallbackSectionTitle;
@@ -131,7 +133,9 @@ export function CardPermissionsPanel({
                     : styles.statusBadgeTextPassive,
                 ]}
               >
-                {cardIsActive ? 'Aktif' : 'Pasif'}
+                {cardIsActive
+                  ? t('permissions.active')
+                  : t('permissions.inactive')}
               </Text>
             </View>
           </View>

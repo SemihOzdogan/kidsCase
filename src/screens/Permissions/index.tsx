@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -42,6 +43,7 @@ function subjectFromParams(
 }
 
 export function Permissions({ navigation, route }: Props) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -135,7 +137,7 @@ export function Permissions({ navigation, route }: Props) {
           <PermissionsSkeleton headerOffset={headerOffset} />
         )}
         <ScreenHeader
-          title="Limit ve Yetki İşlemleri"
+          title={t('permissions.title')}
           onBack={() => navigation.goBack()}
           {...OVERLAY_HEADER_PROPS}
         />
@@ -154,7 +156,7 @@ export function Permissions({ navigation, route }: Props) {
           Yetki verisi bulunamadı.
         </Text>
         <ScreenHeader
-          title="Limit ve Yetki İşlemleri"
+          title={t('permissions.title')}
           onBack={() => navigation.goBack()}
           {...OVERLAY_HEADER_PROPS}
         />
@@ -182,7 +184,7 @@ export function Permissions({ navigation, route }: Props) {
         </SafeAreaView>
       ) : (
         <ScreenHeader
-          title="Limit ve Yetki İşlemleri"
+          title={t('permissions.title')}
           onBack={() => navigation.goBack()}
           {...OVERLAY_HEADER_PROPS}
         />
@@ -212,7 +214,7 @@ export function Permissions({ navigation, route }: Props) {
                     active && styles.segmentTextActive,
                   ]}
                 >
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </Text>
               </Pressable>
             );
@@ -268,7 +270,7 @@ export function Permissions({ navigation, route }: Props) {
 
       <SafeAreaView edges={['bottom']} style={styles.footer}>
         <PrimaryButton
-          label="Kart Ayarlarını Güncelle"
+          label={t('permissions.updateCard')}
           disabled={!dirty || saving}
           loading={saving}
           onPress={() => {

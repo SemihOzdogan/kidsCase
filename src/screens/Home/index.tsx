@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatBalance, formatDateTime } from '../../../transactions';
 import { AppModal } from '../../components/AppModal';
@@ -56,6 +57,7 @@ const PROMO_SIDE_INSET = 0;
 const COPY_FEEDBACK_MS = 1400;
 
 export function Home({ navigation }: Props) {
+  const { t, i18n } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
   const pagePad = ms(HOME_SIDE_PADDING, 0.5, windowWidth);
   const { colors } = useAppTheme();
@@ -84,7 +86,7 @@ export function Home({ navigation }: Props) {
       promoSlides,
       quickActions,
     };
-  }, [childrenRevision]);
+  }, [childrenRevision, i18n.language]);
   useRefreshOnFocus(reload);
 
   useEffect(() => {
@@ -171,21 +173,21 @@ export function Home({ navigation }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel={
                   copiedField === 'kliq'
-                    ? 'Kliq ID kopyalandı'
-                    : `Kliq ID kopyala: ${parentInfo.parentId}`
+                    ? t('home.copiedKliq')
+                    : t('home.copyKliq', { id: parentInfo.parentId })
                 }
                 onPress={() => handleCopy('kliq', parentInfo.parentId)}
                 style={styles.accountLine}
                 hitSlop={6}
               >
                 <Text style={styles.accountId} numberOfLines={1}>
-                  Kliq ID: {parentInfo.parentId}
+                  {t('home.kliqIdLine', { id: parentInfo.parentId })}
                 </Text>
                 {renderCopyIcon(copiedField === 'kliq')}
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`IBAN paylaş: ${formattedIban}`}
+                accessibilityLabel={t('home.shareIban', { iban: formattedIban })}
                 disabled={!iban}
                 onPress={handleShareIban}
                 style={styles.accountLine}
@@ -201,8 +203,8 @@ export function Home({ navigation }: Props) {
               accessibilityRole="button"
               accessibilityLabel={
                 hasUnread
-                  ? 'Bildirimler, okunmamış bildirim var'
-                  : 'Bildirimler'
+                  ? t('home.notificationsUnread')
+                  : t('home.notifications')
               }
               onPress={() => navigation.navigate('Notifications')}
               style={styles.bellButton}
@@ -217,7 +219,9 @@ export function Home({ navigation }: Props) {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Profil: ${parentInfo.fullName}`}
+              accessibilityLabel={t('home.profileA11y', {
+                name: parentInfo.fullName,
+              })}
               onPress={() => setProfileOpen(true)}
               style={styles.profileCircle}
               hitSlop={6}
@@ -225,22 +229,21 @@ export function Home({ navigation }: Props) {
               <Text style={styles.profileInitial}>{parentInitials}</Text>
             </Pressable>
           </View>
-          <Text style={styles.balanceLabel}>Toplam Bakiye</Text>
+          <Text style={styles.balanceLabel}>{t('home.totalBalance')}</Text>
           <Text
             style={styles.balance}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
           >
-            {parentInfo.formattedTotalBalance ??
-              formatBalance(parentInfo.totalBalance)}
+            {formatBalance(parentInfo.totalBalance)}
           </Text>
         </View>
 
         <View style={[styles.homeContent, { paddingHorizontal: pagePad }]}>
           <View style={styles.quickActions}>
             {quickActions.map(action => (
-              <View key={action.label} style={styles.quickAction}>
+              <View key={action.code} style={styles.quickAction}>
                 <Icon
                   name={action.icon as IconName}
                   size={22}
@@ -262,7 +265,7 @@ export function Home({ navigation }: Props) {
 
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle} numberOfLines={1}>
-              Hesap Hareketlerim
+              {t('home.movements')}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -270,7 +273,7 @@ export function Home({ navigation }: Props) {
               hitSlop={8}
             >
               <View style={styles.linkRow}>
-                <Text style={styles.link}>Tümünü Gör</Text>
+                <Text style={styles.link}>{t('home.seeAll')}</Text>
                 <Icon name="arrow-forward" size={14} color={colors.link} />
               </View>
             </Pressable>
@@ -310,27 +313,20 @@ export function Home({ navigation }: Props) {
         initials={parentInitials}
         fullName={parentInfo.fullName}
         contractActive={Boolean(parentInfo.hasActiveContract)}
-        balanceValue={
-          parentInfo.formattedTotalBalance ??
-          formatBalance(parentInfo.totalBalance)
-        }
         rows={[
           {
             id: 'kliq',
-            label: 'Kliq ID',
+            label: t('profile.kliqId'),
             value: parentInfo.parentId,
             copyValue: parentInfo.parentId,
           },
           {
             id: 'iban',
-            label: 'IBAN',
+            label: t('profile.iban'),
             value: formattedIban,
-            copyValue: iban || undefined,
-            onShare: iban
-              ? () => {
-                  void shareIbanDetails(parentInfo.fullName, iban);
-                }
-              : undefined,
+            onShare: iban ? () => {
+              void handleShareIban();
+            } : undefined,
           },
         ]}
         onClose={() => setProfileOpen(false)}
@@ -346,7 +342,7 @@ export function Home({ navigation }: Props) {
             ? `${selectedPromo.eyebrow}\n\n${selectedPromo.description}`
             : undefined
         }
-        primaryLabel="Tamam"
+        primaryLabel={t('common.ok')}
         onPrimary={() => setSelectedPromo(null)}
         onRequestClose={() => setSelectedPromo(null)}
       />

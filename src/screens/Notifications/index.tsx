@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
@@ -28,6 +29,7 @@ import { createStyles } from './styles';
 type Props = NativeStackScreenProps<KidsStackParamList, 'Notifications'>;
 
 export function Notifications({ navigation }: Props) {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const notifications = useNotificationsStore(selectNotifications);
@@ -124,9 +126,7 @@ export function Notifications({ navigation }: Props) {
             }
             ListEmptyComponent={
               <View style={styles.empty}>
-                <Text style={styles.emptyText}>
-                  Yeni bildiriminiz bulunmamaktadır
-                </Text>
+                <Text style={styles.emptyText}>{t('notifications.empty')}</Text>
               </View>
             }
             renderItem={({ item }) => (
@@ -144,11 +144,11 @@ export function Notifications({ navigation }: Props) {
       <AppModal
         visible={clearAllVisible}
         variant="confirm"
-        title="Tüm bildirimler silinsin mi?"
-        message="Bu işlem geri alınamaz."
-        primaryLabel="Sil"
+        title={t('notifications.clearConfirmTitle')}
+        message={t('notifications.clearConfirmMessage')}
+        primaryLabel={t('common.delete')}
         onPrimary={confirmClearAll}
-        secondaryLabel="Vazgeç"
+        secondaryLabel={t('common.cancel')}
         onSecondary={() => setClearAllVisible(false)}
         onRequestClose={() => setClearAllVisible(false)}
       />
@@ -163,6 +163,7 @@ function NotificationsHeader({
   onBack: () => void;
   onClearAll?: () => void;
 }) {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -172,7 +173,7 @@ function NotificationsHeader({
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Geri"
+          accessibilityLabel={t('common.back')}
           hitSlop={12}
           onPress={onBack}
           style={styles.backButton}
@@ -184,16 +185,16 @@ function NotificationsHeader({
             tintColor={colors.onInk}
           />
         </Pressable>
-        <Text style={styles.heading}>Bildirimler</Text>
+        <Text style={styles.heading}>{t('notifications.title')}</Text>
         {onClearAll ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Tümünü sil"
+            accessibilityLabel={t('notifications.clearAll')}
             hitSlop={8}
             onPress={onClearAll}
             style={styles.clearAllButton}
           >
-            <Text style={styles.clearAllText}>Tümünü sil</Text>
+            <Text style={styles.clearAllText}>{t('notifications.clearAll')}</Text>
           </Pressable>
         ) : (
           <View style={styles.headerSide} />

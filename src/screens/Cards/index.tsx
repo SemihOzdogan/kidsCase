@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatBalance } from '../../../transactions';
 import { Text } from '../../components/AppText';
@@ -40,15 +41,18 @@ type CardViewModel = {
   onPress?: () => void;
 };
 
-function statusLabelFor(cardStatus: string): string {
+function statusLabelFor(
+  cardStatus: string,
+  t: (key: string) => string,
+): string {
   if (cardStatus === 'ACTIVE') {
-    return 'AKTİF';
+    return t('cards.statusActive');
   }
   if (cardStatus === 'PENDING') {
-    return 'BEKLEMEDE';
+    return t('cards.statusPending');
   }
   if (cardStatus === 'FROZEN') {
-    return 'DONDURULDU';
+    return t('cards.statusFrozen');
   }
   return String(cardStatus);
 }
@@ -95,6 +99,7 @@ function buildChildCard(
 }
 
 export function Cards({ navigation }: Props) {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const childrenRevision = useChildrenStore(selectChildrenRevision);
@@ -172,23 +177,23 @@ export function Cards({ navigation }: Props) {
                 style={styles.emptyArt}
                 resizeMode="contain"
               />
-              <Text style={styles.emptyTitle}>Henüz kart yok</Text>
-              <Text style={styles.emptyCopy}>
-                Çocuk eklediğinde Kliq Kids kartları burada görünecek.
-              </Text>
+              <Text style={styles.emptyTitle}>{t('cards.emptyTitle')}</Text>
+              <Text style={styles.emptyCopy}>{t('cards.emptyCopy')}</Text>
             </View>
           ) : (
             <>
-              <Text style={styles.sectionLabel}>Kartlar</Text>
               {cards.map(card => {
                 const isActive = card.cardStatus === 'ACTIVE';
-                const statusLabel = statusLabelFor(card.cardStatus);
+                const statusLabel = statusLabelFor(card.cardStatus, t);
 
                 return (
                   <Pressable
                     key={card.id}
                     accessibilityRole={card.onPress ? 'button' : 'none'}
-                    accessibilityLabel={`${card.fullName} kartı, ${statusLabel}`}
+                    accessibilityLabel={t('cards.cardA11y', {
+                      name: card.fullName,
+                      status: statusLabel,
+                    })}
                     disabled={!card.onPress}
                     onPress={card.onPress}
                     style={({ pressed }) => [
@@ -271,7 +276,9 @@ export function Cards({ navigation }: Props) {
                         </View>
                         <View style={styles.limitChip}>
                           <Text style={styles.cardLimit}>
-                            Günlük limit {formatBalance(card.dailyLimit)}
+                            {t('cards.dailyLimit', {
+                              amount: formatBalance(card.dailyLimit),
+                            })}
                           </Text>
                         </View>
                       </View>
@@ -301,12 +308,14 @@ function CardsHeader({
 }: {
   styles: ReturnType<typeof createStyles>;
 }) {
+  const { t } = useTranslation();
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.headerSafe}>
       <StatusBar barStyle="light-content" />
       <View style={styles.header}>
         <View style={styles.headerOverscrollFill} />
-        <Text style={styles.heading}>Kartlarım</Text>
+        <Text style={styles.heading}>{t('cards.title')}</Text>
       </View>
     </SafeAreaView>
   );

@@ -33,7 +33,10 @@ export function mapsFromSource(
     }
     tab.permissions.forEach((permission: PermissionLike) => {
       enabled[permission.id] = permission.isEnabled;
-      if (permission.limitLabel) {
+      if (
+        permission.limitLabel != null ||
+        Object.prototype.hasOwnProperty.call(permission, 'limitValue')
+      ) {
         limits[permission.id] = formatMoneyInput(
           permission.limitValue ?? fallback,
         );

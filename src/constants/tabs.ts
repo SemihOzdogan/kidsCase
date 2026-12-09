@@ -1,7 +1,7 @@
 export type TabRoute = 'Home' | 'Cards' | 'History';
 
-export const TAB_ITEMS: { route: TabRoute; label: string }[] = [
-  { route: 'Home', label: 'Hesaplarım' },
-  { route: 'Cards', label: 'Kartlarım' },
-  { route: 'History', label: 'İşlemler' },
+export const TAB_ITEMS: { route: TabRoute; labelKey: string }[] = [
+  { route: 'Home', labelKey: 'tabs.home' },
+  { route: 'Cards', labelKey: 'tabs.cards' },
+  { route: 'History', labelKey: 'tabs.history' },
 ];

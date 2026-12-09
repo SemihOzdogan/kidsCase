@@ -1,9 +1,9 @@
 {
   "filterTypes": [
-    "Tümü",
-    "Bankadan Para Yükleme",
-    "Kredi Kartından Para Yükleme",
-    "Kredi ile Para Yükleme",
-    "Bankaya Para Çekme"
+    "ALL",
+    "BANK_TOPUP",
+    "CARD_TOPUP",
+    "CREDIT_TOPUP",
+    "BANK_WITHDRAW"
   ]
 }

@@ -35,3 +35,7 @@ export type {
 export { useThemeStore } from './theme/store';
 export { selectIsDark, selectThemeMode } from './theme/selectors';
 export type { ThemeStore } from './theme/types';
+
+export { useLocaleStore } from './locale/store';
+export { selectLanguage } from './locale/selectors';
+export type { LocaleStore } from './locale/types';

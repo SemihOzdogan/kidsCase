@@ -7,9 +7,9 @@ import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { OperationsMenu } from '../src/components/OperationsMenu';
 import childrenMock from '../src/mock-data/children.json';
-import operationsMock from '../src/mock-data/operations.json';
 import {
   closeChildAccount,
+  getOperations,
   getParentInfo,
   getRegisteredChildren,
   getTransactions,
@@ -145,26 +145,16 @@ test('reopens a closed child account as a new pending product', async () => {
 });
 
 test('renders the designed operations menu', async () => {
+  const items = await getOperations();
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
-    renderer = ReactTestRenderer.create(
-      <OperationsMenu items={operationsMock.items as never} />,
-    );
+    renderer = ReactTestRenderer.create(<OperationsMenu items={items} />);
   });
 
-  for (const label of [
-    'Western Union',
-    'FAST İşlemleri',
-    'Kliq Ailem',
-    'QR İşlemleri',
-    'Para Yükle',
-    'Para Gönder',
-    'Para İste',
-    'Ödeme Yap',
-    'Sıkça Sorulan Sorular',
-  ]) {
+  for (const item of items) {
+    expect(item.label).toBeTruthy();
     expect(
-      renderer.root.findAllByProps({ children: label }).length,
+      renderer.root.findAllByProps({ children: item.label as string }).length,
     ).toBeGreaterThan(0);
   }
 });

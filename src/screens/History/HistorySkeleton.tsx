@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../../components/AppText';
 import { Skeleton } from '../../components/Skeleton';
@@ -7,6 +8,7 @@ import { useAppTheme } from '../../hooks/useAppTheme';
 import type { ColorTokens } from '../../theme';
 
 export function HistorySkeleton() {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -15,7 +17,7 @@ export function HistorySkeleton() {
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.headerSafe}>
         <StatusBar barStyle="light-content" />
         <View style={styles.header}>
-          <Text style={styles.heading}>İşlemler</Text>
+          <Text style={styles.heading}>{t('history.title')}</Text>
         </View>
       </SafeAreaView>
       <View style={styles.list}>

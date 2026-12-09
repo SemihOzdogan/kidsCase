@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import type { AppError } from '../../services/errors';
 import { fonts } from '../../theme';
@@ -17,9 +18,11 @@ export function ErrorState({
   error,
   message,
   onRetry,
-  retryLabel = 'Tekrar Dene',
+  retryLabel,
 }: ErrorStateProps) {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const resolvedRetryLabel = retryLabel ?? t('common.retry');
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -70,23 +73,23 @@ export function ErrorState({
       }),
     [colors],
   );
-  const copy = message ?? error?.userMessage ?? 'Beklenmeyen bir hata oluştu.';
+  const copy = message ?? error?.userMessage ?? t('errors.unexpected');
 
   return (
     <View style={styles.container}>
       <View style={styles.icon}>
         <Icon name="error-outline" size={24} color={colors.danger} />
       </View>
-      <Text style={styles.title}>Bir şeyler ters gitti</Text>
+      <Text style={styles.title}>{t('errors.title')}</Text>
       <Text style={styles.message}>{copy}</Text>
       {onRetry ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={retryLabel}
+          accessibilityLabel={resolvedRetryLabel}
           onPress={onRetry}
           style={styles.button}
         >
-          <Text style={styles.buttonText}>{retryLabel}</Text>
+          <Text style={styles.buttonText}>{resolvedRetryLabel}</Text>
         </Pressable>
       ) : null}
     </View>

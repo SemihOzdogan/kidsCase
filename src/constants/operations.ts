@@ -10,7 +10,8 @@ export type OperationKind =
   | 'faq';
 
 export type OperationItem = {
-  label: string;
   kind: OperationKind;
+  /** Optional pre-resolved label; UI falls back to content.operation.* */
+  label?: string;
   isNew?: boolean;
 };

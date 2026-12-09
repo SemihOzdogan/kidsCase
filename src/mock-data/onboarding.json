@@ -1,21 +1,8 @@
 {
   "tabs": [
-    {
-      "id": "family",
-      "title": "Çocuğunun Kliq Yolculuğu Başlasın",
-      "description": "Harçlığını yönetmeyi, para biriktirmeyi ve sorumlu harcama yapabilmeyi güvenli şekilde öğrenmesine yardımcı ol.",
-      "illustrationKey": "journey"
-    },
-    {
-      "id": "shield",
-      "title": "Kontrol Sende, Deneyim Çocuğunda",
-      "description": "Çocuğun harcama yaparken sen de hesabını kolayca yönet ve güvenle harcama yapabildiğini takip et.",
-      "illustrationKey": "control"
-    }
+    { "id": "family", "illustrationKey": "journey" },
+    { "id": "shield", "illustrationKey": "control" }
   ],
-  "emptyState": {
-    "title": "Henüz Aile Üyesi Eklemedin",
-    "description": "Velisi/vasisi olduğun 18 yaşından küçük Kliq Ailem üyeleri burada listelenecek."
-  },
-  "ctaText": "Kliq Aileme Ekle"
+  "emptyState": {},
+  "ctaTextKey": "content.onboarding.cta"
 }

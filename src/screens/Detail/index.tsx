@@ -1,6 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -8,13 +7,17 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
+import { ReceiptPreviewModal } from '../../components/ReceiptPreviewModal';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { Snackbar } from '../../components/Snackbar';
 import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
+import { formatMoneyAmount } from '../../i18n/format';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getTransactionById } from '../../services';
 import { DetailSkeleton } from './DetailSkeleton';
@@ -29,6 +32,7 @@ const fastTcmbLogoDark = require('../../assets/images/dark/fastTcmbLogo.png');
 const homeIcon = require('../../assets/icons/home.png');
 
 export function Detail({ navigation, route }: Props) {
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -38,12 +42,25 @@ export function Detail({ navigation, route }: Props) {
     loading,
     error,
     reload,
-  } = useServiceQuery(() => getTransactionById(transactionId), [transactionId]);
+  } = useServiceQuery(() => getTransactionById(transactionId), [
+    transactionId,
+    i18n.language,
+  ]);
+  const [receiptVisible, setReceiptVisible] = useState(false);
+  const [shareSnackVisible, setShareSnackVisible] = useState(false);
+
+  const dismissShareSnack = useCallback(() => {
+    setShareSnackVisible(false);
+  }, []);
+
+  const handleReceiptShared = useCallback(() => {
+    setShareSnackVisible(true);
+  }, []);
 
   const homeButton = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Ana sayfa"
+      accessibilityLabel={t('common.home')}
       hitSlop={8}
       onPress={() => navigation.navigate('Home')}
       style={styles.homeButton}
@@ -63,7 +80,7 @@ export function Detail({ navigation, route }: Props) {
       <View style={styles.page}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
         <ScreenHeader
-          title="İşlem Detayı"
+          title={t('detail.title')}
           onBack={() => navigation.goBack()}
           right={homeButton}
         />
@@ -81,28 +98,24 @@ export function Detail({ navigation, route }: Props) {
       <View style={styles.page}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
         <ScreenHeader
-          title="İşlem Detayı"
+          title={t('detail.title')}
           onBack={() => navigation.goBack()}
           right={homeButton}
         />
-        <Text style={styles.missing}>İşlem bulunamadı.</Text>
+        <Text style={styles.missing}>{t('detail.missing')}</Text>
       </View>
     );
   }
 
   const income = item.amountInKurus > 0;
   const totalText =
-    item.formattedTotal ??
-    `${(item.totalInKurus / 100).toLocaleString('tr-TR', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })} TL`;
+    item.formattedTotal ?? formatMoneyAmount(item.totalInKurus / 100);
 
   return (
     <View style={styles.page}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <ScreenHeader
-        title="İşlem Detayı"
+        title={t('detail.title')}
         onBack={() => navigation.goBack()}
         right={homeButton}
       />
@@ -142,7 +155,7 @@ export function Detail({ navigation, route }: Props) {
             </View>
 
             <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>Tutar</Text>
+              <Text style={styles.totalLabel}>{t('common.amount')}</Text>
               <Text style={styles.totalColon}>:</Text>
               <Text style={styles.totalValue}>{totalText}</Text>
             </View>
@@ -159,12 +172,10 @@ export function Detail({ navigation, route }: Props) {
             <Pressable
               accessibilityRole="button"
               style={[styles.actionButton, styles.receiptButton]}
-              onPress={() =>
-                Alert.alert('Dekont', 'Dekont görüntüleme yakında eklenecek.')
-              }
+              onPress={() => setReceiptVisible(true)}
             >
               <Text style={[styles.actionLabel, styles.receiptLabel]}>
-                Dekont Görüntüle
+                {t('detail.viewReceipt')}
               </Text>
             </Pressable>
             <Pressable
@@ -172,7 +183,7 @@ export function Detail({ navigation, route }: Props) {
               style={[styles.actionButton, styles.repeatButton]}
               onPress={() => {}}
             >
-              <Text style={styles.actionLabel}>Tekrarla</Text>
+              <Text style={styles.actionLabel}>{t('detail.repeat')}</Text>
             </Pressable>
           </View>
 
@@ -194,6 +205,22 @@ export function Detail({ navigation, route }: Props) {
           </View>
         </View>
       </View>
+
+      <ReceiptPreviewModal
+        visible={receiptVisible}
+        item={item}
+        onClose={() => setReceiptVisible(false)}
+        onShared={handleReceiptShared}
+      />
+
+      <Snackbar
+        visible={shareSnackVisible}
+        title={t('detail.receiptSharedTitle')}
+        message={t('detail.receiptSharedMessage')}
+        onDismiss={dismissShareSnack}
+        position="top"
+        offset={8}
+      />
     </View>
   );
 }

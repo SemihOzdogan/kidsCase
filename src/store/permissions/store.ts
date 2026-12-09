@@ -1,8 +1,8 @@
 import permissionsSeed from '../../mock-data/permissions.json';
 import type {
-  ChildPermissions,
-  ParentPermissions,
   PermissionsData,
+  RawChildPermissions,
+  RawParentPermissions,
 } from '../../services/types';
 import { formatMoneyInput } from '../../utils/money';
 import { createPersistedAppStore } from '../_infra/createAppStore';
@@ -11,9 +11,9 @@ import type {
   PermissionsStore,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/permissions.db.v6';
-/** v6: parent limit/yetki bag (permissionsByParent). */
-const SCHEMA_VERSION = 6;
+const STORAGE_KEY = '@kidsCase/permissions.db.v7';
+/** v7: code-first permission copy (titles/labels resolved via i18n). */
+const SCHEMA_VERSION = 7;
 
 type PermissionNode = {
   id: string;
@@ -27,7 +27,7 @@ type TabNode = {
   masterToggle?: { id: string; isEnabled: boolean };
   spendingLimit?: {
     id: string;
-    limitLabel: string;
+    limitLabel?: string;
     limitValue?: string;
   };
   permissions: PermissionNode[];
@@ -35,6 +35,10 @@ type TabNode = {
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function hasLimitValue(value: unknown): boolean {
+  return value != null && typeof value === 'object' && 'limitValue' in value;
 }
 
 function isCurrentSchema(value: unknown): value is PermissionsData {
@@ -56,7 +60,7 @@ function isCurrentSchema(value: unknown): value is PermissionsData {
   const permissions = wallet.permissions as PermissionNode[];
   const hasWalletLimits = permissions.some(
     permission =>
-      permission.id === 'perm_send_money' && Boolean(permission.limitLabel),
+      permission.id === 'perm_send_money' && hasLimitValue(permission),
   );
   const physical = child.tabs?.find(tab => tab.tabId === 'CARD_PERMISSIONS') as
     | TabNode
@@ -64,9 +68,15 @@ function isCurrentSchema(value: unknown): value is PermissionsData {
   const virtual = child.tabs?.find(tab => tab.tabId === 'VIRTUAL_CARD') as
     | TabNode
     | undefined;
-  const hasPhysicalSpendLimit = Boolean(physical?.spendingLimit?.limitLabel);
-  const hasVirtualSpendLimit = Boolean(virtual?.spendingLimit?.limitLabel);
-  return hasWalletLimits && hasPhysicalSpendLimit && hasVirtualSpendLimit;
+  const hasPhysicalSpendLimit = hasLimitValue(physical?.spendingLimit);
+  const hasVirtualSpendLimit = hasLimitValue(virtual?.spendingLimit);
+  const segmentOk = Array.isArray(doc.segmentTabs) && doc.segmentTabs.length > 0;
+  return (
+    hasWalletLimits &&
+    hasPhysicalSpendLimit &&
+    hasVirtualSpendLimit &&
+    segmentOk
+  );
 }
 
 function applyPermissionPayload(
@@ -104,7 +114,7 @@ function applyPermissionPayload(
         return;
       }
       permission.isEnabled = patch.isEnabled;
-      if (permission.limitLabel) {
+      if (hasLimitValue(permission)) {
         permission.limitValue = formatMoneyInput(
           patch.limitValue?.trim() ? patch.limitValue : defaultLimit,
         );
@@ -135,7 +145,7 @@ export const usePermissionsStore = createPersistedAppStore<
       }
 
       const seedTemplate = permissionsSeed.permissionsByChild.chd_101;
-      const created: ChildPermissions = {
+      const created: RawChildPermissions = {
         ...clone(seedTemplate),
         childId,
         lastUpdatedAt: new Date().toISOString(),
@@ -143,7 +153,7 @@ export const usePermissionsStore = createPersistedAppStore<
 
       set(state => {
         (
-          state.data.permissionsByChild as Record<string, ChildPermissions>
+          state.data.permissionsByChild as Record<string, RawChildPermissions>
         )[childId] = created;
       });
 
@@ -159,7 +169,7 @@ export const usePermissionsStore = createPersistedAppStore<
       }
 
       const seedTemplate = permissionsSeed.permissionsByParent['PRN-90812'];
-      const created: ParentPermissions = {
+      const created: RawParentPermissions = {
         ...clone(seedTemplate),
         parentId,
         lastUpdatedAt: new Date().toISOString(),
@@ -167,7 +177,7 @@ export const usePermissionsStore = createPersistedAppStore<
 
       set(state => {
         (
-          state.data.permissionsByParent as Record<string, ParentPermissions>
+          state.data.permissionsByParent as Record<string, RawParentPermissions>
         )[parentId] = created;
       });
 
@@ -182,7 +192,7 @@ export const usePermissionsStore = createPersistedAppStore<
       set(state => {
         const bag = state.data.permissionsByChild as Record<
           string,
-          ChildPermissions
+          RawChildPermissions
         >;
         const child = bag[childId];
         if (!child) {
@@ -198,7 +208,7 @@ export const usePermissionsStore = createPersistedAppStore<
 
       return clone(
         (
-          get().data.permissionsByChild as Record<string, ChildPermissions>
+          get().data.permissionsByChild as Record<string, RawChildPermissions>
         )[childId],
       );
     },
@@ -211,7 +221,7 @@ export const usePermissionsStore = createPersistedAppStore<
       set(state => {
         const bag = state.data.permissionsByParent as Record<
           string,
-          ParentPermissions
+          RawParentPermissions
         >;
         const parent = bag[parentId];
         if (!parent) {
@@ -227,7 +237,7 @@ export const usePermissionsStore = createPersistedAppStore<
 
       return clone(
         (
-          get().data.permissionsByParent as Record<string, ParentPermissions>
+          get().data.permissionsByParent as Record<string, RawParentPermissions>
         )[parentId],
       );
     },

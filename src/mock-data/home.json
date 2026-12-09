@@ -1,8 +1,8 @@
 {
   "quickActions": [
-    { "label": "Yükle", "icon": "add" },
-    { "label": "Gönder", "icon": "arrow-upward" },
-    { "label": "İste", "icon": "arrow-downward" },
-    { "label": "Öde", "icon": "remove" }
+    { "code": "LOAD", "icon": "add" },
+    { "code": "SEND", "icon": "arrow-upward" },
+    { "code": "REQUEST", "icon": "arrow-downward" },
+    { "code": "PAY", "icon": "remove" }
   ]
 }

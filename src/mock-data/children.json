@@ -110,14 +110,7 @@
       "birthDate": "2013-11-03",
       "age": 12,
       "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=Kerem",
-      "verificationScenario": "SUCCESS",
-      "expectedModal": {
-        "type": "SUCCESS",
-        "title": "Tebrikler",
-        "message": "Kliq Ailem’e üye ekleme talebin başarıyla alındı.",
-        "primaryButtonText": "Kliq Ailem’e Git",
-        "secondaryButtonText": "Ana Sayfa’ya Dön"
-      }
+      "verificationScenario": "SUCCESS"
     },
     {
       "id": "chd_104",
@@ -128,14 +121,7 @@
       "birthDate": "2016-01-19",
       "age": 10,
       "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=Elif",
-      "verificationScenario": "ERROR_MERNIS_CONTRACT",
-      "expectedModal": {
-        "type": "ERROR",
-        "title": "Uyarı!",
-        "message": "Girilen bilgiler, aile soybağı doğrulamasıyla eşleşmiyor. Bilgilerini kontrol ederek tekrar deneyebilirsin.",
-        "primaryButtonText": "Tekrar Dene",
-        "secondaryButtonText": "Vazgeç"
-      }
+      "verificationScenario": "ERROR_MERNIS_CONTRACT"
     },
     {
       "id": "chd_105",
@@ -146,14 +132,7 @@
       "birthDate": "2008-03-01",
       "age": 18,
       "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=Mert",
-      "verificationScenario": "ERROR_AGE_LIMIT",
-      "expectedModal": {
-        "type": "ERROR",
-        "title": "Uyarı!",
-        "message": "Girilen bilgiler, aile soybağı doğrulamasıyla eşleşmiyor. Bilgilerini kontrol ederek tekrar deneyebilirsin.",
-        "primaryButtonText": "Tekrar Dene",
-        "secondaryButtonText": "Vazgeç"
-      }
+      "verificationScenario": "ERROR_AGE_LIMIT"
     }
   ]
 }

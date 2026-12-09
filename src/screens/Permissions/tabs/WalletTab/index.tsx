@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { ScrollView, Switch, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../components/AppText';
 import { MoneyInput } from '../../../../components/MoneyInput';
 import { useAppTheme } from '../../../../hooks/useAppTheme';
@@ -19,11 +20,13 @@ export default function WalletTab({
   onToggle,
   onLimitChange,
 }: PermissionsTabProps) {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const switchColors = useMemo(() => createSwitchColors(colors), [colors]);
   const sectionTitle =
-    ('tabTitle' in tab && tab.tabTitle) || 'Cüzdan İşlem Yetkileri';
+    ('tabTitle' in tab && tab.tabTitle) ||
+    t('content.permission.tab.ACCOUNT_PERMISSIONS');
   const permissions = tab.permissions as PermissionItem[];
   const masterToggle =
     'masterToggle' in tab && tab.masterToggle

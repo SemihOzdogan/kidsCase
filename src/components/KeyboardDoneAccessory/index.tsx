@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useKeyboardBottom } from '../../hooks/useKeyboardBottom';
 import { Text } from '../AppText';
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function KeyboardDoneAccessory({ visible = true }: Props) {
+  const { t } = useTranslation();
   const { bottomOffset, keyboardOpen } = useKeyboardBottom();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -26,14 +28,14 @@ export function KeyboardDoneAccessory({ visible = true }: Props) {
           <View style={styles.spacer} />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Klavyeyi kapat"
+            accessibilityLabel={t('common.ok')}
             onPress={() => {
               Keyboard.dismiss();
             }}
             style={styles.button}
             hitSlop={8}
           >
-            <Text style={styles.buttonText}>Tamam</Text>
+            <Text style={styles.buttonText}>{t('common.ok')}</Text>
           </Pressable>
         </View>
       </View>

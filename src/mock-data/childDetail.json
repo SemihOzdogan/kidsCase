@@ -1,11 +1,9 @@
 {
   "accountActions": [
-    { "key": "transactions", "label": "Hesap Hareketleri" },
-    { "key": "permissions", "label": "Limit ve Yetki İşlemleri" },
-    { "key": "physical", "label": "Fiziki Kart Kayıp / Çalıntı / İptal" },
-    { "key": "virtual", "label": "Sanal Kart İptal" }
+    { "key": "transactions" },
+    { "key": "permissions" },
+    { "key": "physical" },
+    { "key": "virtual" }
   ],
-  "financialActions": [
-    { "key": "send_money", "label": "Hemen Para Gönder" }
-  ]
+  "financialActions": [{ "key": "send_money" }]
 }

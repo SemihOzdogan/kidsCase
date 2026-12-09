@@ -8,8 +8,10 @@ import {
   Switch,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../hooks/useAppTheme';
+import { useLocaleStore } from '../../store';
 import { copyText } from '../../utils/clipboard';
 import { Text } from '../AppText';
 import { PrimaryButton } from '../PrimaryButton';
@@ -28,8 +30,6 @@ type Props = {
   initials: string;
   fullName: string;
   contractActive: boolean;
-  balanceLabel?: string;
-  balanceValue: string;
   rows: ProfileRow[];
   onClose: () => void;
 };
@@ -46,14 +46,16 @@ export function ProfileModal({
   initials,
   fullName,
   contractActive,
-  balanceLabel = 'Toplam Bakiye',
-  balanceValue,
   rows,
   onClose,
 }: Props) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark, setMode } = useAppTheme();
+  const language = useLocaleStore(state => state.language);
+  const setLanguage = useLocaleStore(state => state.setLanguage);
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const isEnglish = language === 'en';
   const [presented, setPresented] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -226,7 +228,7 @@ export function ProfileModal({
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Kapat"
+            accessibilityLabel={t('common.close')}
             onPress={snapClosed}
             style={styles.backdropHit}
           />
@@ -270,20 +272,17 @@ export function ProfileModal({
                     : styles.badgeTextInactive,
                 ]}
               >
-                {contractActive ? 'Aktif sözleşme' : 'Pasif sözleşme'}
+                {contractActive
+                  ? t('profile.contractActive')
+                  : t('profile.contractInactive')}
               </Text>
             </View>
           </View>
 
           <View style={styles.body}>
-            <View style={styles.balanceCard}>
-              <Text style={styles.balanceLabel}>{balanceLabel}</Text>
-              <Text style={styles.balanceValue}>{balanceValue}</Text>
-            </View>
-
             <View style={styles.panel}>
               {rows.map(row => {
-                const canCopy = Boolean(row.copyValue ?? row.value);
+                const canCopy = Boolean(row.copyValue);
                 const canShare = Boolean(row.onShare);
                 const copied = copiedId === row.id;
 
@@ -298,12 +297,16 @@ export function ProfileModal({
                     {canShare ? (
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`${row.label} paylaş`}
+                        accessibilityLabel={t('profile.shareA11y', {
+                          label: row.label,
+                        })}
                         onPress={row.onShare}
                         style={styles.shareChip}
                         hitSlop={4}
                       >
-                        <Text style={styles.shareChipText}>Paylaş</Text>
+                        <Text style={styles.shareChipText}>
+                          {t('common.share')}
+                        </Text>
                       </Pressable>
                     ) : null}
                     {canCopy ? (
@@ -311,8 +314,8 @@ export function ProfileModal({
                         accessibilityRole="button"
                         accessibilityLabel={
                           copied
-                            ? `${row.label} kopyalandı`
-                            : `${row.label} kopyala`
+                            ? t('profile.copiedA11y', { label: row.label })
+                            : t('profile.copyA11y', { label: row.label })
                         }
                         onPress={() => {
                           handleCopy(row);
@@ -321,7 +324,7 @@ export function ProfileModal({
                         hitSlop={4}
                       >
                         <Text style={styles.copyChipText}>
-                          {copied ? 'Kopyalandı' : 'Kopyala'}
+                          {copied ? t('common.copied') : t('common.copy')}
                         </Text>
                       </Pressable>
                     ) : null}
@@ -329,19 +332,44 @@ export function ProfileModal({
                 );
               })}
 
-              <View style={styles.row}>
+              <View style={[styles.row, styles.rowDivider]}>
                 <View style={styles.rowCopy}>
-                  <Text style={styles.rowLabel}>Tema</Text>
+                  <Text style={styles.rowLabel}>{t('common.theme')}</Text>
                   <Text style={styles.rowValue}>
-                    {isDark ? 'Koyu' : 'Açık'}
+                    {isDark ? t('common.themeDark') : t('common.themeLight')}
                   </Text>
                 </View>
                 <Switch
-                  accessibilityLabel="Tema"
+                  accessibilityLabel={t('common.theme')}
                   accessibilityState={{ checked: isDark }}
                   value={isDark}
                   onValueChange={value => {
                     setMode(value ? 'dark' : 'light');
+                  }}
+                  trackColor={{
+                    false: colors.border,
+                    true: colors.green,
+                  }}
+                  thumbColor={colors.onInk}
+                  ios_backgroundColor={colors.border}
+                />
+              </View>
+
+              <View style={styles.row}>
+                <View style={styles.rowCopy}>
+                  <Text style={styles.rowLabel}>{t('common.language')}</Text>
+                  <Text style={styles.rowValue}>
+                    {isEnglish
+                      ? t('common.languageEn')
+                      : t('common.languageTr')}
+                  </Text>
+                </View>
+                <Switch
+                  accessibilityLabel={t('common.language')}
+                  accessibilityState={{ checked: isEnglish }}
+                  value={isEnglish}
+                  onValueChange={value => {
+                    setLanguage(value ? 'en' : 'tr');
                   }}
                   trackColor={{
                     false: colors.border,
@@ -361,7 +389,7 @@ export function ProfileModal({
             ]}
           >
             <PrimaryButton
-              label="Kapat"
+              label={t('common.close')}
               variant="outline"
               onPress={snapClosed}
               style={styles.closeButton}

@@ -6,6 +6,7 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -57,6 +58,7 @@ function blockedCloseMessage(balance: number, blockedAmount: number): string {
 }
 
 export function ChildDetail({ navigation, route }: Props) {
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -73,7 +75,7 @@ export function ChildDetail({ navigation, route }: Props) {
       getChildDetailMeta(),
     ]);
     return { child, meta };
-  }, [childId, childrenRevision]);
+  }, [childId, childrenRevision, i18n.language]);
 
   if (loading || error || !data) {
     return (
@@ -204,16 +206,18 @@ export function ChildDetail({ navigation, route }: Props) {
             <View style={styles.summaryCopy}>
               {isClosed ? (
                 <>
-                  <Text style={styles.iban}>Hesap kapalı</Text>
+                  <Text style={styles.iban}>{t('family.accountClosed')}</Text>
                   <Text style={styles.balance}>
-                    Aile üyeliği devam ediyor
+                    {t('account.membershipContinues')}
                   </Text>
                 </>
               ) : (
                 <>
                   <Text style={styles.iban}>{iban}</Text>
                   <Text style={styles.balance}>
-                    Bakiye: {formatBalance(child.account.balance)}
+                    {t('account.balanceLine', {
+                      amount: formatBalance(child.account.balance),
+                    })}
                   </Text>
                 </>
               )}
@@ -223,7 +227,7 @@ export function ChildDetail({ navigation, route }: Props) {
 
         {!isClosed ? (
           <>
-            <Text style={styles.sectionLabel}>Hesap ve Kart Ayarları</Text>
+            <Text style={styles.sectionLabel}>{t('account.settings')}</Text>
             <View style={styles.group}>
               {accountActions.map((action, index) => (
                 <Pressable
@@ -241,7 +245,7 @@ export function ChildDetail({ navigation, route }: Props) {
               ))}
             </View>
 
-            <Text style={styles.sectionLabel}>Finansal Ayarlar</Text>
+            <Text style={styles.sectionLabel}>{t('account.financial')}</Text>
             <View style={styles.group}>
               {meta.financialActions.map(action => (
                 <Pressable
@@ -258,10 +262,7 @@ export function ChildDetail({ navigation, route }: Props) {
         ) : (
           <View style={styles.group}>
             <View style={styles.row}>
-              <Text style={styles.rowLabel}>
-                Bu üyenin Kliq Kids hesabı kapatıldı. Yeni hesap açarak tekrar
-                ürün kullanmaya başlayabilirsiniz.
-              </Text>
+              <Text style={styles.rowLabel}>{t('account.closedHint')}</Text>
             </View>
           </View>
         )}
@@ -274,12 +275,12 @@ export function ChildDetail({ navigation, route }: Props) {
       <SafeAreaView edges={['bottom']} style={styles.footer}>
         {isClosed ? (
           <PrimaryButton
-            label="Yeni Hesap Aç"
+            label={t('account.openNewAccount')}
             onPress={() => setDetailModal('confirmReopen')}
           />
         ) : (
           <PrimaryButton
-            label="Hesabı Kapat"
+            label={t('account.closeAccount')}
             variant="dangerOutline"
             onPress={onPressCloseAccount}
           />
@@ -291,12 +292,12 @@ export function ChildDetail({ navigation, route }: Props) {
         variant="confirm"
         title="Hesap kapatılsın mı?"
         message={`${child.fullName} hesabı kapatılacak. Aile üyeliği devam eder; kart ve hesap kullanımı sonlanır.`}
-        primaryLabel="Hesabı Kapat"
+        primaryLabel={t('account.closeAccount')}
         primaryLoading={closing}
         onPrimary={() => {
           void confirmCloseAccount();
         }}
-        secondaryLabel="Vazgeç"
+        secondaryLabel={t('common.cancel')}
         onSecondary={() => {
           if (!closing) {
             setDetailModal(null);
@@ -312,12 +313,12 @@ export function ChildDetail({ navigation, route }: Props) {
       <AppModal
         visible={detailModal === 'blockedClose'}
         variant="error"
-        title="Hesap kapatılamıyor"
+        title={t('account.cannotCloseTitle')}
         message={blockedCloseMessage(
           child.account.balance,
           child.account.blockedAmount,
         )}
-        primaryLabel="Anladım"
+        primaryLabel={t('common.understood')}
         onPrimary={() => setDetailModal(null)}
         onRequestClose={() => setDetailModal(null)}
       />
@@ -327,12 +328,12 @@ export function ChildDetail({ navigation, route }: Props) {
         variant="confirm"
         title="Yeni hesap açılsın mı?"
         message={`${child.fullName} için yeni bir Kliq Kids hesabı açılacak. Eski hesap geri açılmaz.`}
-        primaryLabel="Hesap Aç"
+        primaryLabel={t('account.openAccount')}
         primaryLoading={reopening}
         onPrimary={() => {
           void confirmReopenAccount();
         }}
-        secondaryLabel="Vazgeç"
+        secondaryLabel={t('common.cancel')}
         onSecondary={() => {
           if (!reopening) {
             setDetailModal(null);

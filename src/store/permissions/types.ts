@@ -1,7 +1,7 @@
 import type {
-  ChildPermissions,
-  ParentPermissions,
   PermissionsData,
+  RawChildPermissions,
+  RawParentPermissions,
   SubjectPermissions,
 } from '../../services/types';
 
@@ -23,24 +23,24 @@ export type PermissionsState = {
 export type PermissionsActions = {
   getPermissionsData: () => PermissionsData;
   getDefaultMonthlyLimit: () => string;
-  getChildPermissions: (childId: string) => ChildPermissions;
-  getParentPermissions: (parentId: string) => ParentPermissions;
+  getChildPermissions: (childId: string) => RawChildPermissions;
+  getParentPermissions: (parentId: string) => RawParentPermissions;
   updateChildPermissions: (
     childId: string,
     payload: PermissionUpdatePayload,
-  ) => ChildPermissions;
+  ) => RawChildPermissions;
   updateParentPermissions: (
     parentId: string,
     payload: PermissionUpdatePayload,
-  ) => ParentPermissions;
+  ) => RawParentPermissions;
   resetPermissionsState: () => Promise<void>;
 };
 
 export type PermissionsStore = PermissionsState & PermissionsActions;
 
 export type {
-  ChildPermissions,
-  ParentPermissions,
   PermissionsData,
+  RawChildPermissions,
+  RawParentPermissions,
   SubjectPermissions,
 };

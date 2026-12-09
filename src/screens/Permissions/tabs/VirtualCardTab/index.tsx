@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../../../hooks/useAppTheme';
 import { CardPermissionsPanel } from '../../components/CardPermissionsPanel';
 import type { PermissionsTabProps } from '../../types';
@@ -7,6 +8,7 @@ import { createStyles, createSwitchColors } from './styles';
 const virtualCardThumb = require('../../../../assets/images/grayCard.png');
 
 export default function VirtualCardTab(props: PermissionsTabProps) {
+  const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const switchColors = useMemo(() => createSwitchColors(colors), [colors]);
@@ -15,8 +17,10 @@ export default function VirtualCardTab(props: PermissionsTabProps) {
     <CardPermissionsPanel
       {...props}
       cardThumb={virtualCardThumb}
-      fallbackSectionTitle="Sanal Kart Kullanım İşlem Yetkileri"
-      fallbackLimitSectionTitle="Sanal Kart Harcama Limiti"
+      fallbackSectionTitle={t('content.permission.tab.VIRTUAL_CARD')}
+      fallbackLimitSectionTitle={t(
+        'content.permission.limitSection.VIRTUAL_CARD',
+      )}
       styles={styles}
       switchColors={switchColors}
     />

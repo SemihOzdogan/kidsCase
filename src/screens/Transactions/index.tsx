@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Image, StatusBar, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '../../../transactions';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
@@ -23,12 +24,13 @@ type Props = NativeStackScreenProps<KidsStackParamList, 'Transactions'>;
 const emptyTransactionsArt = require('../../assets/images/emptyTransactions.png');
 
 const INITIAL_FILTERS: TransactionFiltersValue = {
-  kind: 'Tümü',
+  kind: 'ALL',
   startDay: '',
   endDay: '',
 };
 
 export function Transactions({ navigation }: Props) {
+  const { t, i18n } = useTranslation();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { data, loading, error, reload } = useServiceQuery(async () => {
@@ -37,18 +39,18 @@ export function Transactions({ navigation }: Props) {
       getTransactionFilterTypes(),
     ]);
     return { transactions, filterTypes };
-  }, []);
+  }, [i18n.language]);
 
   const [filters, setFilters] =
     useState<TransactionFiltersValue>(INITIAL_FILTERS);
 
   const transactions = data?.transactions;
   const types = data?.filterTypes ?? [
-    'Tümü',
-    'Bankadan Para Yükleme',
-    'Kredi Kartından Para Yükleme',
-    'Kredi ile Para Yükleme',
-    'Bankaya Para Çekme',
+    'ALL',
+    'BANK_TOPUP',
+    'CARD_TOPUP',
+    'CREDIT_TOPUP',
+    'BANK_WITHDRAW',
   ];
 
   const availableDays = useMemo(
@@ -68,7 +70,7 @@ export function Transactions({ navigation }: Props) {
     return (
       <View style={styles.page}>
         <ScreenHeader
-          title="Hesap Hareketlerim"
+          title={t('transaction.myMovements')}
           onBack={() => navigation.goBack()}
         />
         {loading ? (
@@ -84,7 +86,7 @@ export function Transactions({ navigation }: Props) {
     <View style={styles.page}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <ScreenHeader
-        title="Hesap Hareketlerim"
+        title={t('transaction.myMovements')}
         onBack={() => navigation.goBack()}
       />
       <View style={styles.body}>
@@ -124,9 +126,11 @@ export function Transactions({ navigation }: Props) {
                   style={styles.emptyArt}
                   resizeMode="contain"
                 />
-                <Text style={styles.emptyTitle}>İşlem Bulunamadı</Text>
+                <Text style={styles.emptyTitle}>
+                  {t('transaction.emptyTitle')}
+                </Text>
                 <Text style={styles.emptyCopy}>
-                  Seçilen tarih ve işlem türüne ait işlemin bulunmuyor.
+                  {t('transaction.emptyCopy')}
                 </Text>
               </View>
             </View>

@@ -1,3 +1,5 @@
+import { formatMoneyAmount } from '../i18n/format';
+
 const MAX_DIGITS = 12;
 
 export function moneyDigitsFromDisplay(value: string): string {
@@ -12,10 +14,7 @@ export function formatMoneyDigits(digits: string): string {
   const normalized = stripLeadingZeros(digits.replace(/\D/g, '').slice(0, MAX_DIGITS));
   const kurus = Number.parseInt(normalized || '0', 10);
   const amount = kurus / 100;
-  return `${amount.toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} TL`;
+  return formatMoneyAmount(amount);
 }
 
 export function formatMoneyInput(value: string): string {

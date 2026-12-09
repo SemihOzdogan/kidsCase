@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_ITEMS, type TabRoute } from '../../constants/tabs';
 import { useAppTheme } from '../../hooks/useAppTheme';
@@ -13,6 +14,7 @@ export type BottomNavProps = {
 };
 
 export function BottomNav({ active, onNavigate }: BottomNavProps) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -27,18 +29,19 @@ export function BottomNav({ active, onNavigate }: BottomNavProps) {
       >
         {TAB_ITEMS.map(tab => {
           const selected = active === tab.route;
+          const label = t(tab.labelKey);
           return (
             <Pressable
               key={tab.route}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={tab.label}
+              accessibilityLabel={label}
               onPress={() => onNavigate(tab.route)}
               style={styles.navItem}
             >
               <TabIcon route={tab.route} selected={selected} />
               <Text style={[styles.navLabel, selected && styles.navSelected]}>
-                {tab.label}
+                {label}
               </Text>
             </Pressable>
           );

@@ -4,8 +4,11 @@ import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { resolveFilterLabel } from '../../content/resolve';
 import { useAppTheme } from '../../hooks/useAppTheme';
+import { getDatePickerLocale, getLocaleTag } from '../../i18n/format';
 import { Text } from '../AppText';
 import { Icon } from '../Icon';
 import { createStyles } from './styles';
@@ -25,20 +28,15 @@ type Props = {
   availableDays?: string[];
 };
 
-const PLACEHOLDERS = {
-  kind: 'İşlem Tipi',
-  start: 'Başlangıç Tarihi',
-  end: 'Bitiş Tarihi',
-} as const;
-
 const CHEVRON = '#B0B6C3';
 const DEFAULT_KINDS = [
-  'Tümü',
-  'Bankadan Para Yükleme',
-  'Kredi Kartından Para Yükleme',
-  'Kredi ile Para Yükleme',
-  'Bankaya Para Çekme',
+  'ALL',
+  'BANK_TOPUP',
+  'CARD_TOPUP',
+  'CREDIT_TOPUP',
+  'BANK_WITHDRAW',
 ];
+const ALL_KIND = 'ALL';
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -65,18 +63,18 @@ function parseIsoDay(day: string, fallback: Date) {
 export function normalizeKindLabel(value: string) {
   return value
     .trim()
-    .toLocaleLowerCase('tr-TR')
+    .toLocaleLowerCase(getLocaleTag())
     .replace(/\s+/g, ' ');
 }
 
 function resolveKindOption(draft: string, kindOptions: string[]) {
   const normalized = normalizeKindLabel(String(draft ?? ''));
   if (!normalized) {
-    return 'Tümü';
+    return ALL_KIND;
   }
   return (
     kindOptions.find(option => normalizeKindLabel(option) === normalized) ??
-    'Tümü'
+    ALL_KIND
   );
 }
 
@@ -89,22 +87,28 @@ export function TransactionFilters({
   onChange,
   kindOptions = DEFAULT_KINDS,
 }: Props) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [picker, setPicker] = useState<PickerField | null>(null);
-  const [kindDraft, setKindDraft] = useState('Tümü');
+  const [kindDraft, setKindDraft] = useState(ALL_KIND);
   const [dayDraft, setDayDraft] = useState('');
-  const kindDraftRef = useRef('Tümü');
+  const kindDraftRef = useRef(ALL_KIND);
   const dayDraftRef = useRef('');
   const pickerRef = useRef<PickerField | null>(null);
+  const placeholders = {
+    kind: t('transaction.type'),
+    start: t('transaction.startDate'),
+    end: t('transaction.endDate'),
+  };
 
   const today = toIsoDay(new Date());
 
   function openPicker(field: PickerField) {
     pickerRef.current = field;
     if (field === 'kind') {
-      const next = value.kind || 'Tümü';
+      const next = value.kind || ALL_KIND;
       kindDraftRef.current = next;
       setKindDraft(next);
     } else if (field === 'start') {
@@ -213,16 +217,18 @@ export function TransactionFilters({
     setDayDraft(day);
   }
 
-  const kindEmpty = !value.kind || value.kind === 'Tümü';
+  const kindEmpty = !value.kind || value.kind === ALL_KIND;
   const startFilled = isIsoDay(value.startDay);
   const endFilled = isIsoDay(value.endDay);
-  const kindValue = kindEmpty ? PLACEHOLDERS.kind : value.kind;
+  const kindValue = kindEmpty
+    ? placeholders.kind
+    : resolveFilterLabel(value.kind, t);
   const startValue = startFilled
     ? formatFilterDay(value.startDay)
-    : PLACEHOLDERS.start;
+    : placeholders.start;
   const endValue = endFilled
     ? formatFilterDay(value.endDay)
-    : PLACEHOLDERS.end;
+    : placeholders.end;
 
   const showIosSheet = picker !== null && Platform.OS === 'ios';
   const showAndroidDate =
@@ -234,11 +240,11 @@ export function TransactionFilters({
       <View style={styles.filters}>
         <View style={styles.fieldWrap}>
           {!kindEmpty ? (
-            <Text style={styles.floatingLabel}>{PLACEHOLDERS.kind}</Text>
+            <Text style={styles.floatingLabel}>{placeholders.kind}</Text>
           ) : null}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={PLACEHOLDERS.kind}
+            accessibilityLabel={placeholders.kind}
             onPress={() => openPicker('kind')}
             style={styles.field}
           >
@@ -253,11 +259,11 @@ export function TransactionFilters({
             ) : (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="İşlem tipini sıfırla"
+                accessibilityLabel={t('transaction.resetType')}
                 hitSlop={8}
                 onPress={event => {
                   event.stopPropagation?.();
-                  onChange({ ...value, kind: 'Tümü' });
+                  onChange({ ...value, kind: ALL_KIND });
                 }}
               >
                 <Icon name="close" size={18} color={CHEVRON} />
@@ -269,11 +275,11 @@ export function TransactionFilters({
         <View style={styles.fieldRow}>
           <View style={[styles.fieldWrap, styles.fieldWrapHalf]}>
             {startFilled ? (
-              <Text style={styles.floatingLabel}>{PLACEHOLDERS.start}</Text>
+              <Text style={styles.floatingLabel}>{placeholders.start}</Text>
             ) : null}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={PLACEHOLDERS.start}
+              accessibilityLabel={placeholders.start}
               onPress={() => openPicker('start')}
               style={styles.field}
             >
@@ -289,7 +295,7 @@ export function TransactionFilters({
               {startFilled ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Başlangıç tarihini sıfırla"
+                  accessibilityLabel={t('transaction.resetStart')}
                   hitSlop={8}
                   onPress={event => {
                     event.stopPropagation?.();
@@ -306,11 +312,11 @@ export function TransactionFilters({
 
           <View style={[styles.fieldWrap, styles.fieldWrapHalf]}>
             {endFilled ? (
-              <Text style={styles.floatingLabel}>{PLACEHOLDERS.end}</Text>
+              <Text style={styles.floatingLabel}>{placeholders.end}</Text>
             ) : null}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={PLACEHOLDERS.end}
+              accessibilityLabel={placeholders.end}
               onPress={() => openPicker('end')}
               style={styles.field}
             >
@@ -326,7 +332,7 @@ export function TransactionFilters({
               {endFilled ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Bitiş tarihini sıfırla"
+                  accessibilityLabel={t('transaction.resetEnd')}
                   hitSlop={8}
                   onPress={event => {
                     event.stopPropagation?.();
@@ -348,7 +354,7 @@ export function TransactionFilters({
           value={parseIsoDay(dayDraft, new Date())}
           mode="date"
           display="default"
-          locale="tr-TR"
+          locale={getDatePickerLocale()}
           onChange={onDateChange}
           minimumDate={
             picker === 'end' && isIsoDay(value.startDay)
@@ -384,7 +390,11 @@ export function TransactionFilters({
                 dropdownIconColor={colors.textPrimary}
               >
                 {kindOptions.map(option => (
-                  <Picker.Item key={option} label={option} value={option} />
+                  <Picker.Item
+                    key={option}
+                    label={resolveFilterLabel(option, t)}
+                    value={option}
+                  />
                 ))}
               </Picker>
               <Pressable
@@ -392,7 +402,7 @@ export function TransactionFilters({
                 style={styles.androidDone}
                 onPress={apply}
               >
-                <Text style={styles.doneText}>Tamam</Text>
+                <Text style={styles.doneText}>{t('common.ok')}</Text>
               </Pressable>
             </View>
           </View>
@@ -417,12 +427,12 @@ export function TransactionFilters({
               {picker === 'start' || picker === 'end' ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Tarihi sıfırla"
+                  accessibilityLabel={t('transaction.resetDate')}
                   onPress={clearCurrentDate}
                   style={styles.clearButton}
                   hitSlop={8}
                 >
-                  <Text style={styles.clearText}>Temizle</Text>
+                  <Text style={styles.clearText}>{t('common.clear')}</Text>
                 </Pressable>
               ) : (
                 <View style={styles.toolbarSpacer} />
@@ -430,12 +440,12 @@ export function TransactionFilters({
               <View style={styles.toolbarSpacer} />
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Tamam"
+                accessibilityLabel={t('common.ok')}
                 onPress={apply}
                 style={styles.doneButton}
                 hitSlop={8}
               >
-                <Text style={styles.doneText}>Tamam</Text>
+                <Text style={styles.doneText}>{t('common.ok')}</Text>
               </Pressable>
             </View>
 
@@ -451,7 +461,11 @@ export function TransactionFilters({
                 itemStyle={{ color: colors.textPrimary }}
               >
                 {kindOptions.map(option => (
-                  <Picker.Item key={option} label={option} value={option} />
+                  <Picker.Item
+                    key={option}
+                    label={resolveFilterLabel(option, t)}
+                    value={option}
+                  />
                 ))}
               </Picker>
             ) : (
@@ -459,7 +473,7 @@ export function TransactionFilters({
                 value={parseIsoDay(dayDraft, new Date())}
                 mode="date"
                 display="spinner"
-                locale="tr-TR"
+                locale={getDatePickerLocale()}
                 themeVariant={isDark ? 'dark' : 'light'}
                 onChange={onDateChange}
                 style={styles.iosPicker}
@@ -505,56 +519,56 @@ export function matchesTransactionFilters(
   }
 
   const kindRaw = (filters.kind ?? '').trim();
-  if (!kindRaw || kindRaw === 'Tümü' || kindRaw === PLACEHOLDERS.kind) {
+  if (!kindRaw || kindRaw === ALL_KIND || kindRaw === 'Tümü') {
     return true;
   }
 
-  const kind = normalizeKindLabel(kindRaw);
-  const category = normalizeKindLabel(item.category ?? '');
+  const categoryCode = String(
+    (item as { categoryCode?: string }).categoryCode ?? '',
+  ).toUpperCase();
+  const kindCode = kindRaw.toUpperCase();
   const icon = normalizeKindLabel(item.icon ?? '');
   const status = normalizeKindLabel(item.status ?? '');
   const amount =
     item.amountInKurus ??
     (item.amount != null ? Math.round(item.amount * 100) : 0);
 
-  if (category && category === kind) {
-    return true;
+  if (
+    kindCode === 'BANK_TOPUP' ||
+    kindCode === 'CARD_TOPUP' ||
+    kindCode === 'CREDIT_TOPUP' ||
+    kindCode === 'BANK_WITHDRAW' ||
+    kindCode === 'CARD_SPEND' ||
+    kindCode === 'OUTGOING' ||
+    kindCode === 'INCOMING' ||
+    kindCode === 'FAST_OUT'
+  ) {
+    return categoryCode === kindCode;
   }
 
-  if (
-    kind === 'bankadan para yükleme' ||
-    kind === 'kredi kartından para yükleme' ||
-    kind === 'kredi ile para yükleme' ||
-    kind === 'bankaya para çekme'
-  ) {
-    return category === kind;
-  }
-
-  if (
-    kind === 'gelen para' ||
-    kind === 'para girişi' ||
-    kind === 'gelen transferler'
-  ) {
+  if (kindCode === 'INCOME') {
     return amount > 0 || item.type === 'INCOME' || icon === 'incoming';
   }
 
-  if (kind === 'kartla harcama') {
-    return category === 'kartla harcama' || icon === 'card';
-  }
-
-  if (kind === 'giden para' || kind === 'harcama' || kind === 'harcamalar') {
+  if (kindCode === 'EXPENSE') {
     return amount < 0 || item.type === 'EXPENSE' || icon === 'outgoing';
   }
 
-  if (kind === 'onay bekleyenler') {
+  if (kindCode === 'PENDING_APPROVAL') {
     return (
       status === 'pending_approval' ||
       status === 'pending' ||
-      item.type === 'PENDING_APPROVAL'
+      item.type === 'PENDING_APPROVAL' ||
+      item.status === 'PENDING_APPROVAL'
     );
   }
 
-  // Child / free-form categories: substring match both ways when meaningful
+  // Legacy localized label fallback during migration
+  const category = normalizeKindLabel(item.category ?? '');
+  const kind = normalizeKindLabel(kindRaw);
+  if (category && category === kind) {
+    return true;
+  }
   if (category.length >= 3 && kind.length >= 3) {
     return category.includes(kind) || kind.includes(category);
   }

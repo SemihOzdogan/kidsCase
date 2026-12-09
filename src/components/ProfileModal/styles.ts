@@ -19,7 +19,7 @@ export function createStyles(colors: ColorTokens) {
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
       overflow: 'hidden',
-      minHeight: '63%',
+      height: '63%',
       shadowColor: colors.cardShadow,
       shadowOpacity: 0.22,
       shadowRadius: 24,
@@ -30,7 +30,7 @@ export function createStyles(colors: ColorTokens) {
       backgroundColor: colors.ink,
       alignItems: 'center',
       paddingTop: 4,
-      paddingBottom: 36,
+      paddingBottom: 28,
       paddingHorizontal: 20,
     },
     handleHit: {
@@ -113,34 +113,9 @@ export function createStyles(colors: ColorTokens) {
       color: 'rgba(255,255,255,0.65)',
     },
     body: {
-      marginTop: -28,
       paddingHorizontal: 20,
-      gap: 12,
+      paddingTop: 14,
       flex: 1,
-    },
-    balanceCard: {
-      backgroundColor: colors.white,
-      borderRadius: 20,
-      paddingHorizontal: 18,
-      paddingVertical: 16,
-      gap: 4,
-      borderWidth: 1,
-      borderColor: colors.border,
-      shadowColor: colors.cardShadow,
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      shadowOffset: { width: 0, height: 2 },
-      elevation: 2,
-    },
-    balanceLabel: {
-      color: colors.muted,
-      fontSize: 12,
-      fontWeight: '700',
-    },
-    balanceValue: {
-      color: colors.textPrimary,
-      fontSize: 28,
-      fontWeight: '800',
     },
     panel: {
       backgroundColor: colors.white,
@@ -154,7 +129,7 @@ export function createStyles(colors: ColorTokens) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      paddingVertical: 14,
+      paddingVertical: 12,
     },
     rowDivider: {
       borderBottomWidth: StyleSheet.hairlineWidth,
@@ -198,10 +173,10 @@ export function createStyles(colors: ColorTokens) {
     },
     footer: {
       paddingHorizontal: 20,
-      paddingTop: 10,
+      paddingTop: 8,
     },
     closeButton: {
-      marginTop: 2,
+      marginTop: 0,
     },
   });
 }

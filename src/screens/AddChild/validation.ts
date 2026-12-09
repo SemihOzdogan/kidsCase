@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import * as Yup from 'yup';
 
 export type AddChildFormValues = {
@@ -9,6 +10,7 @@ export type AddChildSchemaOptions = {
   nationalLength: number;
   /** Apply Turkish mobile (cep) rules when true. */
   useTrMask?: boolean;
+  t: TFunction;
 };
 
 /**
@@ -54,20 +56,20 @@ export function isValidTrGsm(value: string): boolean {
 }
 
 export function createAddChildSchema(options: AddChildSchemaOptions) {
-  const { nationalLength, useTrMask = false } = options;
+  const { nationalLength, useTrMask = false, t } = options;
 
   let gsm = Yup.string()
-    .required('GSM numarası zorunludur')
-    .matches(/^\d+$/, 'GSM numarası yalnızca rakamlardan oluşmalıdır')
+    .required(t('addChild.validation.gsmRequired'))
+    .matches(/^\d+$/, t('addChild.validation.gsmDigits'))
     .length(
       nationalLength,
-      `GSM numarası ${nationalLength} haneli olmalıdır`,
+      t('addChild.validation.gsmLength', { count: nationalLength }),
     );
 
   if (useTrMask) {
     gsm = gsm.test(
       'tr-mobile',
-      'Geçerli bir cep telefonu numarası giriniz',
+      t('addChild.validation.gsmInvalid'),
       value => (value ? isValidTrGsm(value) : false),
     );
   }
@@ -75,11 +77,13 @@ export function createAddChildSchema(options: AddChildSchemaOptions) {
   return Yup.object({
     gsm,
     tckn: Yup.string()
-      .required('TCKN zorunludur')
-      .matches(/^\d+$/, 'TCKN yalnızca rakamlardan oluşmalıdır')
-      .length(11, 'TCKN 11 haneli olmalıdır')
-      .test('tckn-algorithm', 'Geçersiz TCKN', value =>
-        value ? isValidTckn(value) : false,
+      .required(t('addChild.validation.tcknRequired'))
+      .matches(/^\d+$/, t('addChild.validation.tcknDigits'))
+      .length(11, t('addChild.validation.tcknLength'))
+      .test(
+        'tckn-algorithm',
+        t('addChild.validation.tcknInvalid'),
+        value => (value ? isValidTckn(value) : false),
       ),
   });
 }

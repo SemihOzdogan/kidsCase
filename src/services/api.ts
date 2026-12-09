@@ -1,4 +1,16 @@
 import {
+  localizePermissionsSubject,
+  resolveActionLabel,
+  resolveCategoryLabel,
+  resolveOnboardingCopy,
+  resolveOperationLabel,
+  resolvePromoCopy,
+  resolveQuickActionLabel,
+  resolveTxRowLabel,
+} from '../content/resolve';
+import i18n from '../i18n';
+import { formatMoneyAmount } from '../i18n/format';
+import {
   useChildrenStore,
   useNotificationsStore,
   usePermissionsStore,
@@ -111,8 +123,10 @@ export async function registerChild(
   const registered = useChildrenStore.getState().registerChild(candidateId);
   if (registered) {
     useNotificationsStore.getState().createNotification({
-      title: 'Aile üyesi eklendi',
-      body: `${registered.fullName} aile üyesi olarak eklendi.`,
+      title: i18n.t('content.notification.memberAdded.title'),
+      body: i18n.t('content.notification.memberAdded.body', {
+        name: registered.fullName,
+      }),
     });
   }
   return registered;
@@ -188,8 +202,10 @@ export async function closeChildAccount(
   }
 
   useNotificationsStore.getState().createNotification({
-    title: 'Hesap kapatıldı',
-    body: `${closed.fullName} hesabı kapatıldı. Aile üyeliği devam ediyor.`,
+    title: i18n.t('content.notification.accountClosed.title'),
+    body: i18n.t('content.notification.accountClosed.body', {
+      name: closed.fullName,
+    }),
   });
   return { status: 'closed', child: closed };
 }
@@ -201,21 +217,40 @@ export async function reopenChildAccount(
   const reopened = useChildrenStore.getState().reopenChildAccount(childId);
   if (reopened) {
     useNotificationsStore.getState().createNotification({
-      title: 'Yeni hesap açıldı',
-      body: `${reopened.fullName} için yeni hesap talebi alındı.`,
+      title: i18n.t('content.notification.accountOpened.title'),
+      body: i18n.t('content.notification.accountOpened.body', {
+        name: reopened.fullName,
+      }),
     });
   }
   return reopened;
 }
 
+function localizeDetailMeta<T extends {
+  accountActions: Array<{ key: string; label?: string }>;
+  financialActions: Array<{ key: string; label?: string }>;
+}>(data: T) {
+  return {
+    ...data,
+    accountActions: data.accountActions.map(action => ({
+      ...action,
+      label: resolveActionLabel(action.key),
+    })),
+    financialActions: data.financialActions.map(action => ({
+      ...action,
+      label: resolveActionLabel(action.key),
+    })),
+  };
+}
+
 export async function getChildDetailMeta(): Promise<ChildDetailMeta> {
   const { data } = await apiClient.get<ChildDetailMeta>('/child-detail');
-  return data;
+  return localizeDetailMeta(data) as ChildDetailMeta;
 }
 
 export async function getParentDetailMeta(): Promise<ParentDetailMeta> {
   const { data } = await apiClient.get<ParentDetailMeta>('/parent-detail');
-  return data;
+  return localizeDetailMeta(data) as ParentDetailMeta;
 }
 
 // ── Transactions ────────────────────────────────────────────────────
@@ -228,16 +263,14 @@ function formatTransactionDateTime(iso: string): string {
 }
 
 function formatAbsoluteAmount(amount: number) {
-  return `${Math.abs(amount).toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} TL`;
+  return formatMoneyAmount(amount, { absolute: true });
 }
 
 type RawTransactionItem = {
   id: string;
   title: string;
-  category: string;
+  category?: string;
+  categoryCode?: string;
   status: string;
   amount: number;
   date: string;
@@ -245,51 +278,138 @@ type RawTransactionItem = {
   categoryIcon?: string;
   formattedDate?: string;
   channel?: string;
+  channelCode?: string;
   fee?: number;
   detail?: {
     headline?: string;
     subheadline?: string;
-    rows?: Array<{ label: string; value: string; emphasize?: boolean }>;
+    subheadlineCode?: string;
+    rows?: Array<{
+      label?: string;
+      labelKey?: string;
+      value?: string;
+      valueCode?: string;
+      emphasize?: boolean;
+    }>;
   };
 };
 
+function resolveChannelLabel(code?: string) {
+  if (!code) {
+    return i18n.t('transaction.channelDefault');
+  }
+  const key = `content.channel.${code}`;
+  const translated = i18n.t(key);
+  return translated === key ? code : translated;
+}
+
 function buildDefaultDetailRows(
   item: RawTransactionItem,
+  categoryLabel: string,
+  channelLabel: string,
   formattedDateTime: string,
   fee: number,
 ) {
   const rows = [
-    { label: 'İşlem Tipi', value: item.category },
-    { label: 'İşlem Tarihi', value: formattedDateTime },
-    { label: 'Kanal', value: item.channel ?? 'İnternet-Mobil' },
-    { label: 'Tutar', value: formatAbsoluteAmount(item.amount) },
+    { label: i18n.t('transaction.type'), value: categoryLabel },
+    { label: i18n.t('transaction.date'), value: formattedDateTime },
+    {
+      label: i18n.t('transaction.channel'),
+      value: channelLabel,
+    },
+    {
+      label: i18n.t('common.amount'),
+      value: formatAbsoluteAmount(item.amount),
+    },
   ];
   if (fee > 0) {
-    rows.push({ label: 'İşlem Ücreti', value: formatAbsoluteAmount(fee) });
+    rows.push({
+      label: i18n.t('transaction.fee'),
+      value: formatAbsoluteAmount(fee),
+    });
   }
-  rows.push({ label: 'Açıklama', value: '-' });
+  rows.push({ label: i18n.t('transaction.description'), value: '-' });
   return rows;
+}
+
+function mapDetailRows(
+  item: RawTransactionItem,
+  categoryLabel: string,
+  channelLabel: string,
+  formattedDateTime: string,
+  fee: number,
+) {
+  const rawRows = item.detail?.rows;
+  if (!rawRows || rawRows.length === 0) {
+    return buildDefaultDetailRows(
+      item,
+      categoryLabel,
+      channelLabel,
+      formattedDateTime,
+      fee,
+    );
+  }
+
+  return rawRows.map(row => {
+    const label = row.labelKey
+      ? resolveTxRowLabel(row.labelKey)
+      : row.label ?? '';
+    let value = row.value ?? '';
+    if (row.valueCode) {
+      if (row.valueCode === 'FAST_OUT_TYPE') {
+        value = resolveCategoryLabel('FAST_OUT_TYPE');
+      } else if (row.labelKey === 'channel') {
+        value = resolveChannelLabel(row.valueCode);
+      } else {
+        value = resolveCategoryLabel(row.valueCode);
+      }
+    } else if (row.labelKey === 'amount') {
+      value = formatAbsoluteAmount(item.amount);
+    } else if (row.labelKey === 'fee') {
+      value = formatAbsoluteAmount(fee);
+    } else if (row.labelKey === 'date') {
+      value = formattedDateTime;
+    } else if (row.labelKey === 'type' && !row.valueCode) {
+      value = categoryLabel;
+    } else if (row.labelKey === 'channel' && !row.valueCode) {
+      value = channelLabel;
+    }
+    return { label, value, emphasize: row.emphasize };
+  });
 }
 
 function mapTransactionItem(
   item: RawTransactionItem,
   childId?: string,
 ): NormalizedTransaction {
-  const formattedDateTime =
-    item.formattedDate ?? formatTransactionDateTime(item.date);
+  const formattedDateTime = formatTransactionDateTime(item.date);
   const fee = item.fee ?? 0;
   const amountInKurus = Math.round(item.amount * 100);
   const feeInKurus = Math.round(fee * 100);
   const totalInKurus = Math.abs(amountInKurus) + feeInKurus;
-  const detailRows =
-    item.detail?.rows && item.detail.rows.length > 0
-      ? item.detail.rows
-      : buildDefaultDetailRows(item, formattedDateTime, fee);
+  const categoryCode = item.categoryCode ?? item.category ?? 'OUTGOING';
+  const categoryLabel = item.categoryCode
+    ? resolveCategoryLabel(item.categoryCode)
+    : item.category ?? resolveCategoryLabel('OUTGOING');
+  const channelLabel = resolveChannelLabel(
+    item.channelCode ?? item.channel,
+  );
+  const subheadline = item.detail?.subheadlineCode
+    ? resolveCategoryLabel(item.detail.subheadlineCode)
+    : item.detail?.subheadline ?? categoryLabel;
+  const detailRows = mapDetailRows(
+    item,
+    categoryLabel,
+    channelLabel,
+    formattedDateTime,
+    fee,
+  );
 
   return {
     id: item.id,
     title: item.title,
-    category: item.category,
+    category: categoryLabel,
+    categoryCode,
     childId,
     status: item.status,
     day: item.date.slice(0, 10),
@@ -299,9 +419,9 @@ function mapTransactionItem(
     totalInKurus,
     icon: item.icon ?? item.categoryIcon,
     formattedDateTime,
-    channel: item.channel ?? 'İnternet-Mobil',
+    channel: channelLabel,
     headline: item.detail?.headline ?? item.title,
-    subheadline: item.detail?.subheadline ?? item.category,
+    subheadline,
     detailRows,
     formattedTotal: formatAbsoluteAmount(totalInKurus / 100),
   };
@@ -367,6 +487,29 @@ export async function getTransactionById(
   );
 }
 
+function localizeChildTransactionsGroup(
+  group: ChildTransactionsGroup,
+  childId?: string,
+): ChildTransactionsGroup {
+  return {
+    ...group,
+    ...(childId ? { childId } : null),
+    items: group.items.map(item => {
+      const categoryCode =
+        'categoryCode' in item && item.categoryCode
+          ? String(item.categoryCode)
+          : 'category' in item && item.category
+            ? String(item.category)
+            : 'OUTGOING';
+      return {
+        ...item,
+        categoryCode,
+        category: resolveCategoryLabel(categoryCode),
+      };
+    }),
+  } as ChildTransactionsGroup;
+}
+
 export async function getChildTransactions(
   childId: string,
 ): Promise<ChildTransactionsGroup | null> {
@@ -376,7 +519,7 @@ export async function getChildTransactions(
       childId as keyof TransactionsData['transactionsByChild']
     ];
   if (group) {
-    return group;
+    return localizeChildTransactionsGroup(group);
   }
 
   // Newly registered children start with the empty transactions template.
@@ -384,12 +527,10 @@ export async function getChildTransactions(
   if (!emptyTemplate) {
     return null;
   }
-  return {
-    ...emptyTemplate,
-    childId,
-  };
+  return localizeChildTransactionsGroup(emptyTemplate, childId);
 }
 
+/** Stable filter codes from mock/API. Localize at render with content.filter.*. */
 export async function getTransactionFilterTypes(): Promise<string[]> {
   const { data } = await apiClient.get<TransactionsMeta>('/transactions-meta');
   return data.filterTypes;
@@ -406,14 +547,20 @@ export async function getPermissionsByChildId(
   childId: string,
 ): Promise<ChildPermissions | null> {
   await artificialDelay();
-  return usePermissionsStore.getState().getChildPermissions(childId);
+  const raw = usePermissionsStore.getState().getChildPermissions(childId);
+  return raw
+    ? (localizePermissionsSubject(raw) as unknown as ChildPermissions)
+    : null;
 }
 
 export async function getPermissionsByParentId(
   parentId: string,
 ): Promise<ParentPermissions | null> {
   await artificialDelay();
-  return usePermissionsStore.getState().getParentPermissions(parentId);
+  const raw = usePermissionsStore.getState().getParentPermissions(parentId);
+  return raw
+    ? (localizePermissionsSubject(raw) as unknown as ParentPermissions)
+    : null;
 }
 
 export async function updateChildPermissions(
@@ -429,12 +576,14 @@ export async function updateChildPermissions(
     .getChildrenData()
     .registeredChildren.find(item => item.id === childId);
   useNotificationsStore.getState().createNotification({
-    title: 'Limit ve yetkiler güncellendi',
+    title: i18n.t('content.notification.permissionsUpdated.title'),
     body: child
-      ? `${child.fullName} için limit ve yetki ayarları güncellendi.`
-      : 'Limit ve yetki ayarları güncellendi.',
+      ? i18n.t('content.notification.permissionsUpdated.body', {
+          name: child.fullName,
+        })
+      : i18n.t('content.notification.permissionsUpdated.bodyGeneric'),
   });
-  return updated;
+  return localizePermissionsSubject(updated) as unknown as ChildPermissions;
 }
 
 export async function updateParentPermissions(
@@ -447,20 +596,22 @@ export async function updateParentPermissions(
     .updateParentPermissions(parentId, payload);
   const parent = useChildrenStore.getState().getChildrenData().parentInfo;
   useNotificationsStore.getState().createNotification({
-    title: 'Limit ve yetkiler güncellendi',
+    title: i18n.t('content.notification.permissionsUpdated.title'),
     body:
       parent.parentId === parentId
-        ? `${parent.fullName} için limit ve yetki ayarları güncellendi.`
-        : 'Limit ve yetki ayarları güncellendi.',
+        ? i18n.t('content.notification.permissionsUpdated.body', {
+            name: parent.fullName,
+          })
+        : i18n.t('content.notification.permissionsUpdated.bodyGeneric'),
   });
-  return updated;
+  return localizePermissionsSubject(updated) as unknown as ParentPermissions;
 }
 
 // ── Content / UI payloads ───────────────────────────────────────────
 
 export async function getOnboarding(): Promise<OnboardingData> {
-  const { data } = await apiClient.get<OnboardingData>('/onboarding');
-  return data;
+  await artificialDelay();
+  return resolveOnboardingCopy() as OnboardingData;
 }
 
 export async function getNotifications(): Promise<NotificationItem[]> {
@@ -470,15 +621,32 @@ export async function getNotifications(): Promise<NotificationItem[]> {
 
 export async function getPromoSlides(): Promise<PromoSlide[]> {
   const { data } = await apiClient.get<PromoData>('/promo');
-  return data.slides;
+  return data.slides.map(slide => ({
+    id: slide.id,
+    ...resolvePromoCopy(slide.id),
+  }));
 }
 
 export async function getOperations(): Promise<OperationItem[]> {
   const { data } = await apiClient.get<OperationsData>('/operations');
-  return data.items;
+  return data.items.map(item => ({
+    kind: item.kind as OperationItem['kind'],
+    isNew: item.isNew,
+    label: resolveOperationLabel(item.kind),
+  }));
 }
 
-export async function getHomeQuickActions(): Promise<HomeData['quickActions']> {
+export type HomeQuickAction = {
+  code: string;
+  icon: string;
+  label: string;
+};
+
+export async function getHomeQuickActions(): Promise<HomeQuickAction[]> {
   const { data } = await apiClient.get<HomeData>('/home');
-  return data.quickActions;
+  return data.quickActions.map(action => ({
+    code: action.code,
+    icon: action.icon,
+    label: resolveQuickActionLabel(action.code),
+  }));
 }

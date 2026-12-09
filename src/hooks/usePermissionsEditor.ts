@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type {
   MasterToggle,
   PermissionItem,
@@ -41,6 +42,7 @@ function sourceMatchesSubject(
 }
 
 export function usePermissionsEditor(subject: PermissionsSubject) {
+  const { t, i18n } = useTranslation();
   const key = subjectKey(subject);
   const { data, loading, error, reload } = useServiceQuery(async () => {
     const [source, permissionsData] = await Promise.all([
@@ -56,11 +58,11 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
         permissionsData.defaultMonthlyLimit ?? DEFAULT_MONTHLY_LIMIT,
       ),
       toast: source?.notifications?.saveSuccessToast ?? {
-        title: 'Tebrikler!',
-        message: 'Kart ayarları başarıyla güncellendi.',
+        title: t('content.permission.toast.title'),
+        message: t('content.permission.toast.message'),
       },
     };
-  }, [key]);
+  }, [key, i18n.language, t]);
 
   const [activeTab, setActiveTab] = useState<TabId>('ACCOUNT_PERMISSIONS');
   const [dirty, setDirty] = useState(false);
@@ -161,7 +163,7 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
     }
 
     const permissionsPayload = data.source.tabs.flatMap(tab => {
-      const items = tab.permissions.map((permission: PermissionItem) => {
+      const items = tab.permissions.map(permission => {
         const patch: {
           id: string;
           isEnabled: boolean;

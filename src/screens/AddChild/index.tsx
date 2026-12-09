@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Formik } from 'formik';
+import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -51,15 +52,12 @@ const addChildErrorArt = require('../../assets/images/addChildError.png');
 type Props = NativeStackScreenProps<KidsStackParamList, 'AddChild'>;
 type FocusField = 'phone' | 'tckn' | null;
 type SuccessDestination = 'FamilyList' | 'Home';
-
-/** Figma error modal (addChildError + Uyarı!) */
-const NOT_FOUND_MODAL = {
-  type: 'ERROR' as const,
-  title: 'Uyarı!',
-  message:
-    'Girilen bilgiler, aile soybağı doğrulamasıyla eşleşmiyor. Bilgilerini kontrol ederek tekrar deneyebilirsin.',
-  primaryButtonText: 'Tekrar Dene',
-  secondaryButtonText: 'Vazgeç',
+type AddChildModal = {
+  type: 'SUCCESS' | 'ERROR';
+  title: string;
+  message: string;
+  primaryButtonText: string;
+  secondaryButtonText: string;
 };
 
 function formatTrGsmDisplay(digits: string): string {
@@ -85,6 +83,7 @@ function formatTrGsmDisplay(digits: string): string {
 }
 
 export function AddChild({ navigation }: Props) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -100,7 +99,7 @@ export function AddChild({ navigation }: Props) {
   const [lastSubmitValues, setLastSubmitValues] =
     useState<AddChildFormValues | null>(null);
   const [result, setResult] = useState<
-    CandidateChild | typeof NOT_FOUND_MODAL | null
+    CandidateChild | AddChildModal | null
   >(null);
 
   const validationSchema = useMemo(
@@ -108,32 +107,43 @@ export function AddChild({ navigation }: Props) {
       createAddChildSchema({
         nationalLength: country.nationalLength,
         useTrMask: country.useTrMask,
+        t,
       }),
-    [country.nationalLength, country.useTrMask],
+    [country.nationalLength, country.useTrMask, t],
   );
 
-  const phonePlaceholder = '(___) ___ __ __';
+  const phonePlaceholder = t('addChild.phonePlaceholder');
+  const notFoundModal = useMemo<AddChildModal>(
+    () => ({
+      type: 'ERROR',
+      title: t('addChild.errorTitle'),
+      message: t('addChild.errorMessage'),
+      primaryButtonText: t('addChild.errorPrimary'),
+      secondaryButtonText: t('addChild.errorSecondary'),
+    }),
+    [t],
+  );
 
   const modal = (() => {
     if (!result) {
       return null;
     }
-    if ('expectedModal' in result && result.expectedModal.type === 'SUCCESS') {
-      return {
-        type: 'SUCCESS' as const,
-        title: 'Tebrikler',
-        message: 'Kliq Ailem’e üye ekleme talebin başarıyla alındı.',
-        primaryButtonText: 'Kliq Ailem’e Git',
-        secondaryButtonText: 'Ana Sayfa’ya Dön',
-      };
-    }
-    if ('expectedModal' in result) {
-      return result.expectedModal;
+    if ('verificationScenario' in result) {
+      if (result.verificationScenario === 'SUCCESS') {
+        return {
+          type: 'SUCCESS' as const,
+          title: t('addChild.successTitle'),
+          message: t('addChild.successMessage'),
+          primaryButtonText: t('addChild.successPrimary'),
+          secondaryButtonText: t('addChild.successSecondary'),
+        };
+      }
+      return notFoundModal;
     }
     return result;
   })();
   const isSuccess = modal?.type === 'SUCCESS';
-  const isRetryPrimary = modal?.primaryButtonText === 'Tekrar Dene';
+  const isRetryPrimary = modal?.primaryButtonText === t('addChild.errorPrimary');
   const actionsBusy = submitting || successLoading !== null;
 
   async function verifyAndShowResult(values: AddChildFormValues) {
@@ -141,7 +151,7 @@ export function AddChild({ navigation }: Props) {
       gsm: values.gsm,
       tckn: values.tckn,
     });
-    setResult(matched ?? NOT_FOUND_MODAL);
+    setResult(matched ?? notFoundModal);
   }
 
   async function submitForm(values: AddChildFormValues) {
@@ -177,7 +187,7 @@ export function AddChild({ navigation }: Props) {
     }
     setSuccessLoading(destination);
     try {
-      if (result.expectedModal.type === 'SUCCESS') {
+      if (result.verificationScenario === 'SUCCESS') {
         await registerChild(result.id);
       }
       setResult(null);
@@ -213,9 +223,8 @@ export function AddChild({ navigation }: Props) {
     }
     if (
       result &&
-      'expectedModal' in result &&
-      result.expectedModal.type === 'SUCCESS' &&
-      result.expectedModal.secondaryButtonText
+      'verificationScenario' in result &&
+      result.verificationScenario === 'SUCCESS'
     ) {
       void finishSuccess('Home');
       return;
@@ -299,11 +308,13 @@ export function AddChild({ navigation }: Props) {
                           showGsmError && styles.floatingLabelError,
                         ]}
                       >
-                        GSM No
+                        {t('addChild.gsmLabel')}
                       </Text>
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`Ülke kodu ${country.dialCode}`}
+                        accessibilityLabel={t('addChild.countryCodeA11y', {
+                          code: country.dialCode,
+                        })}
                         onPress={() => {
                           Keyboard.dismiss();
                           setCountryPickerOpen(true);
@@ -345,7 +356,7 @@ export function AddChild({ navigation }: Props) {
                           placeholderTextColor={colors.mutedSoft}
                           keyboardType="number-pad"
                           style={styles.input}
-                          accessibilityLabel="GSM numarası"
+                          accessibilityLabel={t('addChild.gsmA11y')}
                         />
                       </View>
                     </View>
@@ -373,11 +384,11 @@ export function AddChild({ navigation }: Props) {
                         setFocus(null);
                         void setFieldTouched('tckn', true, true);
                       }}
-                      placeholder="TCKN"
+                      placeholder={t('addChild.tcknPlaceholder')}
                       placeholderTextColor={colors.mutedSoft}
                       keyboardType="number-pad"
                       style={styles.input}
-                      accessibilityLabel="TCKN"
+                      accessibilityLabel={t('addChild.tcknA11y')}
                       maxLength={11}
                     />
                   </View>
@@ -390,7 +401,7 @@ export function AddChild({ navigation }: Props) {
             </TouchableWithoutFeedback>
 
             <ScreenHeader
-              title="Aile Üyesi Ekle"
+              title={t('addChild.title')}
               onBack={() => navigation.goBack()}
               {...OVERLAY_HEADER_PROPS}
             />
@@ -398,7 +409,7 @@ export function AddChild({ navigation }: Props) {
             {!keyboardOpen ? (
               <SafeAreaView edges={['bottom']} style={styles.footer}>
                 <PrimaryButton
-                  label="Davet Gönder"
+                  label={t('addChild.sendInvite')}
                   disabled={!isValid}
                   loading={submitting}
                   onPress={() => {
@@ -427,7 +438,9 @@ export function AddChild({ navigation }: Props) {
                   onPress={() => setCountryPickerOpen(false)}
                 />
                 <View style={styles.pickerSheet}>
-                  <Text style={styles.pickerTitle}>Ülke Kodu</Text>
+                  <Text style={styles.pickerTitle}>
+                    {t('addChild.countryCode')}
+                  </Text>
                   <FlatList
                     style={styles.pickerList}
                     data={COUNTRY_DIAL_CODES}
@@ -445,7 +458,11 @@ export function AddChild({ navigation }: Props) {
                           ]}
                         >
                           <Text style={styles.flag}>{item.flag}</Text>
-                          <Text style={styles.pickerName}>{item.name}</Text>
+                          <Text style={styles.pickerName}>
+                            {t(`countries.${item.id}`, {
+                              defaultValue: item.name,
+                            })}
+                          </Text>
                           <Text style={styles.pickerDial}>{item.dialCode}</Text>
                         </Pressable>
                       );
@@ -456,7 +473,9 @@ export function AddChild({ navigation }: Props) {
                     onPress={() => setCountryPickerOpen(false)}
                     style={styles.pickerCancel}
                   >
-                    <Text style={styles.pickerCancelText}>Vazgeç</Text>
+                    <Text style={styles.pickerCancelText}>
+                      {t('common.cancel')}
+                    </Text>
                   </Pressable>
                 </View>
               </View>
@@ -470,7 +489,7 @@ export function AddChild({ navigation }: Props) {
               }
               title={modal?.title ?? ''}
               message={modal?.message}
-              primaryLabel={modal?.primaryButtonText ?? 'Tamam'}
+              primaryLabel={modal?.primaryButtonText ?? t('common.ok')}
               primaryDisabled={actionsBusy}
               secondaryDisabled={actionsBusy}
               primaryLoading={successLoading === 'FamilyList'}

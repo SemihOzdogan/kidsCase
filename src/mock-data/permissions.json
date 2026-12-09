@@ -1,8 +1,8 @@
 {
   "segmentTabs": [
-    { "id": "ACCOUNT_PERMISSIONS", "label": "Cüzdan" },
-    { "id": "CARD_PERMISSIONS", "label": "Fiziksel Kart" },
-    { "id": "VIRTUAL_CARD", "label": "Sanal Kart" }
+    { "id": "ACCOUNT_PERMISSIONS" },
+    { "id": "CARD_PERMISSIONS" },
+    { "id": "VIRTUAL_CARD" }
   ],
   "defaultMonthlyLimit": "1.000.000,00 TL",
   "permissionsByChild": {
@@ -12,35 +12,26 @@
       "tabs": [
         {
           "tabId": "ACCOUNT_PERMISSIONS",
-          "tabTitle": "Cüzdan İşlem Yetkileri",
           "permissions": [
             {
               "id": "perm_send_money",
-              "title": "Para Gönderme",
               "isEnabled": true,
-              "limitLabel": "Para Gönderme Limiti (Aylık)",
               "limitValue": "1.000.000,00 TL"
             },
             {
               "id": "perm_receive_money",
-              "title": "Para Alma",
               "isEnabled": false,
-              "limitLabel": "Para Yükleme Limiti (Aylık)",
               "limitValue": "1.000.000,00 TL"
             },
             {
               "id": "perm_payment_ops",
-              "title": "Ödeme İşlemleri",
               "isEnabled": false,
-              "limitLabel": "Ödeme Limiti (Aylık)",
               "limitValue": "1.000.000,00 TL"
             }
           ]
         },
         {
           "tabId": "CARD_PERMISSIONS",
-          "tabTitle": "Kliq Kart Kullanım İşlem Yetkileri",
-          "limitSectionTitle": "Kart Harcama Limiti",
           "cardSummary": {
             "cardId": "crd_5501",
             "cardName": "Kliq Kart",
@@ -50,41 +41,33 @@
           },
           "spendingLimit": {
             "id": "perm_card_spend_limit",
-            "limitLabel": "Alışveriş Limiti (Aylık)",
             "limitValue": "40.000,00 TL"
           },
           "permissions": [
             {
               "id": "perm_ecommerce",
-              "title": "İnternet üzerinden alışveriş",
               "isEnabled": true
             },
             {
               "id": "perm_international",
-              "title": "Yurt dışı kullanım",
               "isEnabled": true
             },
             {
               "id": "perm_card_active",
-              "title": "Aktif/Pasif",
               "isEnabled": true
             },
             {
               "id": "perm_contactless",
-              "title": "Temassız işlem",
               "isEnabled": true
             },
             {
               "id": "perm_atm_withdraw",
-              "title": "Para çekme",
               "isEnabled": true
             }
           ]
         },
         {
           "tabId": "VIRTUAL_CARD",
-          "tabTitle": "Sanal Kart Kullanım İşlem Yetkileri",
-          "limitSectionTitle": "Sanal Kart Harcama Limiti",
           "cardSummary": {
             "cardId": "crd_5502",
             "cardName": "Kliq Sanal Kart",
@@ -94,23 +77,19 @@
           },
           "spendingLimit": {
             "id": "perm_virtual_spend_limit",
-            "limitLabel": "Alışveriş Limiti (Aylık)",
             "limitValue": "5.000,00 TL"
           },
           "permissions": [
             {
               "id": "perm_virtual_ecommerce",
-              "title": "İnternet üzerinden alışveriş",
               "isEnabled": true
             },
             {
               "id": "perm_virtual_international",
-              "title": "Yurt dışı kullanım",
               "isEnabled": false
             },
             {
               "id": "perm_virtual_active",
-              "title": "Aktif/Pasif",
               "isEnabled": true
             }
           ]
@@ -118,15 +97,10 @@
       ],
       "notifications": {
         "saveSuccessToast": {
-          "type": "SUCCESS",
-          "title": "Tebrikler!",
-          "message": "Kart ayarları başarıyla güncellendi."
+          "type": "SUCCESS"
         },
         "saveConfirmationModal": {
-          "title": "İzin Değişikliklerini Onaylıyor musunuz?",
-          "description": "Yaptığınız yetki değişiklikleri anında yürürlüğe girecek ve çocuğunuzun hesabına uygulanacaktır.",
-          "confirmButtonText": "Onayla ve Kaydet",
-          "cancelButtonText": "Vazgeç"
+          "audience": "child"
         }
       }
     }
@@ -138,35 +112,26 @@
       "tabs": [
         {
           "tabId": "ACCOUNT_PERMISSIONS",
-          "tabTitle": "Cüzdan İşlem Yetkileri",
           "permissions": [
             {
               "id": "perm_send_money",
-              "title": "Para Gönderme",
               "isEnabled": true,
-              "limitLabel": "Para Gönderme Limiti (Aylık)",
               "limitValue": "1.000.000,00 TL"
             },
             {
               "id": "perm_receive_money",
-              "title": "Para Alma",
               "isEnabled": true,
-              "limitLabel": "Para Yükleme Limiti (Aylık)",
               "limitValue": "1.000.000,00 TL"
             },
             {
               "id": "perm_payment_ops",
-              "title": "Ödeme İşlemleri",
               "isEnabled": true,
-              "limitLabel": "Ödeme Limiti (Aylık)",
               "limitValue": "1.000.000,00 TL"
             }
           ]
         },
         {
           "tabId": "CARD_PERMISSIONS",
-          "tabTitle": "Kliq Kart Kullanım İşlem Yetkileri",
-          "limitSectionTitle": "Kart Harcama Limiti",
           "cardSummary": {
             "cardId": "crd_parent_01",
             "cardName": "Kliq Kart",
@@ -176,41 +141,33 @@
           },
           "spendingLimit": {
             "id": "perm_card_spend_limit",
-            "limitLabel": "Alışveriş Limiti (Aylık)",
             "limitValue": "100.000,00 TL"
           },
           "permissions": [
             {
               "id": "perm_ecommerce",
-              "title": "İnternet üzerinden alışveriş",
               "isEnabled": true
             },
             {
               "id": "perm_international",
-              "title": "Yurt dışı kullanım",
               "isEnabled": true
             },
             {
               "id": "perm_card_active",
-              "title": "Aktif/Pasif",
               "isEnabled": true
             },
             {
               "id": "perm_contactless",
-              "title": "Temassız işlem",
               "isEnabled": true
             },
             {
               "id": "perm_atm_withdraw",
-              "title": "Para çekme",
               "isEnabled": true
             }
           ]
         },
         {
           "tabId": "VIRTUAL_CARD",
-          "tabTitle": "Sanal Kart Kullanım İşlem Yetkileri",
-          "limitSectionTitle": "Sanal Kart Harcama Limiti",
           "cardSummary": {
             "cardId": "crd_parent_virtual_01",
             "cardName": "Kliq Sanal Kart",
@@ -220,23 +177,19 @@
           },
           "spendingLimit": {
             "id": "perm_virtual_spend_limit",
-            "limitLabel": "Alışveriş Limiti (Aylık)",
             "limitValue": "25.000,00 TL"
           },
           "permissions": [
             {
               "id": "perm_virtual_ecommerce",
-              "title": "İnternet üzerinden alışveriş",
               "isEnabled": true
             },
             {
               "id": "perm_virtual_international",
-              "title": "Yurt dışı kullanım",
               "isEnabled": true
             },
             {
               "id": "perm_virtual_active",
-              "title": "Aktif/Pasif",
               "isEnabled": true
             }
           ]
@@ -244,15 +197,10 @@
       ],
       "notifications": {
         "saveSuccessToast": {
-          "type": "SUCCESS",
-          "title": "Tebrikler!",
-          "message": "Kart ayarları başarıyla güncellendi."
+          "type": "SUCCESS"
         },
         "saveConfirmationModal": {
-          "title": "İzin Değişikliklerini Onaylıyor musunuz?",
-          "description": "Yaptığınız yetki değişiklikleri anında yürürlüğe girecek ve hesabınıza uygulanacaktır.",
-          "confirmButtonText": "Onayla ve Kaydet",
-          "cancelButtonText": "Vazgeç"
+          "audience": "parent"
         }
       }
     }
