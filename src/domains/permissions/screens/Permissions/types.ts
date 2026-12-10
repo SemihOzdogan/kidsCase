@@ -22,6 +22,10 @@ export interface PermissionItem {
   dependsOn?: string;
   limitLabel?: string;
   limitValue?: string;
+  requiresConfirmationOnEnable?: boolean;
+  confirmationWarning?: string;
+  requiresConfirmationOnDisable?: boolean;
+  confirmationWarningOnDisable?: string;
 }
 
 export interface CardSummary {

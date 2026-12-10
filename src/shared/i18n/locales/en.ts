@@ -84,6 +84,19 @@ const en = {
     repeat: 'Repeat',
     receiptSharedTitle: 'Receipt shared',
     receiptSharedMessage: 'PDF sent successfully.',
+    approve: 'Approve',
+    reject: 'Decline',
+    approvalPanelTitle: 'Pending approval',
+    approveConfirmTitle: 'Approve this transaction?',
+    approveConfirmMessage: 'This spend request will be approved and completed.',
+    rejectConfirmTitle: 'Decline this transaction?',
+    rejectConfirmMessage: 'This spend request will be declined.',
+    approvalSuccessTitle: 'Transaction approved',
+    approvalSuccessMessage: 'The spend request was approved.',
+    rejectSuccessTitle: 'Transaction declined',
+    rejectSuccessMessage: 'The spend request was declined.',
+    actionFailedTitle: 'Action failed',
+    actionFailedMessage: 'The request could not be processed. Please try again.',
   },
   receipt: {
     title: 'Receipt',
@@ -113,6 +126,10 @@ const en = {
     resetDate: 'Reset date',
     startDate: 'Start Date',
     endDate: 'End Date',
+    pendingApprovalTitle: 'Pending approvals',
+    pendingApprovalSummary: '{{count}} transactions · {{amount}}',
+    pendingApprovalHint:
+      'Open a transaction to approve or decline the request.',
   },
   notifications: {
     title: 'Notifications',
@@ -179,6 +196,10 @@ const en = {
     discardMessage:
       'Unsaved permission and limit changes will be lost. Are you sure you want to leave?',
     discardConfirm: 'Discard and leave',
+    enableConfirmTitle: 'Warning',
+    enableConfirm: 'Enable',
+    disableConfirm: 'Disable',
+    enableCancel: 'Cancel',
   },
   addChild: {
     title: 'Add Family Member',
@@ -388,6 +409,34 @@ const en = {
             'Your permission changes will take effect immediately and apply to your account.',
         },
       },
+      enableWarning: {
+        default:
+          'Enabling this critical permission expands account usage. Do you want to continue?',
+        perm_send_money:
+          'Enabling send money lets your child transfer funds to other accounts. Do you want to continue?',
+        perm_ecommerce:
+          'Enabling online shopping allows internet purchases. Do you want to continue?',
+        perm_international:
+          'Enabling international use allows transactions abroad. Do you want to continue?',
+        perm_atm_withdraw:
+          'Enabling ATM withdrawal allows cash to be withdrawn. Do you want to continue?',
+        perm_virtual_ecommerce:
+          'Enabling online shopping allows internet purchases. Do you want to continue?',
+        perm_virtual_international:
+          'Enabling international use allows transactions abroad. Do you want to continue?',
+        perm_card_active:
+          'You are about to activate the card. It will be usable for spending and transactions again. Do you want to continue?',
+        perm_virtual_active:
+          'You are about to activate the virtual card. It will be usable for spending and transactions again. Do you want to continue?',
+      },
+      disableWarning: {
+        default:
+          'Disabling this critical permission restricts account usage. Do you want to continue?',
+        perm_card_active:
+          'You are about to deactivate the card. Related card permissions will also turn off and the card cannot be used. Do you want to continue?',
+        perm_virtual_active:
+          'You are about to deactivate the virtual card. Related card permissions will also turn off and the card cannot be used. Do you want to continue?',
+      },
     },
     notification: {
       memberAdded: {
@@ -410,6 +459,14 @@ const en = {
         title: 'Limits and permissions updated',
         body: 'Limits and permissions were updated for {{name}}.',
         bodyGeneric: 'Limits and permissions were updated.',
+      },
+      txApproved: {
+        title: 'Spend approved',
+        body: '{{title}} was approved.',
+      },
+      txRejected: {
+        title: 'Spend declined',
+        body: '{{title}} was declined.',
       },
     },
   },

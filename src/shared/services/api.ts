@@ -14,6 +14,8 @@ import {
   useChildrenStore,
   useNotificationsStore,
   usePermissionsStore,
+  useTransactionsStore,
+  type ParentActionDecision,
   type PermissionUpdatePayload,
 } from '@/shared/store';
 import { apiClient, artificialDelay } from './apiClient';
@@ -338,6 +340,8 @@ type RawTransactionItem = {
   channel?: string;
   channelCode?: string;
   fee?: number;
+  requiresParentAction?: boolean;
+  approvalNote?: string;
   detail?: {
     headline?: string;
     subheadline?: string;
@@ -482,6 +486,8 @@ function mapTransactionItem(
     subheadline,
     detailRows,
     formattedTotal: formatAbsoluteAmount(totalInKurus / 100),
+    requiresParentAction: Boolean(item.requiresParentAction),
+    approvalNote: item.approvalNote,
   };
 }
 
@@ -543,6 +549,35 @@ export async function getTransactionById(
     normalizeAllTransactions(data).find(item => item.id === transactionId) ??
     null
   );
+}
+
+export async function resolveParentTransactionAction(
+  transactionId: string,
+  decision: ParentActionDecision,
+): Promise<{ id: string; title: string; decision: ParentActionDecision } | null> {
+  await artificialDelay();
+  const resolved = useTransactionsStore
+    .getState()
+    .resolveParentAction(transactionId, decision);
+  if (!resolved) {
+    return null;
+  }
+
+  useNotificationsStore.getState().createNotification({
+    title: i18n.t(
+      decision === 'approve'
+        ? 'content.notification.txApproved.title'
+        : 'content.notification.txRejected.title',
+    ),
+    body: i18n.t(
+      decision === 'approve'
+        ? 'content.notification.txApproved.body'
+        : 'content.notification.txRejected.body',
+      { title: resolved.title },
+    ),
+  });
+
+  return resolved;
 }
 
 function localizeChildTransactionsGroup(

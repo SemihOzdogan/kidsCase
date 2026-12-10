@@ -11,11 +11,11 @@ import operationsMock from '@/shared/mock-data/operations.json';
 import parentDetailMock from '@/shared/mock-data/parentDetail.json';
 import promoMock from '@/shared/mock-data/promo.json';
 import transactionsMetaMock from '@/shared/mock-data/transactionsMeta.json';
-import transactionsMock from '@/shared/mock-data/transactions.json';
 import {
   useChildrenStore,
   useNotificationsStore,
   usePermissionsStore,
+  useTransactionsStore,
 } from '@/shared/store';
 import { toAppError } from './errors';
 
@@ -33,7 +33,7 @@ const mockRoutes: Record<string, MockPayload> = {
   '/children': () => useChildrenStore.getState().getChildrenData(),
   '/onboarding': onboardingMock,
   '/notifications': () => useNotificationsStore.getState().getNotificationsData(),
-  '/transactions': transactionsMock,
+  '/transactions': () => useTransactionsStore.getState().getTransactionsData(),
   '/transactions-meta': transactionsMetaMock,
   '/permissions': () => usePermissionsStore.getState().getPermissionsData(),
   '/promo': promoMock,

@@ -49,6 +49,10 @@ export interface LocalizedPermissionItem {
   dependsOn?: string;
   limitLabel?: string;
   limitValue?: string;
+  requiresConfirmationOnEnable?: boolean;
+  confirmationWarning?: string;
+  requiresConfirmationOnDisable?: boolean;
+  confirmationWarningOnDisable?: string;
 }
 
 export interface LocalizedPermissionsTab {
@@ -161,6 +165,8 @@ export interface NormalizedTransaction {
   subheadline?: string;
   detailRows: TransactionDetailRow[];
   formattedTotal?: string;
+  requiresParentAction?: boolean;
+  approvalNote?: string;
 }
 
 export interface NotificationItem {

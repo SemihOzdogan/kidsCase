@@ -66,7 +66,7 @@ export default function WalletTab({
 
         {permissions.map((permission, index) => {
           const parentEnabled = permission.dependsOn
-            ? enabledMap[permission.dependsOn] !== false
+            ? Boolean(enabledMap[permission.dependsOn])
             : true;
           const enabled = Boolean(enabledMap[permission.id] && parentEnabled);
           const showLimit = Boolean(permission.limitLabel && enabled);

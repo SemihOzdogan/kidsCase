@@ -19,7 +19,7 @@ export function createStyles(colors: ColorTokens) {
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
       overflow: 'hidden',
-      height: '63%',
+      maxHeight: '63%',
       shadowColor: colors.cardShadow,
       shadowOpacity: 0.22,
       shadowRadius: 24,
@@ -115,7 +115,7 @@ export function createStyles(colors: ColorTokens) {
     body: {
       paddingHorizontal: 20,
       paddingTop: 14,
-      flex: 1,
+      paddingBottom: 4,
     },
     panel: {
       backgroundColor: colors.white,
@@ -173,7 +173,7 @@ export function createStyles(colors: ColorTokens) {
     },
     footer: {
       paddingHorizontal: 20,
-      paddingTop: 8,
+      paddingTop: 10,
     },
     closeButton: {
       marginTop: 0,

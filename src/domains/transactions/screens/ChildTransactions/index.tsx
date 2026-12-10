@@ -20,6 +20,10 @@ import { resolveCategoryLabel } from '@/shared/content/resolve';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
 import { getChildTransactions, getTransactionFilterTypes } from '@/shared/services';
+import {
+  selectTransactionsRevision,
+  useTransactionsStore,
+} from '@/shared/store';
 import { TransactionsSkeleton } from '@/domains/transactions/screens/Transactions/TransactionsSkeleton';
 import { createStyles } from './styles';
 import type { ChildTransactionsScreenProps } from './types';
@@ -51,13 +55,14 @@ export function ChildTransactions({ navigation, route }: ChildTransactionsScreen
   const styles = useMemo(() => createStyles(colors), [colors]);
   const headerOffset = insets.top + HEADER_BAR_HEIGHT;
   const childId = route.params.childId;
+  const transactionsRevision = useTransactionsStore(selectTransactionsRevision);
   const { data, loading, error, reload } = useServiceQuery(async () => {
     const [group, filterTypes] = await Promise.all([
       getChildTransactions(childId),
       getTransactionFilterTypes(),
     ]);
     return { group, filterTypes };
-  }, [childId, i18n.language]);
+  }, [childId, i18n.language, transactionsRevision]);
   const [filters, setFilters] =
     useState<TransactionFiltersValue>(INITIAL_FILTERS);
 
@@ -66,10 +71,14 @@ export function ChildTransactions({ navigation, route }: ChildTransactionsScreen
     const fromTabs = (group?.filterTabs ?? [])
       .map(tab => ('key' in tab ? String(tab.key) : ''))
       .filter(Boolean);
-    if (fromTabs.length > 0) {
-      return fromTabs;
+    const base =
+      fromTabs.length > 0
+        ? fromTabs
+        : data?.filterTypes ?? ['ALL', 'INCOMING', 'OUTGOING'];
+    if (!base.includes('PENDING_APPROVAL')) {
+      return [...base, 'PENDING_APPROVAL'];
     }
-    return data?.filterTypes ?? ['ALL', 'INCOMING', 'OUTGOING'];
+    return base;
   }, [group, data?.filterTypes]);
 
   const emptyState =
@@ -92,8 +101,7 @@ export function ChildTransactions({ navigation, route }: ChildTransactionsScreen
   );
 
   const items = useMemo(() => {
-    const list = group?.items ?? [];
-    return list.filter(item =>
+    return (group?.items ?? []).filter(item =>
       matchesTransactionFilters(
         {
           day: item.date.slice(0, 10),

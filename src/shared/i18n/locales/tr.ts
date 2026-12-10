@@ -84,6 +84,19 @@ const tr = {
     repeat: 'Tekrarla',
     receiptSharedTitle: 'Dekont paylaşıldı',
     receiptSharedMessage: 'PDF başarıyla gönderildi.',
+    approve: 'Onayla',
+    reject: 'Reddet',
+    approvalPanelTitle: 'Onay bekleyen işlem',
+    approveConfirmTitle: 'İşlem onaylansın mı?',
+    approveConfirmMessage: 'Bu harcama talebi onaylanacak ve tamamlanacak.',
+    rejectConfirmTitle: 'İşlem reddedilsin mi?',
+    rejectConfirmMessage: 'Bu harcama talebi reddedilecek.',
+    approvalSuccessTitle: 'İşlem onaylandı',
+    approvalSuccessMessage: 'Harcama talebi onaylandı.',
+    rejectSuccessTitle: 'İşlem reddedildi',
+    rejectSuccessMessage: 'Harcama talebi reddedildi.',
+    actionFailedTitle: 'İşlem başarısız',
+    actionFailedMessage: 'Talep işlenemedi. Lütfen tekrar dene.',
   },
   receipt: {
     title: 'Dekont',
@@ -113,6 +126,9 @@ const tr = {
     resetDate: 'Tarihi sıfırla',
     startDate: 'Başlangıç Tarihi',
     endDate: 'Bitiş Tarihi',
+    pendingApprovalTitle: 'Onay bekleyen işlemler',
+    pendingApprovalSummary: '{{count}} işlem · {{amount}}',
+    pendingApprovalHint: 'Detaya girerek işlemi onaylayabilir veya reddedebilirsin.',
   },
   notifications: {
     title: 'Bildirimler',
@@ -180,6 +196,10 @@ const tr = {
     discardMessage:
       'Kaydedilmemiş yetki ve limit değişikliklerin silinecek. Çıkmak istediğine emin misin?',
     discardConfirm: 'Vazgeç ve çık',
+    enableConfirmTitle: 'Uyarı',
+    enableConfirm: 'İzni Aç',
+    disableConfirm: 'İzni Kapat',
+    enableCancel: 'Vazgeç',
   },
   addChild: {
     title: 'Aile Üyesi Ekle',
@@ -389,6 +409,34 @@ const tr = {
             'Yaptığınız yetki değişiklikleri anında yürürlüğe girecek ve hesabınıza uygulanacaktır.',
         },
       },
+      enableWarning: {
+        default:
+          'Bu kritik izni açmak hesabın kullanımını genişletir. Devam etmek istiyor musunuz?',
+        perm_send_money:
+          'Para gönderme iznini açmak, çocuğunuzun başka hesaplara transfer yapabilmesine olanak tanır. Devam etmek istiyor musunuz?',
+        perm_ecommerce:
+          'İnternet üzerinden alışveriş iznini açmak, online harcamalara izin verir. Devam etmek istiyor musunuz?',
+        perm_international:
+          'Yurt dışı kullanım iznini açmak, yurt dışında işlem yapılabilmesine olanak tanır. Devam etmek istiyor musunuz?',
+        perm_atm_withdraw:
+          'ATM’den para çekme iznini açmak, nakit çekilebilmesine olanak tanır. Devam etmek istiyor musunuz?',
+        perm_virtual_ecommerce:
+          'İnternet üzerinden alışveriş iznini açmak, online harcamalara izin verir. Devam etmek istiyor musunuz?',
+        perm_virtual_international:
+          'Yurt dışı kullanım iznini açmak, yurt dışında işlem yapılabilmesine olanak tanır. Devam etmek istiyor musunuz?',
+        perm_card_active:
+          'Kartı aktifleştirmek üzeresiniz. Kart tekrar harcama ve işlem için kullanılabilir olacak. Devam etmek istiyor musunuz?',
+        perm_virtual_active:
+          'Sanal kartı aktifleştirmek üzeresiniz. Kart tekrar harcama ve işlem için kullanılabilir olacak. Devam etmek istiyor musunuz?',
+      },
+      disableWarning: {
+        default:
+          'Bu kritik izni kapatmak hesabın kullanımını kısıtlar. Devam etmek istiyor musunuz?',
+        perm_card_active:
+          'Kartı pasife almak üzeresiniz. Bağlı kart izinleri de kapanacak ve kartla işlem yapılamayacak. Devam etmek istiyor musunuz?',
+        perm_virtual_active:
+          'Sanal kartı pasife almak üzeresiniz. Bağlı kart izinleri de kapanacak ve kartla işlem yapılamayacak. Devam etmek istiyor musunuz?',
+      },
     },
     notification: {
       memberAdded: {
@@ -411,6 +459,14 @@ const tr = {
         title: 'Limit ve yetkiler güncellendi',
         body: '{{name}} için limit ve yetki ayarları güncellendi.',
         bodyGeneric: 'Limit ve yetki ayarları güncellendi.',
+      },
+      txApproved: {
+        title: 'Harcama onaylandı',
+        body: '{{title}} işlemi onaylandı.',
+      },
+      txRejected: {
+        title: 'Harcama reddedildi',
+        body: '{{title}} işlemi reddedildi.',
       },
     },
   },

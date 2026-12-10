@@ -74,6 +74,11 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
+  const [toggleConfirm, setToggleConfirm] = useState<{
+    id: string;
+    warning: string;
+    next: boolean;
+  } | null>(null);
 
   const dismissSnackbar = useCallback(() => {
     setSnackbarVisible(false);
@@ -90,6 +95,7 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
     setHydratedKey(null);
     setSnackbarVisible(false);
     setSaving(false);
+    setToggleConfirm(null);
     setActiveTab('ACCOUNT_PERMISSIONS');
   }, [key]);
 
@@ -127,13 +133,79 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
 
   const hydrated = hydratedKey !== null;
 
-  const toggle = useCallback(
-    (id: string, next: boolean) => {
-      if (saving) {
-        return;
+  const dependencyIndex = useMemo(() => {
+    const byParent = new Map<string, string[]>();
+    const byId = new Map<
+      string,
+      {
+        id: string;
+        dependsOn?: string;
+        requiresConfirmationOnEnable?: boolean;
+        confirmationWarning?: string;
+        requiresConfirmationOnDisable?: boolean;
+        confirmationWarningOnDisable?: string;
       }
+    >();
+    if (!data?.source) {
+      return { byParent, byId };
+    }
+    data.source.tabs.forEach(tab => {
+      if ('masterToggle' in tab && tab.masterToggle) {
+        byId.set(tab.masterToggle.id, { id: tab.masterToggle.id });
+      }
+      tab.permissions.forEach(permission => {
+        byId.set(permission.id, {
+          id: permission.id,
+          dependsOn: permission.dependsOn,
+          requiresConfirmationOnEnable: permission.requiresConfirmationOnEnable,
+          confirmationWarning: permission.confirmationWarning,
+          requiresConfirmationOnDisable:
+            permission.requiresConfirmationOnDisable,
+          confirmationWarningOnDisable: permission.confirmationWarningOnDisable,
+        });
+        if (permission.dependsOn) {
+          const list = byParent.get(permission.dependsOn) ?? [];
+          list.push(permission.id);
+          byParent.set(permission.dependsOn, list);
+        }
+      });
+    });
+    return { byParent, byId };
+  }, [data?.source]);
 
-      setEnabledMap(current => ({ ...current, [id]: next }));
+  const collectDependentIds = useCallback(
+    (rootId: string) => {
+      const result: string[] = [];
+      const queue = [rootId];
+      const seen = new Set<string>();
+      while (queue.length > 0) {
+        const current = queue.shift()!;
+        const children = dependencyIndex.byParent.get(current) ?? [];
+        children.forEach(childId => {
+          if (seen.has(childId)) {
+            return;
+          }
+          seen.add(childId);
+          result.push(childId);
+          queue.push(childId);
+        });
+      }
+      return result;
+    },
+    [dependencyIndex.byParent],
+  );
+
+  const applyToggle = useCallback(
+    (id: string, next: boolean) => {
+      setEnabledMap(current => {
+        const nextMap = { ...current, [id]: next };
+        if (!next) {
+          collectDependentIds(id).forEach(dependentId => {
+            nextMap[dependentId] = false;
+          });
+        }
+        return nextMap;
+      });
       if (next) {
         setLimits(current => ({
           ...current,
@@ -144,8 +216,65 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
       }
       setDirty(true);
     },
-    [defaultMonthlyLimit, saving],
+    [collectDependentIds, defaultMonthlyLimit],
   );
+
+  const findPermission = useCallback(
+    (id: string) => dependencyIndex.byId.get(id) ?? null,
+    [dependencyIndex.byId],
+  );
+
+  const toggle = useCallback(
+    (id: string, next: boolean) => {
+      if (saving) {
+        return;
+      }
+
+      const permission = findPermission(id);
+      if (next) {
+        if (
+          permission?.dependsOn &&
+          enabledMap[permission.dependsOn] === false
+        ) {
+          return;
+        }
+        if (permission?.requiresConfirmationOnEnable) {
+          setToggleConfirm({
+            id,
+            next: true,
+            warning:
+              permission.confirmationWarning?.trim() ||
+              t('content.permission.enableWarning.default'),
+          });
+          return;
+        }
+      } else if (permission?.requiresConfirmationOnDisable) {
+        setToggleConfirm({
+          id,
+          next: false,
+          warning:
+            permission.confirmationWarningOnDisable?.trim() ||
+            t('content.permission.disableWarning.default'),
+        });
+        return;
+      }
+
+      applyToggle(id, next);
+    },
+    [applyToggle, enabledMap, findPermission, saving, t],
+  );
+
+  const confirmToggle = useCallback(() => {
+    if (!toggleConfirm || saving) {
+      return;
+    }
+    applyToggle(toggleConfirm.id, toggleConfirm.next);
+    setToggleConfirm(null);
+  }, [applyToggle, toggleConfirm, saving]);
+
+  const cancelToggle = useCallback(() => {
+    setToggleConfirm(null);
+  }, []);
 
   const changeLimit = useCallback((id: string, value: string) => {
     setLimits(current => ({
@@ -162,13 +291,16 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
 
     const permissionsPayload = data.source.tabs.flatMap(tab => {
       const items = tab.permissions.map(permission => {
+        const parentEnabled = permission.dependsOn
+          ? Boolean(enabledMap[permission.dependsOn])
+          : true;
         const patch: {
           id: string;
           isEnabled: boolean;
           limitValue?: string;
         } = {
           id: permission.id,
-          isEnabled: Boolean(enabledMap[permission.id]),
+          isEnabled: Boolean(enabledMap[permission.id] && parentEnabled),
         };
         if (permission.limitLabel) {
           patch.limitValue =
@@ -259,5 +391,8 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
     toggle,
     changeLimit,
     save,
+    toggleConfirm,
+    confirmToggle,
+    cancelToggle,
   };
 }

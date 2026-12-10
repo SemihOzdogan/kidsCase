@@ -1,8 +1,14 @@
 {
   "segmentTabs": [
-    { "id": "ACCOUNT_PERMISSIONS" },
-    { "id": "CARD_PERMISSIONS" },
-    { "id": "VIRTUAL_CARD" }
+    {
+      "id": "ACCOUNT_PERMISSIONS"
+    },
+    {
+      "id": "CARD_PERMISSIONS"
+    },
+    {
+      "id": "VIRTUAL_CARD"
+    }
   ],
   "defaultMonthlyLimit": "1.000.000,00 TL",
   "permissionsByChild": {
@@ -16,7 +22,9 @@
             {
               "id": "perm_send_money",
               "isEnabled": true,
-              "limitValue": "1.000.000,00 TL"
+              "limitValue": "1.000.000,00 TL",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Çocuğunuzun hesabından üçüncü kişilere para transferi yetkisini açmak üzeresiniz. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_receive_money",
@@ -46,23 +54,37 @@
           "permissions": [
             {
               "id": "perm_ecommerce",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_card_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "İnternetten alışveriş yetkisini açtığınızda çocuğunuz 3D Secure doğrulaması ile online harcama yapabilir. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_international",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_card_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Yurt dışı kullanım yetkisini açmak üzeresiniz. Kur farkı kaynaklı harcamalar oluşabilir. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_card_active",
-              "isEnabled": true
+              "isEnabled": true,
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Kartı aktifleştirmek üzeresiniz. Kart tekrar harcama ve işlem için kullanılabilir olacak. Devam etmek istiyor musunuz?",
+              "requiresConfirmationOnDisable": true,
+              "confirmationWarningOnDisable": "Kartı pasife almak üzeresiniz. Bağlı kart izinleri de kapanacak ve kartla işlem yapılamayacak. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_contactless",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_card_active"
             },
             {
               "id": "perm_atm_withdraw",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_card_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "ATM’den para çekme iznini açmak, nakit çekilebilmesine olanak tanır. Devam etmek istiyor musunuz?"
             }
           ]
         },
@@ -82,15 +104,25 @@
           "permissions": [
             {
               "id": "perm_virtual_ecommerce",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_virtual_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "İnternet üzerinden alışveriş iznini açmak, online harcamalara izin verir. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_virtual_international",
-              "isEnabled": false
+              "isEnabled": false,
+              "dependsOn": "perm_virtual_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Yurt dışı kullanım yetkisini açmak üzeresiniz. Kur farkı kaynaklı harcamalar oluşabilir. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_virtual_active",
-              "isEnabled": true
+              "isEnabled": true,
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Sanal kartı aktifleştirmek üzeresiniz. Kart tekrar harcama ve işlem için kullanılabilir olacak. Devam etmek istiyor musunuz?",
+              "requiresConfirmationOnDisable": true,
+              "confirmationWarningOnDisable": "Sanal kartı pasife almak üzeresiniz. Bağlı kart izinleri de kapanacak ve kartla işlem yapılamayacak. Devam etmek istiyor musunuz?"
             }
           ]
         }
@@ -116,7 +148,9 @@
             {
               "id": "perm_send_money",
               "isEnabled": true,
-              "limitValue": "1.000.000,00 TL"
+              "limitValue": "1.000.000,00 TL",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Para gönderme iznini açmak, başka hesaplara transfer yapılabilmesine olanak tanır. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_receive_money",
@@ -146,23 +180,37 @@
           "permissions": [
             {
               "id": "perm_ecommerce",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_card_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "İnternetten alışveriş yetkisini açmak, online harcamalara izin verir. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_international",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_card_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Yurt dışı kullanım yetkisini açmak üzeresiniz. Kur farkı kaynaklı harcamalar oluşabilir. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_card_active",
-              "isEnabled": true
+              "isEnabled": true,
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Kartı aktifleştirmek üzeresiniz. Kart tekrar harcama ve işlem için kullanılabilir olacak. Devam etmek istiyor musunuz?",
+              "requiresConfirmationOnDisable": true,
+              "confirmationWarningOnDisable": "Kartı pasife almak üzeresiniz. Bağlı kart izinleri de kapanacak ve kartla işlem yapılamayacak. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_contactless",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_card_active"
             },
             {
               "id": "perm_atm_withdraw",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_card_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "ATM’den para çekme iznini açmak, nakit çekilebilmesine olanak tanır. Devam etmek istiyor musunuz?"
             }
           ]
         },
@@ -182,15 +230,25 @@
           "permissions": [
             {
               "id": "perm_virtual_ecommerce",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_virtual_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "İnternet üzerinden alışveriş iznini açmak, online harcamalara izin verir. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_virtual_international",
-              "isEnabled": true
+              "isEnabled": true,
+              "dependsOn": "perm_virtual_active",
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Yurt dışı kullanım yetkisini açmak üzeresiniz. Kur farkı kaynaklı harcamalar oluşabilir. Devam etmek istiyor musunuz?"
             },
             {
               "id": "perm_virtual_active",
-              "isEnabled": true
+              "isEnabled": true,
+              "requiresConfirmationOnEnable": true,
+              "confirmationWarning": "Sanal kartı aktifleştirmek üzeresiniz. Kart tekrar harcama ve işlem için kullanılabilir olacak. Devam etmek istiyor musunuz?",
+              "requiresConfirmationOnDisable": true,
+              "confirmationWarningOnDisable": "Sanal kartı pasife almak üzeresiniz. Bağlı kart izinleri de kapanacak ve kartla işlem yapılamayacak. Devam etmek istiyor musunuz?"
             }
           ]
         }

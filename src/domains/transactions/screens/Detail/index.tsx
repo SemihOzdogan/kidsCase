@@ -9,7 +9,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/shared/components/AppText';
+import { AppModal } from '@/shared/components/AppModal';
 import { ErrorState } from '@/shared/components/ErrorState';
+import { PrimaryButton } from '@/shared/components/PrimaryButton';
 import { ReceiptPreviewModal } from '@/domains/transactions/components/ReceiptPreviewModal';
 import { ScreenHeader } from '@/shared/components/ScreenHeader';
 import { Snackbar } from '@/shared/components/Snackbar';
@@ -17,7 +19,11 @@ import { TransactionDirectionIcon } from '@/domains/transactions/components/Tran
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
 import { formatMoneyAmount } from '@/shared/i18n/format';
-import { getTransactionById } from '@/shared/services';
+import {
+  getTransactionById,
+  resolveParentTransactionAction,
+} from '@/shared/services';
+import type { ParentActionDecision } from '@/shared/store';
 import { DetailSkeleton } from './DetailSkeleton';
 import { createStyles } from './styles';
 import type { DetailScreenProps } from './types';
@@ -45,6 +51,13 @@ export function Detail({ navigation, route }: DetailScreenProps) {
   ]);
   const [receiptVisible, setReceiptVisible] = useState(false);
   const [shareSnackVisible, setShareSnackVisible] = useState(false);
+  const [pendingDecision, setPendingDecision] =
+    useState<ParentActionDecision | null>(null);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionSnack, setActionSnack] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
 
   const dismissShareSnack = useCallback(() => {
     setShareSnackVisible(false);
@@ -53,6 +66,51 @@ export function Detail({ navigation, route }: DetailScreenProps) {
   const handleReceiptShared = useCallback(() => {
     setShareSnackVisible(true);
   }, []);
+
+  const runParentAction = useCallback(
+    async (decision: ParentActionDecision) => {
+      if (actionBusy) {
+        return;
+      }
+      setActionBusy(true);
+      try {
+        const updated = await resolveParentTransactionAction(
+          transactionId,
+          decision,
+        );
+        setPendingDecision(null);
+        if (!updated) {
+          setActionSnack({
+            title: t('detail.actionFailedTitle'),
+            message: t('detail.actionFailedMessage'),
+          });
+          return;
+        }
+        setActionSnack({
+          title:
+            decision === 'approve'
+              ? t('detail.approvalSuccessTitle')
+              : t('detail.rejectSuccessTitle'),
+          message:
+            decision === 'approve'
+              ? t('detail.approvalSuccessMessage')
+              : t('detail.rejectSuccessMessage'),
+        });
+        setTimeout(() => {
+          navigation.goBack();
+        }, 700);
+      } catch {
+        setPendingDecision(null);
+        setActionSnack({
+          title: t('detail.actionFailedTitle'),
+          message: t('detail.actionFailedMessage'),
+        });
+      } finally {
+        setActionBusy(false);
+      }
+    },
+    [actionBusy, navigation, t, transactionId],
+  );
 
   const homeButton = (
     <Pressable
@@ -107,6 +165,7 @@ export function Detail({ navigation, route }: DetailScreenProps) {
   const income = item.amountInKurus > 0;
   const totalText =
     item.formattedTotal ?? formatMoneyAmount(item.totalInKurus / 100);
+  const needsParentAction = Boolean(item.requiresParentAction);
 
   return (
     <View style={styles.page}>
@@ -165,43 +224,116 @@ export function Detail({ navigation, route }: DetailScreenProps) {
             { paddingBottom: Math.max(insets.bottom, 10) },
           ]}
         >
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              style={[styles.actionButton, styles.receiptButton]}
-              onPress={() => setReceiptVisible(true)}
-            >
-              <Text style={[styles.actionLabel, styles.receiptLabel]}>
-                {t('detail.viewReceipt')}
+          {needsParentAction ? (
+            <View style={styles.approvalSummary}>
+              <Text style={styles.approvalSummaryTitle}>
+                {t('detail.approvalPanelTitle')}
               </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              style={[styles.actionButton, styles.repeatButton]}
-              onPress={() => {}}
-            >
-              <Text style={styles.actionLabel}>{t('detail.repeat')}</Text>
-            </Pressable>
+              {item.approvalNote ? (
+                <Text style={styles.approvalSummaryNote}>
+                  {item.approvalNote}
+                </Text>
+              ) : null}
+              <Text style={styles.approvalSummaryAmount}>{totalText}</Text>
+            </View>
+          ) : null}
+
+          <View style={styles.actions}>
+            {needsParentAction ? (
+              <>
+                <PrimaryButton
+                  label={t('detail.approve')}
+                  disabled={actionBusy}
+                  onPress={() => setPendingDecision('approve')}
+                />
+                <PrimaryButton
+                  label={t('detail.reject')}
+                  variant="outline"
+                  disabled={actionBusy}
+                  onPress={() => setPendingDecision('reject')}
+                />
+              </>
+            ) : (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  style={[styles.actionButton, styles.receiptButton]}
+                  onPress={() => setReceiptVisible(true)}
+                >
+                  <Text style={[styles.actionLabel, styles.receiptLabel]}>
+                    {t('detail.viewReceipt')}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  style={[styles.actionButton, styles.repeatButton]}
+                  onPress={() => {}}
+                >
+                  <Text style={styles.actionLabel}>{t('detail.repeat')}</Text>
+                </Pressable>
+              </>
+            )}
           </View>
 
-          <View style={styles.footer}>
-            <Image
-              source={isDark ? kliqLogoDark : kliqLogo}
-              style={styles.kliqLogo}
-              resizeMode="contain"
-              accessibilityLabel="Kliq"
-              accessibilityIgnoresInvertColors
-            />
-            <Image
-              source={isDark ? fastTcmbLogoDark : fastTcmbLogo}
-              style={styles.fastLogo}
-              resizeMode="contain"
-              accessibilityLabel="FAST TCMB"
-              accessibilityIgnoresInvertColors
-            />
-          </View>
+          {!needsParentAction ? (
+            <View style={styles.footer}>
+              <Image
+                source={isDark ? kliqLogoDark : kliqLogo}
+                style={styles.kliqLogo}
+                resizeMode="contain"
+                accessibilityLabel="Kliq"
+                accessibilityIgnoresInvertColors
+              />
+              <Image
+                source={isDark ? fastTcmbLogoDark : fastTcmbLogo}
+                style={styles.fastLogo}
+                resizeMode="contain"
+                accessibilityLabel="FAST TCMB"
+                accessibilityIgnoresInvertColors
+              />
+            </View>
+          ) : null}
         </View>
       </View>
+
+      <AppModal
+        visible={pendingDecision !== null}
+        variant="confirm"
+        title={
+          pendingDecision === 'approve'
+            ? t('detail.approveConfirmTitle')
+            : t('detail.rejectConfirmTitle')
+        }
+        message={
+          pendingDecision === 'approve'
+            ? t('detail.approveConfirmMessage')
+            : t('detail.rejectConfirmMessage')
+        }
+        primaryLabel={
+          pendingDecision === 'approve'
+            ? t('detail.approve')
+            : t('detail.reject')
+        }
+        primaryLoading={actionBusy}
+        primaryDisabled={actionBusy}
+        secondaryDisabled={actionBusy}
+        onPrimary={() => {
+          if (pendingDecision) {
+            void runParentAction(pendingDecision);
+          }
+        }}
+        secondaryLabel={t('common.cancel')}
+        onSecondary={() => {
+          if (!actionBusy) {
+            setPendingDecision(null);
+          }
+        }}
+        onRequestClose={() => {
+          if (!actionBusy) {
+            setPendingDecision(null);
+          }
+        }}
+      />
 
       <ReceiptPreviewModal
         visible={receiptVisible}
@@ -215,6 +347,15 @@ export function Detail({ navigation, route }: DetailScreenProps) {
         title={t('detail.receiptSharedTitle')}
         message={t('detail.receiptSharedMessage')}
         onDismiss={dismissShareSnack}
+        position="top"
+        offset={8}
+      />
+
+      <Snackbar
+        visible={actionSnack !== null}
+        title={actionSnack?.title ?? ''}
+        message={actionSnack?.message}
+        onDismiss={() => setActionSnack(null)}
         position="top"
         offset={8}
       />

@@ -2,75 +2,75 @@
   "migIndex": 1,
   "data": [
     {
-      "path": "src/assets/fonts/Urbanist-Black.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-Black.ttf",
       "sha1": "2e41f2e381dd56376cf916345696476be422fa92"
     },
     {
-      "path": "src/assets/fonts/Urbanist-BlackItalic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-BlackItalic.ttf",
       "sha1": "1e5876f23539f6dbb73b7f09d97bf9470b81e700"
     },
     {
-      "path": "src/assets/fonts/Urbanist-Bold.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-Bold.ttf",
       "sha1": "3e22ff71c242d3c5513ac4b431c9f23304b0c168"
     },
     {
-      "path": "src/assets/fonts/Urbanist-BoldItalic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-BoldItalic.ttf",
       "sha1": "f9735778226f5887913132ab1445341239b62240"
     },
     {
-      "path": "src/assets/fonts/Urbanist-ExtraBold.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-ExtraBold.ttf",
       "sha1": "2882922698db1e248f3a02bde5eb09770ba1629c"
     },
     {
-      "path": "src/assets/fonts/Urbanist-ExtraBoldItalic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-ExtraBoldItalic.ttf",
       "sha1": "73765f0b35a422a6d455b7e21dea96cd2d35cdcd"
     },
     {
-      "path": "src/assets/fonts/Urbanist-ExtraLight.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-ExtraLight.ttf",
       "sha1": "6580799d00ddad27d9c093fe2051abc6468c0757"
     },
     {
-      "path": "src/assets/fonts/Urbanist-ExtraLightItalic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-ExtraLightItalic.ttf",
       "sha1": "7f34e3236e0b2da4ee0deca133f9ef46e23d38e7"
     },
     {
-      "path": "src/assets/fonts/Urbanist-Italic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-Italic.ttf",
       "sha1": "c413a208ef97d08f3f8d1b76fd90527ec33b5949"
     },
     {
-      "path": "src/assets/fonts/Urbanist-Light.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-Light.ttf",
       "sha1": "2225d8d53b6a3bc6f65c3a5b4f48594f781029a6"
     },
     {
-      "path": "src/assets/fonts/Urbanist-LightItalic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-LightItalic.ttf",
       "sha1": "8264acdbacdde83b27902198580196a57b0526f9"
     },
     {
-      "path": "src/assets/fonts/Urbanist-Medium.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-Medium.ttf",
       "sha1": "8d19cdbca8505a56022bf87b70310e1cefe13d83"
     },
     {
-      "path": "src/assets/fonts/Urbanist-MediumItalic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-MediumItalic.ttf",
       "sha1": "28b58b5c57dc11a237dd050736b60c84dd30bdf3"
     },
     {
-      "path": "src/assets/fonts/Urbanist-Regular.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-Regular.ttf",
       "sha1": "5fc2e860da999be3c45fb6d24a6366e9de7fb9d7"
     },
     {
-      "path": "src/assets/fonts/Urbanist-SemiBold.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-SemiBold.ttf",
       "sha1": "4578413661b03dee950da636f298440e8a3744fd"
     },
     {
-      "path": "src/assets/fonts/Urbanist-SemiBoldItalic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-SemiBoldItalic.ttf",
       "sha1": "9ad800cc7034fadd41ea33af88102ce5e7eaff94"
     },
     {
-      "path": "src/assets/fonts/Urbanist-Thin.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-Thin.ttf",
       "sha1": "9ddd9ecc505146a5d12b65dd5c32dbdb4d89ca0a"
     },
     {
-      "path": "src/assets/fonts/Urbanist-ThinItalic.ttf",
+      "path": "src/shared/assets/fonts/Urbanist-ThinItalic.ttf",
       "sha1": "8d473e8ede9c61a7523a10fb3f49def3155a9743"
     }
   ]

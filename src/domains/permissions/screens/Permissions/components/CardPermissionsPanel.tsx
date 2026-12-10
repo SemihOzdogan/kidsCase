@@ -122,7 +122,7 @@ export function CardPermissionsPanel({
       <View style={styles.group}>
         {permissions.map((permission, index) => {
           const parentEnabled = permission.dependsOn
-            ? enabledMap[permission.dependsOn] !== false
+            ? Boolean(enabledMap[permission.dependsOn])
             : true;
           const enabled = Boolean(enabledMap[permission.id] && parentEnabled);
           const isLast = index === permissions.length - 1;

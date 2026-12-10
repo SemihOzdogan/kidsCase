@@ -72,6 +72,9 @@ export function Permissions({ navigation, route }: PermissionsScreenProps) {
     toggle,
     changeLimit,
     save,
+    toggleConfirm,
+    confirmToggle,
+    cancelToggle,
   } = editor;
 
   const [discardOpen, setDiscardOpen] = useState(false);
@@ -313,6 +316,22 @@ export function Permissions({ navigation, route }: PermissionsScreenProps) {
           }}
         />
       </SafeAreaView>
+
+      <AppModal
+        visible={toggleConfirm !== null}
+        variant="confirm"
+        title={t('permissions.enableConfirmTitle')}
+        message={toggleConfirm?.warning}
+        primaryLabel={
+          toggleConfirm?.next
+            ? t('permissions.enableConfirm')
+            : t('permissions.disableConfirm')
+        }
+        onPrimary={confirmToggle}
+        secondaryLabel={t('permissions.enableCancel')}
+        onSecondary={cancelToggle}
+        onRequestClose={cancelToggle}
+      />
 
       <AppModal
         visible={discardOpen}

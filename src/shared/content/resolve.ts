@@ -141,7 +141,68 @@ type RawPermissionNode = {
   limitLabel?: string;
   dependsOn?: string;
   description?: string;
+  requiresConfirmationOnEnable?: boolean;
+  confirmationWarning?: string;
+  requiresConfirmationOnDisable?: boolean;
+  confirmationWarningOnDisable?: string;
 };
+
+function resolveWarningText(
+  permission: RawPermissionNode,
+  kind: 'enable' | 'disable',
+  t: Translate,
+) {
+  const fromJson =
+    kind === 'enable'
+      ? permission.confirmationWarning?.trim()
+      : permission.confirmationWarningOnDisable?.trim();
+  if (fromJson) {
+    return fromJson;
+  }
+  const key = contentKey(
+    'permission',
+    kind === 'enable' ? 'enableWarning' : 'disableWarning',
+    permission.id,
+  );
+  const localized = t(key);
+  if (localized && localized !== key) {
+    return localized;
+  }
+  return t(
+    contentKey(
+      'permission',
+      kind === 'enable' ? 'enableWarning' : 'disableWarning',
+      'default',
+    ),
+  );
+}
+
+function resolvePermissionConfirmation(
+  permission: RawPermissionNode,
+  t: Translate,
+) {
+  const result: {
+    requiresConfirmationOnEnable?: true;
+    confirmationWarning?: string;
+    requiresConfirmationOnDisable?: true;
+    confirmationWarningOnDisable?: string;
+  } = {};
+
+  if (permission.requiresConfirmationOnEnable) {
+    result.requiresConfirmationOnEnable = true;
+    result.confirmationWarning = resolveWarningText(permission, 'enable', t);
+  }
+  if (permission.requiresConfirmationOnDisable) {
+    result.requiresConfirmationOnDisable = true;
+    result.confirmationWarningOnDisable = resolveWarningText(
+      permission,
+      'disable',
+      t,
+    );
+  }
+
+  return Object.keys(result).length > 0 ? result : null;
+}
 
 type RawPermissionsTab = {
   tabId: string;
@@ -228,6 +289,7 @@ export function localizePermissionsSubject<T extends RawPermissionsSubject>(
                   limitLabel: resolvePermissionLimitLabel(permission.id, t),
                 }
               : null),
+            ...resolvePermissionConfirmation(permission, t),
           };
         }),
       };

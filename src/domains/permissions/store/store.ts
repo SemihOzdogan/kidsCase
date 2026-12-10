@@ -11,14 +11,19 @@ import type {
   PermissionsStore,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/permissions.db.v7';
-const SCHEMA_VERSION = 7;
+const STORAGE_KEY = '@kidsCase/permissions.db.v12';
+const SCHEMA_VERSION = 12;
 
 type PermissionNode = {
   id: string;
   isEnabled: boolean;
   limitLabel?: string;
   limitValue?: string;
+  dependsOn?: string;
+  requiresConfirmationOnEnable?: boolean;
+  confirmationWarning?: string;
+  requiresConfirmationOnDisable?: boolean;
+  confirmationWarningOnDisable?: string;
 };
 
 type TabNode = {
@@ -70,12 +75,108 @@ function isCurrentSchema(value: unknown): value is PermissionsData {
   const hasPhysicalSpendLimit = hasLimitValue(physical?.spendingLimit);
   const hasVirtualSpendLimit = hasLimitValue(virtual?.spendingLimit);
   const segmentOk = Array.isArray(doc.segmentTabs) && doc.segmentTabs.length > 0;
+  const international = physical?.permissions?.find(
+    permission => permission.id === 'perm_international',
+  );
+  const hasEnableConfirmation =
+    international?.requiresConfirmationOnEnable === true &&
+    typeof international.confirmationWarning === 'string' &&
+    international.confirmationWarning.length > 0;
+  const hasDependsOn =
+    international?.dependsOn === 'perm_card_active' ||
+    Boolean(
+      physical?.permissions?.some(
+        permission => permission.dependsOn === 'perm_card_active',
+      ),
+    );
   return (
     hasWalletLimits &&
     hasPhysicalSpendLimit &&
     hasVirtualSpendLimit &&
-    segmentOk
+    segmentOk &&
+    hasEnableConfirmation &&
+    hasDependsOn
   );
+}
+
+function syncMetadataFromSeed(data: PermissionsData): PermissionsData {
+  const next = clone(data);
+
+  const syncSubject = <T extends { tabs: TabNode[] }>(
+    live: T | undefined,
+    seed: T | undefined,
+  ) => {
+    if (!live || !seed) {
+      return;
+    }
+    const seedTabsById = new Map(seed.tabs.map(tab => [tab.tabId, tab]));
+    const seedById = new Map<string, PermissionNode>();
+    seed.tabs.forEach(tab => {
+      tab.permissions.forEach(permission => {
+        seedById.set(permission.id, permission);
+      });
+    });
+    live.tabs.forEach(tab => {
+      const seedTab = seedTabsById.get(tab.tabId);
+      if (seedTab?.masterToggle) {
+        tab.masterToggle = {
+          id: seedTab.masterToggle.id,
+          isEnabled:
+            tab.masterToggle?.id === seedTab.masterToggle.id
+              ? Boolean(tab.masterToggle.isEnabled)
+              : seedTab.masterToggle.isEnabled,
+        };
+      } else {
+        delete tab.masterToggle;
+      }
+
+      tab.permissions.forEach(permission => {
+        const fromSeed = seedById.get(permission.id);
+        if (!fromSeed) {
+          return;
+        }
+        if (fromSeed.dependsOn) {
+          permission.dependsOn = fromSeed.dependsOn;
+        } else {
+          delete permission.dependsOn;
+        }
+        if (fromSeed.requiresConfirmationOnEnable) {
+          permission.requiresConfirmationOnEnable = true;
+          permission.confirmationWarning = fromSeed.confirmationWarning;
+        } else {
+          delete permission.requiresConfirmationOnEnable;
+          delete permission.confirmationWarning;
+        }
+        if (fromSeed.requiresConfirmationOnDisable) {
+          permission.requiresConfirmationOnDisable = true;
+          permission.confirmationWarningOnDisable =
+            fromSeed.confirmationWarningOnDisable;
+        } else {
+          delete permission.requiresConfirmationOnDisable;
+          delete permission.confirmationWarningOnDisable;
+        }
+      });
+    });
+  };
+
+  Object.entries(permissionsSeed.permissionsByChild).forEach(([id, seed]) => {
+    syncSubject(
+      next.permissionsByChild[
+        id as keyof PermissionsData['permissionsByChild']
+      ] as unknown as { tabs: TabNode[] } | undefined,
+      seed as unknown as { tabs: TabNode[] },
+    );
+  });
+  Object.entries(permissionsSeed.permissionsByParent).forEach(([id, seed]) => {
+    syncSubject(
+      next.permissionsByParent[
+        id as keyof PermissionsData['permissionsByParent']
+      ] as unknown as { tabs: TabNode[] } | undefined,
+      seed as unknown as { tabs: TabNode[] },
+    );
+  });
+
+  return next;
 }
 
 function applyPermissionPayload(
@@ -255,7 +356,10 @@ export const usePermissionsStore = createPersistedAppStore<
     merge: (persisted, current) => {
       const incoming = persisted as Partial<PermissionsStore> | undefined;
       if (incoming?.data && isCurrentSchema(incoming.data)) {
-        return { ...current, data: incoming.data };
+        return {
+          ...current,
+          data: syncMetadataFromSeed(incoming.data),
+        };
       }
       return current;
     },

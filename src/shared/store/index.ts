@@ -33,6 +33,13 @@ export type {
   NotificationsStore,
 } from '@/domains/notifications/store/types';
 
+export { useTransactionsStore } from '@/domains/transactions/store/store';
+export { selectTransactionsRevision } from '@/domains/transactions/store/selectors';
+export type {
+  ParentActionDecision,
+  TransactionsStore,
+} from '@/domains/transactions/store/types';
+
 export { useThemeStore } from './theme/store';
 export { selectIsDark, selectThemeMode } from './theme/selectors';
 export type { ThemeStore } from './theme/types';

@@ -118,6 +118,29 @@ export function createStyles(colors: ColorTokens) {
       paddingTop: 8,
       backgroundColor: colors.pageAlt,
     },
+    approvalSummary: {
+      marginBottom: 12,
+      gap: 4,
+    },
+    approvalSummaryTitle: {
+      color: colors.textPrimary,
+      fontSize: 15,
+      fontWeight: '700',
+      lineHeight: 20,
+    },
+    approvalSummaryNote: {
+      color: colors.muted,
+      fontSize: 13,
+      fontWeight: '500',
+      lineHeight: 18,
+    },
+    approvalSummaryAmount: {
+      color: colors.textPrimary,
+      fontSize: 20,
+      fontWeight: '700',
+      lineHeight: 26,
+      marginTop: 2,
+    },
     actions: {
       gap: 10,
     },

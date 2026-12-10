@@ -3,4 +3,5 @@ export {
   getTransactionById,
   getTransactionFilterTypes,
   getTransactions,
+  resolveParentTransactionAction,
 } from '@/shared/services';

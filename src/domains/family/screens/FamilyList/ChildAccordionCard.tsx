@@ -60,7 +60,7 @@ export function ChildAccordionCard({
         ? t('family.closed')
         : null;
 
-  const iban = item.account.iban.replace(/(.{4})/g, '$1 ').trim();
+  const iban = (item.account?.iban ?? '').replace(/(.{4})/g, '$1 ').trim();
 
   function handleToggle() {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -88,13 +88,13 @@ export function ChildAccordionCard({
           <Text style={styles.name} numberOfLines={1}>
             {item.fullName}
           </Text>
-          <Text style={styles.balance}>
-            {isClosed
-              ? t('family.accountClosed')
-              : isPending
-                ? t('family.pending')
-                : formatBalance(item.account.balance)}
-          </Text>
+          {isPending ? null : (
+            <Text style={styles.balance}>
+              {isClosed
+                ? t('family.accountClosed')
+                : formatBalance(item.account?.balance ?? 0)}
+            </Text>
+          )}
         </View>
         <View style={styles.trailing}>
           {badge ? (
@@ -149,7 +149,7 @@ export function ChildAccordionCard({
               />
               <DetailRow
                 label={t('family.accountNumber')}
-                value={item.account.accountNumber}
+                value={item.account?.accountNumber ?? '—'}
                 styles={styles}
               />
             </>

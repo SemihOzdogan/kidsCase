@@ -186,6 +186,9 @@
         },
         {
           "key": "OUTGOING"
+        },
+        {
+          "key": "PENDING_APPROVAL"
         }
       ],
       "items": [

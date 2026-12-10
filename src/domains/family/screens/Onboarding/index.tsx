@@ -87,6 +87,26 @@ export function Onboarding({ navigation }: OnboardingScreenProps) {
   const content =
     onboarding.tabs.find(item => item.id === tab) ?? onboarding.tabs[0];
 
+  if (!content) {
+    return (
+      <View style={styles.page}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <OnboardingSkeleton headerOffset={headerOffset} />
+        <ScreenHeader
+          title={t('family.title')}
+          onBack={() => {
+            if (navigation.canGoBack()) {
+              navigation.goBack();
+              return;
+            }
+            navigation.navigate('Home');
+          }}
+          {...OVERLAY_HEADER_PROPS}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.page}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
@@ -146,10 +166,10 @@ export function Onboarding({ navigation }: OnboardingScreenProps) {
               resizeMode="contain"
             />
             <Text style={styles.emptyTitle}>
-              {onboarding.emptyState.title}
+              {onboarding.emptyState?.title ?? ''}
             </Text>
             <Text style={styles.emptyCopy}>
-              {onboarding.emptyState.description}
+              {onboarding.emptyState?.description ?? ''}
             </Text>
           </View>
         </ScrollView>
@@ -157,7 +177,13 @@ export function Onboarding({ navigation }: OnboardingScreenProps) {
 
       <ScreenHeader
         title={t('family.title')}
-        onBack={() => navigation.goBack()}
+        onBack={() => {
+          if (navigation.canGoBack()) {
+            navigation.goBack();
+            return;
+          }
+          navigation.navigate('Home');
+        }}
         {...OVERLAY_HEADER_PROPS}
       />
 

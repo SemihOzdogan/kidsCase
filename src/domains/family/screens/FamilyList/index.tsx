@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   LayoutAnimation,
@@ -64,16 +64,25 @@ export function FamilyList({ navigation }: FamilyListScreenProps) {
   const [listModal, setListModal] = useState<ListModal>(null);
   const [addChoiceOpen, setAddChoiceOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const leavingToOnboardingRef = useRef(false);
   const { data, loading, error, reload } = useServiceQuery(
     () => getOnboarding(),
     [childrenRevision, i18n.language],
   );
 
+  const goToOnboarding = useCallback(() => {
+    if (leavingToOnboardingRef.current) {
+      return;
+    }
+    leavingToOnboardingRef.current = true;
+    navigation.replace('Onboarding');
+  }, [navigation]);
+
   useEffect(() => {
     if (children.length === 0) {
-      navigation.replace('Onboarding');
+      goToOnboarding();
     }
-  }, [children.length, navigation]);
+  }, [children.length, goToOnboarding]);
 
   useFocusEffect(
     useCallback(() => {
@@ -85,6 +94,7 @@ export function FamilyList({ navigation }: FamilyListScreenProps) {
     return (
       <View style={styles.page}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <FamilyListSkeleton headerOffset={headerOffset} />
         <ScreenHeader
           title={t('family.title')}
           onBack={() => navigation.goBack()}
@@ -166,10 +176,11 @@ export function FamilyList({ navigation }: FamilyListScreenProps) {
       }
       setListModal(null);
       setExpandedChildId(prev => (prev === removingId ? null : prev));
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       if (wasLast) {
-        navigation.replace('Onboarding');
+        goToOnboarding();
+        return;
       }
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     } finally {
       setBusy(false);
     }
