@@ -1,7 +1,7 @@
 import {
   matchesTransactionFilters,
   normalizeKindLabel,
-} from '@/components/TransactionFilters';
+} from '@/domains/transactions/components/TransactionFilters';
 
 describe('matchesTransactionFilters', () => {
   const bank = {

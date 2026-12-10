@@ -1,4 +1,4 @@
-import { getNameInitials } from '@/utils/initials';
+import { getNameInitials } from '@/shared/utils/initials';
 
 describe('getNameInitials', () => {
   it('uses first and last name letters', () => {

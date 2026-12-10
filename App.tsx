@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { LoadingState } from '@/components/LoadingState';
-import { useAppTheme } from '@/hooks/useAppTheme';
-import { RootNavigator } from '@/navigation/RootNavigator';
-import { hydrateStores } from '@/store';
+import { LoadingState } from '@/shared/components/LoadingState';
+import { useAppTheme } from '@/shared/hooks/useAppTheme';
+import { RootNavigator } from '@/app/navigation/RootNavigator';
+import { hydrateStores } from '@/shared/store';
 
 export default function App() {
   const [ready, setReady] = useState(false);

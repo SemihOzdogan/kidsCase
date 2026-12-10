@@ -1,5 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { AppError, toAppError } from '@/services/errors';
+import { AppError, toAppError } from '@/shared/services/errors';
 
 describe('toAppError', () => {
   it('returns the same AppError instance', () => {

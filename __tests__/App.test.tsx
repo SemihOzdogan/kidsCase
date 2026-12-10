@@ -5,8 +5,8 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
-import { OperationsMenu } from '@/components/OperationsMenu';
-import childrenMock from '@/mock-data/children.json';
+import { OperationsMenu } from '@/domains/wallet/components/OperationsMenu';
+import childrenMock from '@/shared/mock-data/children.json';
 import {
   closeChildAccount,
   getAvailableToAddChildren,
@@ -19,8 +19,8 @@ import {
   removeChild,
   reopenChildAccount,
   verifyFamilyMember,
-} from '@/services';
-import { useChildrenStore } from '@/store';
+} from '@/shared/services';
+import { useChildrenStore } from '@/shared/store';
 
 test('renders correctly', async () => {
   await ReactTestRenderer.act(() => {
