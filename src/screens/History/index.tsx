@@ -1,23 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { BottomNav } from '../../components/BottomNav';
-import { ErrorState } from '../../components/ErrorState';
-import { OperationsMenu } from '../../components/OperationsMenu';
-import type { OperationItem } from '../../constants/operations';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import { navigateToTab } from '../../navigation/navigateToTab';
-import type { KidsStackParamList } from '../../navigation/types';
-import { getOperations, hasRegisteredChildren } from '../../services';
-import { selectChildrenRevision, useChildrenStore } from '../../store';
+import { BottomNav } from '@/components/BottomNav';
+import { ErrorState } from '@/components/ErrorState';
+import { OperationsMenu } from '@/components/OperationsMenu';
+import type { OperationItem } from '@/constants/operations';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useServiceQuery } from '@/hooks/useServiceQuery';
+import { navigateToTab } from '@/navigation/navigateToTab';
+import { getOperations, hasRegisteredChildren } from '@/services';
+import { selectChildrenRevision, useChildrenStore } from '@/store';
 import { HistorySkeleton } from './HistorySkeleton';
 import { createStyles } from './styles';
+import type { HistoryScreenProps } from './types';
 
-type Props = NativeStackScreenProps<KidsStackParamList, 'History'>;
-
-export function History({ navigation }: Props) {
+export function History({ navigation }: HistoryScreenProps) {
   const { i18n } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);

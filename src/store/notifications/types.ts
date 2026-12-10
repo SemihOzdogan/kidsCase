@@ -1,22 +1,22 @@
 import type {
   NotificationItem,
   NotificationsData,
-} from '../../services/types';
+} from '@/services/types';
 
-export type CreateNotificationInput = {
+export interface CreateNotificationInput {
   title: string;
   body: string;
-};
+}
 
 /** Runtime document — mock JSON has `notifications: []` (never[]), so widen here. */
-export type NotificationsDocument = {
+export interface NotificationsDocument {
   notifications: NotificationItem[];
-};
+}
 
-export type NotificationsState = {
+export interface NotificationsState {
   data: NotificationsDocument;
-};
-export type NotificationsActions = {
+}
+export interface NotificationsActions {
   getNotifications: () => NotificationItem[];
   getNotificationsData: () => NotificationsDocument;
   createNotification: (input: CreateNotificationInput) => NotificationItem;
@@ -25,7 +25,7 @@ export type NotificationsActions = {
   deleteNotification: (id: string) => boolean;
   clearAll: () => void;
   resetNotificationsState: () => Promise<void>;
-};
+}
 
 export type NotificationsStore = NotificationsState & NotificationsActions;
 

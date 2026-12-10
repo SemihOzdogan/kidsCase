@@ -8,40 +8,36 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { AppModal } from '../../components/AppModal';
-import { Text } from '../../components/AppText';
-import { ErrorState } from '../../components/ErrorState';
-import { PrimaryButton } from '../../components/PrimaryButton';
+import { AppModal } from '@/components/AppModal';
+import { Text } from '@/components/AppText';
+import { ErrorState } from '@/components/ErrorState';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
   OVERLAY_HEADER_PROPS,
   ScreenHeader,
-} from '../../components/ScreenHeader';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import type { KidsStackParamList } from '../../navigation/types';
-import { getOnboarding } from '../../services';
-import { useChildrenStore } from '../../store';
-import type { ColorTokens } from '../../theme';
+} from '@/components/ScreenHeader';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useServiceQuery } from '@/hooks/useServiceQuery';
+import { getOnboarding } from '@/services';
+import { useChildrenStore } from '@/store';
+import type { ColorTokens } from '@/theme';
 import { OnboardingSkeleton } from './OnboardingSkeleton';
 import { createStyles } from './styles';
+import type { OnboardingScreenProps, TabKey } from './types';
 
-type Props = NativeStackScreenProps<KidsStackParamList, 'Onboarding'>;
-type TabKey = 'family' | 'shield';
+const journeyArt = require('@/assets/images/motivationJourney.png');
+const journeySecureArt = require('@/assets/images/motivationJourney1.png');
+const emptyFamilyAvatarArt = require('@/assets/images/emptyFamilyAvatar.png');
+const multiPersonIcon = require('@/assets/icons/multiPerson.png');
+const secureIcon = require('@/assets/icons/secure.png');
 
-const journeyArt = require('../../assets/images/motivationJourney.png');
-const journeySecureArt = require('../../assets/images/motivationJourney1.png');
-const emptyFamilyAvatarArt = require('../../assets/images/emptyFamilyAvatar.png');
-const multiPersonIcon = require('../../assets/icons/multiPerson.png');
-const secureIcon = require('../../assets/icons/secure.png');
-
-export function Onboarding({ navigation }: Props) {
+export function Onboarding({ navigation }: OnboardingScreenProps) {
   const { t, i18n } = useTranslation();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();

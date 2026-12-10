@@ -1,8 +1,8 @@
 import { generatePDF } from 'react-native-html-to-pdf';
 import Share from 'react-native-share';
-import i18n, { getAppLanguage } from '../i18n';
-import { formatMoneyAmount } from '../i18n/format';
-import type { NormalizedTransaction } from '../services/types';
+import i18n, { getAppLanguage } from '@/i18n';
+import { formatMoneyAmount } from '@/i18n/format';
+import type { NormalizedTransaction } from '@/services/types';
 
 function escapeHtml(value: string) {
   return value

@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import type { ColorTokens } from '../../theme';
+import type { ColorTokens } from '@/theme';
 
 export const SNACKBAR_GREEN = '#70FFB2';
 

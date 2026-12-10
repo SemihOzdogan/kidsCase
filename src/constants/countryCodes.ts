@@ -1,11 +1,11 @@
-export type CountryDialCode = {
+export interface CountryDialCode {
   id: string;
   name: string;
   flag: string;
   dialCode: string;
   nationalLength: number;
   useTrMask?: boolean;
-};
+}
 
 export const COUNTRY_DIAL_CODES: CountryDialCode[] = [
   {

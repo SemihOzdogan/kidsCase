@@ -1,14 +1,16 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { ColorTokens } from '../../theme';
+import { View } from 'react-native';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { Skeleton } from './index';
+import { createTransactionRowStyles } from './styles';
+import type { TransactionRowSkeletonProps } from './types';
+export type { TransactionRowSkeletonProps } from './types';
 
-type Props = {
-  count?: number;
-};
-
-function Row({ styles }: { styles: ReturnType<typeof createStyles> }) {
+function Row({
+  styles,
+}: {
+  styles: ReturnType<typeof createTransactionRowStyles>;
+}) {
   return (
     <View style={styles.row}>
       <Skeleton width={44} height={44} radius={22} />
@@ -24,9 +26,12 @@ function Row({ styles }: { styles: ReturnType<typeof createStyles> }) {
   );
 }
 
-export function TransactionRowSkeleton({ count = 4 }: Props) {
+export function TransactionRowSkeleton({ count = 4 }: TransactionRowSkeletonProps) {
   const { colors } = useAppTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(
+    () => createTransactionRowStyles(colors),
+    [colors],
+  );
 
   return (
     <View>
@@ -35,27 +40,4 @@ export function TransactionRowSkeleton({ count = 4 }: Props) {
       ))}
     </View>
   );
-}
-
-function createStyles(colors: ColorTokens) {
-  return StyleSheet.create({
-    row: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      backgroundColor: colors.white,
-      paddingHorizontal: 14,
-      paddingVertical: 14,
-      borderRadius: 16,
-      marginBottom: 10,
-    },
-    copy: {
-      flex: 1,
-      gap: 8,
-    },
-    meta: {
-      alignItems: 'flex-end',
-      gap: 8,
-    },
-  });
 }

@@ -1,31 +1,13 @@
 import React, { useMemo } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { useAppTheme } from '../../hooks/useAppTheme';
+import { ActivityIndicator, View } from 'react-native';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { createStyles } from './styles';
+import type { LoadingStateProps } from './types';
+export type { LoadingStateProps } from './types';
 
-type Props = {
-  style?: StyleProp<ViewStyle>;
-};
-
-export function LoadingState({ style }: Props) {
+export function LoadingState({ style }: LoadingStateProps) {
   const { colors } = useAppTheme();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.pageAlt,
-        },
-      }),
-    [colors],
-  );
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <View style={[styles.container, style]}>

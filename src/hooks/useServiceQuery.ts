@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppError, toAppError } from '../services/errors';
+import { AppError, toAppError } from '@/services/errors';
 
-export type ServiceQueryState<T> = {
+export interface ServiceQueryState<T> {
   data: T | null;
   loading: boolean;
   error: AppError | null;
   reload: () => void;
-};
+}
 
 export function useServiceQuery<T>(
   loader: () => Promise<T>,

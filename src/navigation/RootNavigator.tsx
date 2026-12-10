@@ -5,23 +5,23 @@ import {
   createNativeStackNavigator,
   type NativeStackHeaderLeftProps,
 } from '@react-navigation/native-stack';
-import { BackButton } from '../components/BackButton';
-import { useAppTheme } from '../hooks/useAppTheme';
-import { AddChild } from '../screens/AddChild';
-import { Cards } from '../screens/Cards';
-import { ChildDetail } from '../screens/ChildDetail';
-import { ChildTransactions } from '../screens/ChildTransactions';
-import { Detail } from '../screens/Detail';
-import { FamilyList } from '../screens/FamilyList';
-import { History } from '../screens/History';
-import { Home } from '../screens/Home';
-import { Notifications } from '../screens/Notifications';
-import { Onboarding } from '../screens/Onboarding';
-import { ParentDetail } from '../screens/ParentDetail';
-import { Permissions } from '../screens/Permissions';
-import { RemovedMembers } from '../screens/RemovedMembers';
-import { Transactions } from '../screens/Transactions';
-import { fonts } from '../theme';
+import { BackButton } from '@/components/BackButton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { AddChild } from '@/screens/AddChild';
+import { Cards } from '@/screens/Cards';
+import { ChildDetail } from '@/screens/ChildDetail';
+import { ChildTransactions } from '@/screens/ChildTransactions';
+import { Detail } from '@/screens/Detail';
+import { FamilyList } from '@/screens/FamilyList';
+import { History } from '@/screens/History';
+import { Home } from '@/screens/Home';
+import { Notifications } from '@/screens/Notifications';
+import { Onboarding } from '@/screens/Onboarding';
+import { ParentDetail } from '@/screens/ParentDetail';
+import { Permissions } from '@/screens/Permissions';
+import { RemovedMembers } from '@/screens/RemovedMembers';
+import { Transactions } from '@/screens/Transactions';
+import { fonts } from '@/theme';
 import type { KidsStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<KidsStackParamList>();

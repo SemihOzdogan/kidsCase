@@ -1,5 +1,5 @@
-import childrenMock from '../../mock-data/children.json';
-import { createPersistedAppStore } from '../_infra/createAppStore';
+import childrenMock from '@/mock-data/children.json';
+import { createPersistedAppStore } from '@/store/_infra/createAppStore';
 import type {
   CandidateChild,
   ChildrenData,

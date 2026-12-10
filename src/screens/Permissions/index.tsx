@@ -1,25 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StatusBar, View } from 'react-native';
 import type { EventArg, NavigationAction } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { AppModal } from '../../components/AppModal';
-import { Text } from '../../components/AppText';
-import { ErrorState } from '../../components/ErrorState';
-import { PrimaryButton } from '../../components/PrimaryButton';
+import { AppModal } from '@/components/AppModal';
+import { Text } from '@/components/AppText';
+import { ErrorState } from '@/components/ErrorState';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
   OVERLAY_HEADER_PROPS,
   ScreenHeader,
-} from '../../components/ScreenHeader';
-import { Snackbar } from '../../components/Snackbar';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { KidsStackParamList } from '../../navigation/types';
-import { artificialDelay } from '../../services/apiClient';
+} from '@/components/ScreenHeader';
+import { Snackbar } from '@/components/Snackbar';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { artificialDelay } from '@/services/apiClient';
 import {
   PermissionsSkeleton,
   PermissionsTabSkeleton,
@@ -27,13 +25,12 @@ import {
 import { PERMISSION_SEGMENT_TABS } from './constants';
 import { createStyles } from './styles';
 import { PERMISSION_TAB_LOADERS } from './tabs/registry';
-import { usePermissionsEditor } from '../../hooks/usePermissionsEditor';
+import { usePermissionsEditor } from '@/hooks/usePermissionsEditor';
 import type { TabId } from './types';
-
-type Props = NativeStackScreenProps<KidsStackParamList, 'Permissions'>;
+import type { PermissionsScreenProps } from './types';
 
 function subjectFromParams(
-  params: Props['route']['params'],
+  params: PermissionsScreenProps['route']['params'],
 ): { type: 'child'; id: string } | { type: 'parent'; id: string } {
   if ('parentId' in params && params.parentId) {
     return { type: 'parent', id: params.parentId };
@@ -44,7 +41,7 @@ function subjectFromParams(
   throw new Error('Permissions requires childId or parentId');
 }
 
-export function Permissions({ navigation, route }: Props) {
+export function Permissions({ navigation, route }: PermissionsScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();

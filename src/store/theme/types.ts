@@ -1,12 +1,12 @@
-import type { ThemeMode } from '../../theme';
+import type { ThemeMode } from '@/theme';
 
-export type ThemeState = {
+export interface ThemeState {
   mode: ThemeMode;
-};
+}
 
-export type ThemeActions = {
+export interface ThemeActions {
   setMode: (mode: ThemeMode) => void;
   toggleMode: () => void;
-};
+}
 
 export type ThemeStore = ThemeState & ThemeActions;

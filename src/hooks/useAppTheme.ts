@@ -3,16 +3,16 @@ import {
   selectIsDark,
   selectThemeMode,
   useThemeStore,
-} from '../store';
-import { getColors, type ColorTokens, type ThemeMode } from '../theme';
+} from '@/store';
+import { getColors, type ColorTokens, type ThemeMode } from '@/theme';
 
-export type AppTheme = {
+export interface AppTheme {
   mode: ThemeMode;
   isDark: boolean;
   colors: ColorTokens;
   setMode: (mode: ThemeMode) => void;
   toggleMode: () => void;
-};
+}
 
 export function useAppTheme(): AppTheme {
   const mode = useThemeStore(selectThemeMode);

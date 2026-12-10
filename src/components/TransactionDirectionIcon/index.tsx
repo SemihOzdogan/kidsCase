@@ -1,27 +1,15 @@
 import React from 'react';
-import { Image, type ImageStyle, type StyleProp } from 'react-native';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { Icon } from '../Icon';
+import { Image } from 'react-native';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { Icon } from '@/components/Icon';
+import type { TransactionIconKind, TransactionDirectionIconProps } from './types';
+export type { TransactionIconKind, TransactionDirectionIconProps } from './types';
 
-const outgoingIcon = require('../../assets/icons/outgoing.png');
-const incomingIcon = require('../../assets/icons/incoming.png');
-const garantiIcon = require('../../assets/icons/garanti.png');
-const fastIcon = require('../../assets/icons/fast.png');
-const fastIconDark = require('../../assets/icons/dark/fast.png');
-
-export type TransactionIconKind =
-  | 'incoming'
-  | 'outgoing'
-  | 'card'
-  | 'bank'
-  | 'fast';
-
-type Props = {
-  income?: boolean;
-  kind?: TransactionIconKind | string | null;
-  size?: number;
-  style?: StyleProp<ImageStyle>;
-};
+const outgoingIcon = require('@/assets/icons/outgoing.png');
+const incomingIcon = require('@/assets/icons/incoming.png');
+const garantiIcon = require('@/assets/icons/garanti.png');
+const fastIcon = require('@/assets/icons/fast.png');
+const fastIconDark = require('@/assets/icons/dark/fast.png');
 
 export function resolveTransactionIconKind(
   kind: string | null | undefined,
@@ -45,7 +33,7 @@ export function TransactionDirectionIcon({
   kind,
   size = 24,
   style,
-}: Props) {
+}: TransactionDirectionIconProps) {
   const { colors, isDark } = useAppTheme();
   const resolved = resolveTransactionIconKind(kind, income);
 

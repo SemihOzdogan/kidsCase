@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
-import type { ColorTokens } from '../../theme';
+import type { ColorTokens } from '@/theme';
 
-/** From Figma / design screenshots (aktif & pasif). */
 export function createMoneyInputTokens(colors: ColorTokens) {
   return {
     activeBorder: colors.textPrimary,
@@ -34,7 +33,6 @@ export function createStyles(colors: ColorTokens) {
       borderColor: moneyInputTokens.focusBorder,
     },
     fieldDisabled: {
-      // Passive: keep white fill — only border/text go grey.
       backgroundColor: moneyInputTokens.fieldFill,
       borderColor: moneyInputTokens.passiveBorder,
       borderWidth: 1.5,

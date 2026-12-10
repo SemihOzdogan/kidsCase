@@ -24,7 +24,7 @@ jest.mock('@react-native-clipboard/clipboard', () => ({
   getString: jest.fn(() => Promise.resolve('')),
 }));
 
-require('./src/i18n');
+require('@/i18n');
 
 jest.mock('@react-native-async-storage/async-storage', () => {
   let store = {};

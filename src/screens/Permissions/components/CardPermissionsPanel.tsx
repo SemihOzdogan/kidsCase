@@ -4,63 +4,17 @@ import {
   ScrollView,
   Switch,
   View,
-  type ImageSourcePropType,
-  type ImageStyle,
-  type StyleProp,
-  type TextStyle,
-  type ViewStyle,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Text } from '../../../components/AppText';
-import { MoneyInput } from '../../../components/MoneyInput';
-import { useAppTheme } from '../../../hooks/useAppTheme';
+import { Text } from '@/components/AppText';
+import { MoneyInput } from '@/components/MoneyInput';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import type {
+  CardPermissionsPanelProps,
   CardSummary,
   PermissionItem,
-  PermissionsTabProps,
   SpendingLimit,
-} from '../types';
-
-export type CardTabStyles = {
-  content: StyleProp<ViewStyle>;
-  sectionLabel: StyleProp<TextStyle>;
-  sectionSpaced: StyleProp<TextStyle>;
-  group: StyleProp<ViewStyle>;
-  cardSummary: StyleProp<ViewStyle>;
-  cardThumb: StyleProp<ImageStyle>;
-  cardSummaryMain: StyleProp<ViewStyle>;
-  cardName: StyleProp<TextStyle>;
-  cardMasked: StyleProp<TextStyle>;
-  cardSummaryMeta: StyleProp<ViewStyle>;
-  cardAmount: StyleProp<TextStyle>;
-  statusBadge: StyleProp<ViewStyle>;
-  statusBadgeActive: StyleProp<ViewStyle>;
-  statusBadgePassive: StyleProp<ViewStyle>;
-  statusBadgeText: StyleProp<TextStyle>;
-  statusBadgeTextActive: StyleProp<TextStyle>;
-  statusBadgeTextPassive: StyleProp<TextStyle>;
-  spendingLimitWrap: StyleProp<ViewStyle>;
-  spendingLimitCard: StyleProp<ViewStyle>;
-  row: StyleProp<ViewStyle>;
-  rowDivider: StyleProp<ViewStyle>;
-  rowCopy: StyleProp<ViewStyle>;
-  rowTitle: StyleProp<TextStyle>;
-};
-
-export type CardSwitchColors = {
-  trackFalse: string;
-  trackTrue: string;
-  thumb: string;
-  thumbOff: string;
-};
-
-type Props = PermissionsTabProps & {
-  cardThumb: ImageSourcePropType;
-  fallbackSectionTitle: string;
-  fallbackLimitSectionTitle: string;
-  styles: CardTabStyles;
-  switchColors: CardSwitchColors;
-};
+} from '@/screens/Permissions/types';
 
 export function CardPermissionsPanel({
   tab,
@@ -76,7 +30,7 @@ export function CardPermissionsPanel({
   fallbackLimitSectionTitle,
   styles,
   switchColors,
-}: Props) {
+}: CardPermissionsPanelProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const sectionTitle =

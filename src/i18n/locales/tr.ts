@@ -138,7 +138,7 @@ const tr = {
     identityNumber: 'TCKN',
     iban: 'IBAN',
     accountNumber: 'Hesap No',
-    edit: 'Düzenle',
+    edit: 'Detay',
     remove: 'Kaldır',
     removeConfirmTitle: 'Aile üyesi kaldırılsın mı?',
     removeConfirmMessage:
@@ -245,12 +245,14 @@ const tr = {
     },
     filter: {
       ALL: 'Tümü',
+      OUTGOING: 'Giden para',
+      INCOMING: 'Gelen Para',
       BANK_TOPUP: 'Bankadan Para Yükleme',
       CARD_TOPUP: 'Kredi Kartından Para Yükleme',
       CREDIT_TOPUP: 'Kredi ile Para Yükleme',
       BANK_WITHDRAW: 'Bankaya Para Çekme',
-      EXPENSE: 'Harcamalar',
-      INCOME: 'Gelen Transferler',
+      EXPENSE: 'Giden para',
+      INCOME: 'Gelen Para',
       PENDING_APPROVAL: 'Onay Bekleyenler',
     },
     category: {

@@ -1,12 +1,12 @@
-import type { AppLanguage } from '../../i18n/types';
+import type { AppLanguage } from '@/i18n/types';
 
-export type LocaleState = {
+export interface LocaleState {
   language: AppLanguage;
-};
+}
 
-export type LocaleActions = {
+export interface LocaleActions {
   setLanguage: (language: AppLanguage) => void;
   toggleLanguage: () => void;
-};
+}
 
 export type LocaleStore = LocaleState & LocaleActions;

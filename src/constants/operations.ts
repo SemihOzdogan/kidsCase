@@ -9,9 +9,9 @@ export type OperationKind =
   | 'payment'
   | 'faq';
 
-export type OperationItem = {
+export interface OperationItem {
   kind: OperationKind;
   /** Optional pre-resolved label; UI falls back to content.operation.* */
   label?: string;
   isNew?: boolean;
-};
+}

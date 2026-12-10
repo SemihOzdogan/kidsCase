@@ -1,6 +1,6 @@
-import { detectDeviceLanguage, setAppLanguage } from '../../i18n';
-import { isAppLanguage } from '../../i18n/types';
-import { createPersistedAppStore } from '../_infra/createAppStore';
+import { detectDeviceLanguage, setAppLanguage } from '@/i18n';
+import { isAppLanguage } from '@/i18n/types';
+import { createPersistedAppStore } from '@/store/_infra/createAppStore';
 import type { LocaleStore } from './types';
 
 const STORAGE_KEY = '@kidsCase/locale.prefs.v1';

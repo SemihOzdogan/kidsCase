@@ -182,13 +182,10 @@
           "key": "ALL"
         },
         {
-          "key": "EXPENSE"
+          "key": "INCOMING"
         },
         {
-          "key": "INCOME"
-        },
-        {
-          "key": "PENDING_APPROVAL"
+          "key": "OUTGOING"
         }
       ],
       "items": [
@@ -313,13 +310,10 @@
           "key": "ALL"
         },
         {
-          "key": "EXPENSE"
+          "key": "INCOMING"
         },
         {
-          "key": "INCOME"
-        },
-        {
-          "key": "PENDING_APPROVAL"
+          "key": "OUTGOING"
         }
       ],
       "items": [],

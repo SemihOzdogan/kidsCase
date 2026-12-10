@@ -10,6 +10,8 @@ export type QuickActionCode = (typeof QUICK_ACTION_CODES)[number];
 
 export const FILTER_TYPE_CODES = [
   'ALL',
+  'OUTGOING',
+  'INCOMING',
   'BANK_TOPUP',
   'CARD_TOPUP',
   'CREDIT_TOPUP',

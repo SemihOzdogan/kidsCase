@@ -1,9 +1,8 @@
 import { Platform, StyleSheet } from 'react-native';
-import type { ColorTokens } from '../../theme';
+import type { ColorTokens } from '@/theme';
 
 export function createStyles(colors: ColorTokens) {
   const barBackground = Platform.OS === 'ios' ? '#D1D3D9' : colors.iconWash;
-  /** Solid fill behind translucent keyboard — must not be brand green. */
   const shieldBackground =
     Platform.OS === 'ios' ? '#C8CCD2' : colors.pageAlt;
 

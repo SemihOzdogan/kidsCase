@@ -8,24 +8,16 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { ms } from '../../layout';
-import { Text } from '../AppText';
-import { Icon } from '../Icon';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { ms } from '@/layout';
+import { Text } from '@/components/AppText';
+import { Icon } from '@/components/Icon';
 import { PromoGradient } from './PromoGradient';
 import { PromoIllustration } from './PromoIllustration';
-import type { PromoSlide } from './slides';
 import { createPromoSliderStyles } from './styles';
+import type { PromoSliderProps } from './types';
 
-const slide1Icon = require('../../assets/images/slide1.png');
-
-type PromoSliderProps = {
-  slides: PromoSlide[];
-  sideInset?: number;
-  /** When true, auto-advance stays paused (e.g. while a detail modal is open). */
-  paused?: boolean;
-  onPressSlide?: (slide: PromoSlide) => void;
-};
+const slide1Icon = require('@/assets/images/slide1.png');
 
 export function PromoSlider({
   slides,

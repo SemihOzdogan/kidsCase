@@ -7,8 +7,8 @@ jest.mock('react-native-share', () => ({
   default: { open: jest.fn() },
 }));
 
-import { buildReceiptHtml } from '../src/utils/receiptPdf';
-import type { NormalizedTransaction } from '../src/services/types';
+import { buildReceiptHtml } from '@/utils/receiptPdf';
+import type { NormalizedTransaction } from '@/services/types';
 
 const sample: NormalizedTransaction = {
   id: 'ptrx_1010',
@@ -45,8 +45,8 @@ describe('buildReceiptHtml', () => {
 
 describe('i18n format helpers', () => {
   it('formats money with the active locale currency label', async () => {
-    const { formatMoneyAmount } = require('../src/i18n/format');
-    const { setAppLanguage } = require('../src/i18n');
+    const { formatMoneyAmount } = require('@/i18n/format');
+    const { setAppLanguage } = require('@/i18n');
 
     await setAppLanguage('tr');
     expect(formatMoneyAmount(1234.5)).toBe('1.234,50 TL');

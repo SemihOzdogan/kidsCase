@@ -3,24 +3,24 @@ import type {
   RawChildPermissions,
   RawParentPermissions,
   SubjectPermissions,
-} from '../../services/types';
+} from '@/services/types';
 
-export type PermissionFieldPatch = {
+export interface PermissionFieldPatch {
   id: string;
   isEnabled: boolean;
   limitValue?: string;
-};
+}
 
-export type PermissionUpdatePayload = {
+export interface PermissionUpdatePayload {
   permissions: PermissionFieldPatch[];
   masterToggles?: { id: string; isEnabled: boolean }[];
-};
+}
 
-export type PermissionsState = {
+export interface PermissionsState {
   data: PermissionsData;
-};
+}
 
-export type PermissionsActions = {
+export interface PermissionsActions {
   getPermissionsData: () => PermissionsData;
   getDefaultMonthlyLimit: () => string;
   getChildPermissions: (childId: string) => RawChildPermissions;
@@ -34,7 +34,7 @@ export type PermissionsActions = {
     payload: PermissionUpdatePayload,
   ) => RawParentPermissions;
   resetPermissionsState: () => Promise<void>;
-};
+}
 
 export type PermissionsStore = PermissionsState & PermissionsActions;
 

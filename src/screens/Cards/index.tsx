@@ -6,40 +6,25 @@ import {
   StatusBar,
   View,
 } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { formatBalance } from '../../../transactions';
-import { Text } from '../../components/AppText';
-import { Avatar } from '../../components/Avatar';
-import { BottomNav } from '../../components/BottomNav';
-import { ErrorState } from '../../components/ErrorState';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import { navigateToTab } from '../../navigation/navigateToTab';
-import type { KidsStackParamList } from '../../navigation/types';
-import { getParentInfo, getRegisteredChildren } from '../../services';
-import type { ParentInfo, RegisteredChild } from '../../services';
-import { selectChildrenRevision, useChildrenStore } from '../../store';
+import { formatBalance } from '@/transactions';
+import { Text } from '@/components/AppText';
+import { Avatar } from '@/components/Avatar';
+import { BottomNav } from '@/components/BottomNav';
+import { ErrorState } from '@/components/ErrorState';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
+import { useServiceQuery } from '@/hooks/useServiceQuery';
+import { navigateToTab } from '@/navigation/navigateToTab';
+import { getParentInfo, getRegisteredChildren } from '@/services';
+import type { ParentInfo, RegisteredChild } from '@/services';
+import { selectChildrenRevision, useChildrenStore } from '@/store';
 import { CardsSkeleton } from './CardsSkeleton';
 import { createStyles } from './styles';
+import type { CardsScreenProps, CardViewModel } from './types';
 
-const creditCardArt = require('../../assets/images/greenCard.png');
-
-type Props = NativeStackScreenProps<KidsStackParamList, 'Cards'>;
-
-type CardViewModel = {
-  id: string;
-  fullName: string;
-  avatarUrl?: string | null;
-  brand: string;
-  isMember: boolean;
-  maskedCardNumber: string;
-  cardStatus: string;
-  dailyLimit: number;
-  onPress?: () => void;
-};
+const creditCardArt = require('@/assets/images/greenCard.png');
 
 function statusLabelFor(
   cardStatus: string,
@@ -98,7 +83,7 @@ function buildChildCard(
   };
 }
 
-export function Cards({ navigation }: Props) {
+export function Cards({ navigation }: CardsScreenProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);

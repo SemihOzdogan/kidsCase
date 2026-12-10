@@ -1,29 +1,12 @@
 import React, { useMemo } from 'react';
-import {
-  Pressable,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { formatAmount } from '../../../transactions';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { Text } from '../AppText';
-import {
-  TransactionDirectionIcon,
-  type TransactionIconKind,
-} from '../TransactionDirectionIcon';
+import { Pressable, View } from 'react-native';
+import { formatAmount } from '@/transactions';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { Text } from '@/components/AppText';
+import { TransactionDirectionIcon } from '@/components/TransactionDirectionIcon';
 import { createStyles } from './styles';
-
-export type TransactionRowProps = {
-  category: string;
-  title: string;
-  date: string;
-  /** Signed amount in kuruş (positive = income). */
-  amountInKurus: number;
-  icon?: TransactionIconKind | string | null;
-  onPress?: () => void;
-  style?: StyleProp<ViewStyle>;
-};
+import type { TransactionRowProps } from './types';
+export type { TransactionRowProps } from './types';
 
 export function TransactionRow({
   category,

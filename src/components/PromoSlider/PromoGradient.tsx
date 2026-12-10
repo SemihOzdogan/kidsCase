@@ -2,7 +2,7 @@ import React from 'react';
 import { Image } from 'react-native';
 import { styles } from './styles';
 
-const promoGradientImage = require('../../assets/images/promoGradient.png');
+const promoGradientImage = require('@/assets/images/promoGradient.png');
 
 export function PromoGradient() {
   return (

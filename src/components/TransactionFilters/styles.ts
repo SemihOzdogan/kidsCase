@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
-import type { ColorTokens } from '../../theme';
+import type { ColorTokens } from '@/theme';
 
-/** iOS system blue for native toolbar actions */
 const SYSTEM_BLUE = '#007AFF';
 const BACKDROP = 'rgba(0,0,0,0.45)';
 
@@ -28,7 +27,7 @@ export function createStyles(colors: ColorTokens) {
       borderRadius: 14,
       paddingHorizontal: 16,
       minHeight: 52,
-      backgroundColor: colors.white,
+      backgroundColor: colors.pageAlt,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',

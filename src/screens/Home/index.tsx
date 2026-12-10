@@ -7,56 +7,52 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { formatBalance, formatDateTime } from '../../../transactions';
-import { AppModal } from '../../components/AppModal';
-import { Text } from '../../components/AppText';
-import { BottomNav } from '../../components/BottomNav';
-import { ErrorState } from '../../components/ErrorState';
-import { Icon, type IconName } from '../../components/Icon';
-import { ProfileModal } from '../../components/ProfileModal';
+import { formatBalance, formatDateTime } from '@/transactions';
+import { AppModal } from '@/components/AppModal';
+import { Text } from '@/components/AppText';
+import { BottomNav } from '@/components/BottomNav';
+import { ErrorState } from '@/components/ErrorState';
+import { Icon, type IconName } from '@/components/Icon';
+import { ProfileModal } from '@/components/ProfileModal';
 import {
   PromoSlider,
   type PromoSlide,
-} from '../../components/PromoSlider';
-import { TransactionRow } from '../../components/TransactionRow';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import { ms } from '../../layout';
-import { navigateToTab } from '../../navigation/navigateToTab';
-import type { KidsStackParamList } from '../../navigation/types';
+} from '@/components/PromoSlider';
+import { TransactionRow } from '@/components/TransactionRow';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
+import { useServiceQuery } from '@/hooks/useServiceQuery';
+import { ms } from '@/layout';
+import { navigateToTab } from '@/navigation/navigateToTab';
 import {
   getHomeQuickActions,
   getParentInfo,
   getPromoSlides,
   getTransactions,
-} from '../../services';
+} from '@/services';
 import {
   selectChildrenRevision,
   selectHasUnread,
   useChildrenStore,
   useNotificationsStore,
-} from '../../store';
-import { copyText } from '../../utils/clipboard';
-import { getNameInitials } from '../../utils/initials';
+} from '@/store';
+import { copyText } from '@/utils/clipboard';
+import { getNameInitials } from '@/utils/initials';
 import {
   formatIbanGroups,
   shareIbanDetails,
-} from '../../utils/shareAccount';
+} from '@/utils/shareAccount';
 import { HomeSkeleton } from './HomeSkeleton';
 import { createStyles } from './styles';
-
-type Props = NativeStackScreenProps<KidsStackParamList, 'Home'>;
-type CopiedField = 'kliq' | null;
+import type { HomeScreenProps, CopiedField } from './types';
 
 const HOME_SIDE_PADDING = 16;
 const PROMO_SIDE_INSET = 0;
 const COPY_FEEDBACK_MS = 1400;
 
-export function Home({ navigation }: Props) {
+export function Home({ navigation }: HomeScreenProps) {
   const { t, i18n } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
   const pagePad = ms(HOME_SIDE_PADDING, 0.5, windowWidth);
@@ -210,7 +206,7 @@ export function Home({ navigation }: Props) {
               style={styles.bellButton}
             >
               <Image
-                source={require('../../assets/icons/bell.png')}
+                source={require('@/assets/icons/bell.png')}
                 style={styles.bellIcon}
                 resizeMode="contain"
                 tintColor={colors.onInk}

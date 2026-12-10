@@ -6,32 +6,29 @@ import {
   StatusBar,
   View,
 } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text } from '../../components/AppText';
-import { ErrorState } from '../../components/ErrorState';
-import { ReceiptPreviewModal } from '../../components/ReceiptPreviewModal';
-import { ScreenHeader } from '../../components/ScreenHeader';
-import { Snackbar } from '../../components/Snackbar';
-import { TransactionDirectionIcon } from '../../components/TransactionDirectionIcon';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import { formatMoneyAmount } from '../../i18n/format';
-import type { KidsStackParamList } from '../../navigation/types';
-import { getTransactionById } from '../../services';
+import { Text } from '@/components/AppText';
+import { ErrorState } from '@/components/ErrorState';
+import { ReceiptPreviewModal } from '@/components/ReceiptPreviewModal';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { Snackbar } from '@/components/Snackbar';
+import { TransactionDirectionIcon } from '@/components/TransactionDirectionIcon';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useServiceQuery } from '@/hooks/useServiceQuery';
+import { formatMoneyAmount } from '@/i18n/format';
+import { getTransactionById } from '@/services';
 import { DetailSkeleton } from './DetailSkeleton';
 import { createStyles } from './styles';
+import type { DetailScreenProps } from './types';
 
-type Props = NativeStackScreenProps<KidsStackParamList, 'Detail'>;
+const kliqLogo = require('@/assets/images/kliqLogo.png');
+const kliqLogoDark = require('@/assets/images/dark/kliqLogo.png');
+const fastTcmbLogo = require('@/assets/images/fastTcmbLogo.png');
+const fastTcmbLogoDark = require('@/assets/images/dark/fastTcmbLogo.png');
+const homeIcon = require('@/assets/icons/home.png');
 
-const kliqLogo = require('../../assets/images/kliqLogo.png');
-const kliqLogoDark = require('../../assets/images/dark/kliqLogo.png');
-const fastTcmbLogo = require('../../assets/images/fastTcmbLogo.png');
-const fastTcmbLogoDark = require('../../assets/images/dark/fastTcmbLogo.png');
-const homeIcon = require('../../assets/icons/home.png');
-
-export function Detail({ navigation, route }: Props) {
+export function Detail({ navigation, route }: DetailScreenProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();

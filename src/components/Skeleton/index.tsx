@@ -1,26 +1,16 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import {
-  Animated,
-  StyleSheet,
-  type DimensionValue,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { useAppTheme } from '../../hooks/useAppTheme';
-
-type Props = {
-  width?: DimensionValue;
-  height?: number;
-  radius?: number;
-  style?: StyleProp<ViewStyle>;
-};
+import { Animated } from 'react-native';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { createStyles } from './styles';
+import type { SkeletonProps } from './types';
+export type { SkeletonProps } from './types';
 
 export function Skeleton({
   width = '100%',
   height = 14,
   radius = 8,
   style,
-}: Props) {
+}: SkeletonProps) {
   const { colors, isDark } = useAppTheme();
   const opacity = useRef(new Animated.Value(0.45)).current;
 
@@ -46,13 +36,8 @@ export function Skeleton({
   }, [opacity]);
 
   const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        bone: {
-          backgroundColor: isDark ? colors.iconWash : colors.border,
-        },
-      }),
-    [colors.border, colors.iconWash, isDark],
+    () => createStyles(colors, isDark),
+    [colors, isDark],
   );
 
   return (

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { PermissionsTabProps, TabId } from '../types';
+import type { PermissionsTabProps, TabId } from '@/screens/Permissions/types';
 import PhysicalCardTab from './PhysicalCardTab';
 import VirtualCardTab from './VirtualCardTab';
 import WalletTab from './WalletTab';

@@ -1,9 +1,7 @@
 {
   "filterTypes": [
     "ALL",
-    "BANK_TOPUP",
-    "CARD_TOPUP",
-    "CREDIT_TOPUP",
-    "BANK_WITHDRAW"
+    "INCOMING",
+    "OUTGOING"
   ]
 }

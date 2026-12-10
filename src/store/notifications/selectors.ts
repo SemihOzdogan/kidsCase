@@ -1,4 +1,4 @@
-import type { NotificationItem } from '../../services/types';
+import type { NotificationItem } from '@/services/types';
 import type { NotificationsStore } from './types';
 
 /** Stable reference until the store mutates `data.notifications`. */

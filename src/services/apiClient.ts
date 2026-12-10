@@ -4,19 +4,19 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios';
-import childDetailMock from '../mock-data/childDetail.json';
-import homeMock from '../mock-data/home.json';
-import onboardingMock from '../mock-data/onboarding.json';
-import operationsMock from '../mock-data/operations.json';
-import parentDetailMock from '../mock-data/parentDetail.json';
-import promoMock from '../mock-data/promo.json';
-import transactionsMetaMock from '../mock-data/transactionsMeta.json';
-import transactionsMock from '../mock-data/transactions.json';
+import childDetailMock from '@/mock-data/childDetail.json';
+import homeMock from '@/mock-data/home.json';
+import onboardingMock from '@/mock-data/onboarding.json';
+import operationsMock from '@/mock-data/operations.json';
+import parentDetailMock from '@/mock-data/parentDetail.json';
+import promoMock from '@/mock-data/promo.json';
+import transactionsMetaMock from '@/mock-data/transactionsMeta.json';
+import transactionsMock from '@/mock-data/transactions.json';
 import {
   useChildrenStore,
   useNotificationsStore,
   usePermissionsStore,
-} from '../store';
+} from '@/store';
 import { toAppError } from './errors';
 
 const DELAY_MS = 500;

@@ -1,7 +1,7 @@
-import { formatDateTime } from '../../../transactions';
-import notificationsSeed from '../../mock-data/notifications.json';
-import type { NotificationItem } from '../../services/types';
-import { createPersistedAppStore } from '../_infra/createAppStore';
+import { formatDateTime } from '@/transactions';
+import notificationsSeed from '@/mock-data/notifications.json';
+import type { NotificationItem } from '@/services/types';
+import { createPersistedAppStore } from '@/store/_infra/createAppStore';
 import type {
   CreateNotificationInput,
   NotificationsDocument,

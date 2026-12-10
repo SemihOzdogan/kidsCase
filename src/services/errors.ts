@@ -9,11 +9,11 @@ export type AppErrorCode =
   | 'SERVER'
   | 'UNKNOWN';
 
-type AppErrorOptions = {
+interface AppErrorOptions {
   status?: number;
   details?: unknown;
   cause?: unknown;
-};
+}
 
 /** Normalized application error for API/service failures. */
 export class AppError extends Error {

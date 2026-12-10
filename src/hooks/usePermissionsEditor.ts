@@ -4,20 +4,20 @@ import type {
   MasterToggle,
   PermissionItem,
   TabId,
-} from '../screens/Permissions/types';
+} from '@/screens/Permissions/types';
 import {
   getPermissionsByChildId,
   getPermissionsByParentId,
   getPermissionsData,
   updateChildPermissions,
   updateParentPermissions,
-} from '../services';
-import type { SubjectPermissions } from '../services';
-import { mapsFromSource } from '../utils/mapsFromSource';
+} from '@/services';
+import type { SubjectPermissions } from '@/services';
+import { mapsFromSource } from '@/utils/mapsFromSource';
 import {
   DEFAULT_MONTHLY_LIMIT,
   formatMoneyInput,
-} from '../utils/money';
+} from '@/utils/money';
 import { useServiceQuery } from './useServiceQuery';
 
 export type PermissionsSubject =

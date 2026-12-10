@@ -1,4 +1,4 @@
 export {
   createStyles,
   createSwitchColors,
-} from '../PhysicalCardTab/styles';
+} from '@/screens/Permissions/tabs/PhysicalCardTab/styles';

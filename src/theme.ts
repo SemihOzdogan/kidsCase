@@ -1,6 +1,6 @@
 export type ThemeMode = 'light' | 'dark';
 
-export type ColorTokens = {
+export interface ColorTokens {
   ink: string;
   green: string;
   mintBright: string;
@@ -38,7 +38,7 @@ export type ColorTokens = {
   accentTeal: string;
   /** Profile / sheet secondary surface. */
   sheet: string;
-};
+}
 
 export const lightColors: ColorTokens = {
   ink: '#242A46',

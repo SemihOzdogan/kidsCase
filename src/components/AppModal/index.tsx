@@ -2,40 +2,17 @@ import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Image,
-  type ImageSourcePropType,
   Modal,
   Pressable,
   View,
 } from 'react-native';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { Text } from '../AppText';
-import { Icon, type IconName } from '../Icon';
-import { PrimaryButton } from '../PrimaryButton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { Text } from '@/components/AppText';
+import { Icon, type IconName } from '@/components/Icon';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { createStyles } from './styles';
-
-export type AppModalVariant = 'success' | 'error' | 'confirm' | 'none';
-
-export type AppModalProps = {
-  visible: boolean;
-  title: string;
-  message?: string;
-  errorCode?: string;
-  variant?: AppModalVariant;
-  illustration?: ImageSourcePropType;
-  primaryLabel: string;
-  onPrimary: () => void;
-  secondaryLabel?: string;
-  onSecondary?: () => void;
-  secondaryVariant?: 'text' | 'outline';
-  primaryDisabled?: boolean;
-  secondaryDisabled?: boolean;
-  primaryLoading?: boolean;
-  secondaryLoading?: boolean;
-  onRequestClose?: () => void;
-  /** Slightly wider card (less side inset). */
-  wide?: boolean;
-  children?: React.ReactNode;
-};
+import type { AppModalVariant, AppModalProps } from './types';
+export type { AppModalVariant, AppModalProps } from './types';
 
 export function AppModal({
   visible,

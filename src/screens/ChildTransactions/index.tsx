@@ -1,32 +1,43 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Image, StatusBar, View } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatDateTime } from '../../../transactions';
-import { Text } from '../../components/AppText';
-import { ErrorState } from '../../components/ErrorState';
+import { formatDateTime } from '@/transactions';
+import { Text } from '@/components/AppText';
+import { ErrorState } from '@/components/ErrorState';
 import {
   HEADER_BAR_HEIGHT,
   OVERLAY_HEADER_PROPS,
   ScreenHeader,
-} from '../../components/ScreenHeader';
+} from '@/components/ScreenHeader';
 import {
   matchesTransactionFilters,
   TransactionFilters,
   type TransactionFiltersValue,
-} from '../../components/TransactionFilters';
-import { TransactionRow } from '../../components/TransactionRow';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import type { KidsStackParamList } from '../../navigation/types';
-import { getChildTransactions, getTransactionFilterTypes } from '../../services';
-import { TransactionsSkeleton } from '../Transactions/TransactionsSkeleton';
+} from '@/components/TransactionFilters';
+import { TransactionRow } from '@/components/TransactionRow';
+import { resolveCategoryLabel } from '@/content/resolve';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useServiceQuery } from '@/hooks/useServiceQuery';
+import { getChildTransactions, getTransactionFilterTypes } from '@/services';
+import { TransactionsSkeleton } from '@/screens/Transactions/TransactionsSkeleton';
 import { createStyles } from './styles';
+import type { ChildTransactionsScreenProps } from './types';
 
-type Props = NativeStackScreenProps<KidsStackParamList, 'ChildTransactions'>;
+/** List row title matches parent “Hesap Hareketlerim” direction labels. */
+function childRowCategory(type: string | undefined, amount: number) {
+  const income =
+    type === 'INCOME' || (type !== 'EXPENSE' && amount > 0);
+  return resolveCategoryLabel(income ? 'INCOMING' : 'OUTGOING');
+}
 
-const emptyTransactionsArt = require('../../assets/images/emptyTransactions.png');
+function childRowIcon(type: string | undefined, amount: number) {
+  const income =
+    type === 'INCOME' || (type !== 'EXPENSE' && amount > 0);
+  return income ? 'incoming' : 'outgoing';
+}
+
+const emptyTransactionsArt = require('@/assets/images/emptyTransactions.png');
 
 const INITIAL_FILTERS: TransactionFiltersValue = {
   kind: 'ALL',
@@ -34,7 +45,7 @@ const INITIAL_FILTERS: TransactionFiltersValue = {
   endDay: '',
 };
 
-export function ChildTransactions({ navigation, route }: Props) {
+export function ChildTransactions({ navigation, route }: ChildTransactionsScreenProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
@@ -59,7 +70,7 @@ export function ChildTransactions({ navigation, route }: Props) {
     if (fromTabs.length > 0) {
       return fromTabs;
     }
-    return data?.filterTypes ?? ['ALL', 'EXPENSE', 'INCOME', 'PENDING_APPROVAL'];
+    return data?.filterTypes ?? ['ALL', 'INCOMING', 'OUTGOING'];
   }, [group, data?.filterTypes]);
 
   const emptyState =
@@ -161,14 +172,11 @@ export function ChildTransactions({ navigation, route }: Props) {
           }
           renderItem={({ item }) => (
             <TransactionRow
-              category={
-                'category' in item && item.category
-                  ? String(item.category)
-                  : String(item.categoryCode ?? '')
-              }
+              category={childRowCategory(item.type, item.amount)}
               title={item.title}
               date={formatDateTime(item.date)}
               amountInKurus={Math.round(item.amount * 100)}
+              icon={childRowIcon(item.type, item.amount)}
               onPress={() =>
                 navigation.navigate('Detail', { transactionId: item.id })
               }

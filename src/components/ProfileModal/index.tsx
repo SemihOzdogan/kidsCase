@@ -10,29 +10,14 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useLocaleStore } from '../../store';
-import { copyText } from '../../utils/clipboard';
-import { Text } from '../AppText';
-import { PrimaryButton } from '../PrimaryButton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useLocaleStore } from '@/store';
+import { copyText } from '@/utils/clipboard';
+import { Text } from '@/components/AppText';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { createStyles } from './styles';
-
-type ProfileRow = {
-  id: string;
-  label: string;
-  value: string;
-  copyValue?: string;
-  onShare?: () => void;
-};
-
-type Props = {
-  visible: boolean;
-  initials: string;
-  fullName: string;
-  contractActive: boolean;
-  rows: ProfileRow[];
-  onClose: () => void;
-};
+import type { ProfileRow, ProfileModalProps } from './types';
+export type { ProfileRow, ProfileModalProps } from './types';
 
 const COPY_FEEDBACK_MS = 1400;
 const DISMISS_DISTANCE = 90;
@@ -48,7 +33,7 @@ export function ProfileModal({
   contractActive,
   rows,
   onClose,
-}: Props) {
+}: ProfileModalProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark, setMode } = useAppTheme();

@@ -9,29 +9,26 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppModal } from '../../components/AppModal';
-import { Text } from '../../components/AppText';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { KidsStackParamList } from '../../navigation/types';
-import { artificialDelay } from '../../services';
-import type { NotificationItem } from '../../services/types';
+import { AppModal } from '@/components/AppModal';
+import { Text } from '@/components/AppText';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { artificialDelay } from '@/services';
+import type { NotificationItem } from '@/services/types';
 import {
   selectNotifications,
   sortNotificationsByDate,
   useNotificationsStore,
-} from '../../store';
+} from '@/store';
 import { NotificationRow } from './NotificationRow';
 import { NotificationsSkeleton } from './NotificationsSkeleton';
 import { createStyles } from './styles';
-
-type Props = NativeStackScreenProps<KidsStackParamList, 'Notifications'>;
+import type { NotificationsScreenProps } from './types';
 
 const PAGE_SIZE = 12;
 
-export function Notifications({ navigation }: Props) {
+export function Notifications({ navigation }: NotificationsScreenProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -227,7 +224,7 @@ function NotificationsHeader({
           style={styles.backButton}
         >
           <Image
-            source={require('../../assets/icons/back.png')}
+            source={require('@/assets/icons/back.png')}
             style={styles.backIcon}
             resizeMode="contain"
             tintColor={colors.onInk}

@@ -1,14 +1,14 @@
 import React, { useMemo } from 'react';
 import { ScrollView, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Text } from '../../../../components/AppText';
-import { MoneyInput } from '../../../../components/MoneyInput';
-import { useAppTheme } from '../../../../hooks/useAppTheme';
+import { Text } from '@/components/AppText';
+import { MoneyInput } from '@/components/MoneyInput';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import type {
   MasterToggle,
   PermissionItem,
   PermissionsTabProps,
-} from '../../types';
+} from '@/screens/Permissions/types';
 import { createStyles, createSwitchColors } from './styles';
 
 export default function WalletTab({

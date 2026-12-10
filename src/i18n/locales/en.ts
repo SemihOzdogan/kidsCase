@@ -137,7 +137,7 @@ const en = {
     identityNumber: 'ID Number',
     iban: 'IBAN',
     accountNumber: 'Account No',
-    edit: 'Edit',
+    edit: 'Details',
     remove: 'Remove',
     removeConfirmTitle: 'Remove family member?',
     removeConfirmMessage:
@@ -244,12 +244,14 @@ const en = {
     },
     filter: {
       ALL: 'All',
+      OUTGOING: 'Outgoing',
+      INCOMING: 'Incoming',
       BANK_TOPUP: 'Bank Top-up',
       CARD_TOPUP: 'Credit Card Top-up',
       CREDIT_TOPUP: 'Credit Top-up',
       BANK_WITHDRAW: 'Bank Withdrawal',
-      EXPENSE: 'Spending',
-      INCOME: 'Incoming Transfers',
+      EXPENSE: 'Outgoing',
+      INCOME: 'Incoming',
       PENDING_APPROVAL: 'Pending Approval',
     },
     category: {

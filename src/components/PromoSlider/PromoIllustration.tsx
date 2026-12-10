@@ -1,11 +1,9 @@
 import React from 'react';
-import { Image, StyleProp, ImageStyle } from 'react-native';
+import { Image } from 'react-native';
+import type { PromoIllustrationProps } from './types';
+export type { PromoIllustrationProps } from './types';
 
-const sliderPersonImage = require('../../assets/images/sliderPerson.png');
-
-type PromoIllustrationProps = {
-  style?: StyleProp<ImageStyle>;
-};
+const sliderPersonImage = require('@/assets/images/sliderPerson.png');
 
 export function PromoIllustration({ style }: PromoIllustrationProps) {
   return (

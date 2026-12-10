@@ -10,56 +10,44 @@ import {
   View,
 } from 'react-native';
 import type { EventArg, NavigationAction } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Formik } from 'formik';
 import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { Text, TextInput } from '../../components/AppText';
-import { AppModal } from '../../components/AppModal';
-import { Icon } from '../../components/Icon';
-import { KeyboardDoneAccessory } from '../../components/KeyboardDoneAccessory';
-import { PrimaryButton } from '../../components/PrimaryButton';
+import { Text, TextInput } from '@/components/AppText';
+import { AppModal } from '@/components/AppModal';
+import { Icon } from '@/components/Icon';
+import { KeyboardDoneAccessory } from '@/components/KeyboardDoneAccessory';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
   OVERLAY_HEADER_PROPS,
   ScreenHeader,
-} from '../../components/ScreenHeader';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useKeyboardBottom } from '../../hooks/useKeyboardBottom';
+} from '@/components/ScreenHeader';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useKeyboardBottom } from '@/hooks/useKeyboardBottom';
 import {
   COUNTRY_DIAL_CODES,
   DEFAULT_COUNTRY,
   type CountryDialCode,
-} from '../../constants/countryCodes';
-import type { KidsStackParamList } from '../../navigation/types';
+} from '@/constants/countryCodes';
 import {
   registerChild,
   verifyFamilyMember,
   type CandidateChild,
-} from '../../services';
+} from '@/services';
 import { createStyles } from './styles';
 import {
   ADD_CHILD_INITIAL_VALUES,
   createAddChildSchema,
   type AddChildFormValues,
 } from './validation';
+import type { AddChildScreenProps, FocusField, SuccessDestination, AddChildModal } from './types';
 
-const addChildSuccessArt = require('../../assets/images/addChildSuccess.png');
-const addChildErrorArt = require('../../assets/images/addChildError.png');
-
-type Props = NativeStackScreenProps<KidsStackParamList, 'AddChild'>;
-type FocusField = 'phone' | 'tckn' | null;
-type SuccessDestination = 'FamilyList' | 'Home';
-type AddChildModal = {
-  type: 'SUCCESS' | 'ERROR';
-  title: string;
-  message: string;
-  primaryButtonText: string;
-  secondaryButtonText: string;
-};
+const addChildSuccessArt = require('@/assets/images/addChildSuccess.png');
+const addChildErrorArt = require('@/assets/images/addChildError.png');
 
 function formatTrGsmDisplay(digits: string): string {
   const d = digits.slice(0, 10);
@@ -83,7 +71,7 @@ function formatTrGsmDisplay(digits: string): string {
   return `(${p1}) ${p2} ${p3} ${p4}`;
 }
 
-export function AddChild({ navigation }: Props) {
+export function AddChild({ navigation }: AddChildScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();

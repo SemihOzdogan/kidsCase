@@ -1,30 +1,27 @@
 import React from 'react';
 import { Image, View } from 'react-native';
-import type { TabRoute } from '../../constants/tabs';
-import { useAppTheme } from '../../hooks/useAppTheme';
+import type { TabRoute } from '@/constants/tabs';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { styles } from './styles';
+import type { TabIconProps } from './types';
+export type { TabIconProps } from './types';
 
 const accountTabIcons = {
-  active: require('../../assets/icons/bottomtab/activeAccount.png'),
-  activeDark: require('../../assets/icons/bottomtab/activeAccountDark.png'),
-  inactive: require('../../assets/icons/bottomtab/passiveAccount.png'),
+  active: require('@/assets/icons/bottomtab/activeAccount.png'),
+  activeDark: require('@/assets/icons/bottomtab/activeAccountDark.png'),
+  inactive: require('@/assets/icons/bottomtab/passiveAccount.png'),
 };
-const cardsTabIcon = require('../../assets/icons/bottomtab/cards.png');
+const cardsTabIcon = require('@/assets/icons/bottomtab/cards.png');
 const transactionTabIcons = {
-  active: require('../../assets/icons/bottomtab/activeTransactions.png'),
-  activeDark: require('../../assets/icons/bottomtab/activeTransactionsDark.png'),
-  inactive: require('../../assets/icons/bottomtab/passiveTransactions.png'),
+  active: require('@/assets/icons/bottomtab/activeTransactions.png'),
+  activeDark: require('@/assets/icons/bottomtab/activeTransactionsDark.png'),
+  inactive: require('@/assets/icons/bottomtab/passiveTransactions.png'),
 };
 
 const VISUAL_SCALE: Record<TabRoute, number> = {
   Home: 1.18,
   Cards: 1.18,
   History: 1,
-};
-
-type TabIconProps = {
-  route: TabRoute;
-  selected: boolean;
 };
 
 export function TabIcon({ route, selected }: TabIconProps) {
@@ -37,8 +34,8 @@ export function TabIcon({ route, selected }: TabIconProps) {
       ? transactionTabIcons.activeDark
       : transactionTabIcons.active
     : transactionTabIcons.inactive;
-  // Home/History use precolored active/passive assets; tint flattens their dual colors.
-  let tintColor: string | undefined;
+
+    let tintColor: string | undefined;
 
   if (route === 'Home') {
     source = selected

@@ -1,14 +1,11 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Skeleton } from '../../components/Skeleton';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { ColorTokens } from '../../theme';
+import { Skeleton } from '@/components/Skeleton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import type { ColorTokens } from '@/theme';
+import type { FamilyListSkeletonProps } from './types';
 
-type Props = {
-  headerOffset: number;
-};
-
-export function FamilyListSkeleton({ headerOffset }: Props) {
+export function FamilyListSkeleton({ headerOffset }: FamilyListSkeletonProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 

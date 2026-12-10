@@ -1,4 +1,4 @@
-import type { SubjectPermissions } from '../services';
+import type { SubjectPermissions } from '@/services';
 import { formatMoneyInput } from './money';
 
 type PermissionLike = {

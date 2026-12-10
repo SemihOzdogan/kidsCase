@@ -1,2 +1,2 @@
 export { PromoSlider } from './PromoSlider';
-export type { PromoSlide } from './slides';
+export type { PromoSlide, PromoSliderProps } from './types';

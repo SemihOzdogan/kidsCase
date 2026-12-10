@@ -1,34 +1,31 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StatusBar, View } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { EventArg, NavigationAction } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { AppModal } from '../../components/AppModal';
-import { Text } from '../../components/AppText';
-import { Avatar } from '../../components/Avatar';
-import { ErrorState } from '../../components/ErrorState';
-import { Icon } from '../../components/Icon';
-import { PrimaryButton } from '../../components/PrimaryButton';
+import { AppModal } from '@/components/AppModal';
+import { Text } from '@/components/AppText';
+import { Avatar } from '@/components/Avatar';
+import { ErrorState } from '@/components/ErrorState';
+import { Icon } from '@/components/Icon';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
   OVERLAY_HEADER_PROPS,
   ScreenHeader,
-} from '../../components/ScreenHeader';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import type { KidsStackParamList } from '../../navigation/types';
-import { getRemovedChildren, registerChildren } from '../../services';
-import { selectChildrenRevision, useChildrenStore } from '../../store';
-import { FamilyListSkeleton } from '../FamilyList/FamilyListSkeleton';
+} from '@/components/ScreenHeader';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useServiceQuery } from '@/hooks/useServiceQuery';
+import { getRemovedChildren, registerChildren } from '@/services';
+import { selectChildrenRevision, useChildrenStore } from '@/store';
+import { FamilyListSkeleton } from '@/screens/FamilyList/FamilyListSkeleton';
 import { createStyles } from './styles';
+import type { RemovedMembersScreenProps } from './types';
 
-type Props = NativeStackScreenProps<KidsStackParamList, 'RemovedMembers'>;
-
-export function RemovedMembers({ navigation }: Props) {
+export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();

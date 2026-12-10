@@ -1,21 +1,14 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { formatDateTime } from '../../../transactions';
-import { Text } from '../../components/AppText';
-import { Icon } from '../../components/Icon';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { NotificationItem } from '../../services/types';
+import { formatDateTime } from '@/transactions';
+import { Text } from '@/components/AppText';
+import { Icon } from '@/components/Icon';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { createStyles } from './styles';
+import type { NotificationRowProps } from './types';
 
 const ACTION_WIDTH = 84;
-
-type Props = {
-  item: NotificationItem;
-  openId: string | null;
-  onOpenChange: (id: string | null) => void;
-  onDelete: (id: string) => void;
-};
 
 /**
  * Swipe left only reveals Sil. Delete happens when the button is pressed.
@@ -25,7 +18,7 @@ export function NotificationRow({
   openId,
   onOpenChange,
   onDelete,
-}: Props) {
+}: NotificationRowProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);

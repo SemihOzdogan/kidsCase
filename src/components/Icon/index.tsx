@@ -1,18 +1,10 @@
 import React from 'react';
-import type { ComponentProps } from 'react';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
-import { useAppTheme } from '../../hooks/useAppTheme';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import type { IconProps } from './types';
+export type { IconName, IconProps } from './types';
 
-export type IconName = ComponentProps<typeof MaterialIcons>['name'];
-
-type Props = {
-  name: IconName;
-  size?: number;
-  color?: string;
-  style?: ComponentProps<typeof MaterialIcons>['style'];
-};
-
-export function Icon({ name, size = 22, color, style }: Props) {
+export function Icon({ name, size = 22, color, style }: IconProps) {
   const { colors } = useAppTheme();
   return (
     <MaterialIcons

@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Skeleton } from '../../components/Skeleton';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { ColorTokens } from '../../theme';
+import { Skeleton } from '@/components/Skeleton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import type { ColorTokens } from '@/theme';
 
 export function DetailSkeleton() {
   const { colors } = useAppTheme();

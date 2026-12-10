@@ -1,12 +1,9 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Skeleton } from '../../components/Skeleton';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { ColorTokens } from '../../theme';
-
-type Props = {
-  headerOffset: number;
-};
+import { Skeleton } from '@/components/Skeleton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import type { ColorTokens } from '@/theme';
+import type { ProfileDetailSkeletonProps } from './types';
 
 function ActionRows({
   styles,
@@ -30,7 +27,7 @@ function ActionRows({
   );
 }
 
-export function ProfileDetailSkeleton({ headerOffset }: Props) {
+export function ProfileDetailSkeleton({ headerOffset }: ProfileDetailSkeletonProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 

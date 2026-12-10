@@ -1,6 +1,6 @@
 import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { CommonActions } from '@react-navigation/native';
-import type { TabRoute } from '../constants/tabs';
+import type { TabRoute } from '@/constants/tabs';
 
 /** Switch bottom-tab roots without stacking (fixes iOS swipe + Android back). */
 export function navigateToTab(

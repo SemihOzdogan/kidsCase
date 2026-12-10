@@ -2,10 +2,10 @@ import React, { useMemo } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text } from '../../components/AppText';
-import { Skeleton } from '../../components/Skeleton';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { ColorTokens } from '../../theme';
+import { Text } from '@/components/AppText';
+import { Skeleton } from '@/components/Skeleton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import type { ColorTokens } from '@/theme';
 
 export function HistorySkeleton() {
   const { t } = useTranslation();

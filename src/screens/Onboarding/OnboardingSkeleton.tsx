@@ -1,16 +1,13 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Skeleton } from '../../components/Skeleton';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { ms } from '../../layout';
-import type { ColorTokens } from '../../theme';
+import { Skeleton } from '@/components/Skeleton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { ms } from '@/layout';
+import type { ColorTokens } from '@/theme';
+import type { OnboardingSkeletonProps } from './types';
 
-type Props = {
-  headerOffset: number;
-};
-
-export function OnboardingSkeleton({ headerOffset }: Props) {
+export function OnboardingSkeleton({ headerOffset }: OnboardingSkeletonProps) {
   const { width } = useWindowDimensions();
   const { colors } = useAppTheme();
   const styles = useMemo(

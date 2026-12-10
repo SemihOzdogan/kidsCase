@@ -1,28 +1,18 @@
-import React, { useMemo, type ReactNode } from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { BackButton } from '../BackButton';
-import { Text } from '../AppText';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { BackButton } from '@/components/BackButton';
+import { Text } from '@/components/AppText';
 import { createStyles } from './styles';
+import type { ScreenHeaderProps } from './types';
+export type { ScreenHeaderProps } from './types';
 
-/** Matches ScreenHeader bar minHeight — use for overlay content padding. */
 export const HEADER_BAR_HEIGHT = 52;
-
-/** Frosted floating header used on Kliq Ailem flow screens. */
 export const OVERLAY_HEADER_PROPS = {
   overlay: true,
   frostOpacity: 0.9,
 } as const;
-
-type Props = {
-  title: string;
-  onBack?: () => void;
-  right?: ReactNode;
-  overlay?: boolean;
-  frostOpacity?: number;
-  frostColor?: string;
-};
 
 function toRgba(hex: string, opacity: number) {
   const normalized = hex.replace('#', '');
@@ -46,7 +36,7 @@ export function ScreenHeader({
   overlay = false,
   frostOpacity = 0.9,
   frostColor,
-}: Props) {
+}: ScreenHeaderProps) {
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);

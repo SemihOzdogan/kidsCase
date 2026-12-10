@@ -1,4 +1,4 @@
-import { isValidTrGsm } from '../src/screens/AddChild/validation';
+import { isValidTrGsm } from '@/screens/AddChild/validation';
 
 describe('isValidTrGsm', () => {
   test('accepts valid Turkish mobile numbers', () => {

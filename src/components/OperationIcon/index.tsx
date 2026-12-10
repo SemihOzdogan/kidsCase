@@ -1,29 +1,27 @@
 import React from 'react';
 import { Image, View } from 'react-native';
-import type { OperationKind } from '../../constants/operations';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { Icon, type IconName } from '../Icon';
+import type { OperationKind } from '@/constants/operations';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { Icon, type IconName } from '@/components/Icon';
 import { styles } from './styles';
-
-type OperationIconProps = {
-  kind: OperationKind;
-};
+import type { OperationIconProps } from './types';
+export type { OperationIconProps } from './types';
 
 const ASSET_ICONS_LIGHT: Partial<
   Record<OperationKind, ReturnType<typeof require>>
 > = {
-  western: require('../../assets/icons/wu.png'),
-  fast: require('../../assets/icons/fast.png'),
-  family: require('../../assets/icons/multitransaction.png'),
-  qr: require('../../assets/icons/qr.png'),
-  faq: require('../../assets/icons/question.png'),
+  western: require('@/assets/icons/wu.png'),
+  fast: require('@/assets/icons/fast.png'),
+  family: require('@/assets/icons/multitransaction.png'),
+  qr: require('@/assets/icons/qr.png'),
+  faq: require('@/assets/icons/question.png'),
 };
 
 const ASSET_ICONS_DARK: Partial<
   Record<OperationKind, ReturnType<typeof require>>
 > = {
   ...ASSET_ICONS_LIGHT,
-  fast: require('../../assets/icons/dark/fast.png'),
+  fast: require('@/assets/icons/dark/fast.png'),
 };
 
 const MATERIAL_ICONS: Partial<Record<OperationKind, IconName>> = {

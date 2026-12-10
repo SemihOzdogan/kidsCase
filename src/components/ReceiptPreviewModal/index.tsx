@@ -10,35 +10,24 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { NormalizedTransaction } from '../../services/types';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import {
   buildReceiptHtml,
   createReceiptPdf,
   shareReceiptPdf,
-} from '../../utils/receiptPdf';
-import { Text } from '../AppText';
-import { PrimaryButton } from '../PrimaryButton';
+} from '@/utils/receiptPdf';
+import { Text } from '@/components/AppText';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { createStyles } from './styles';
-
-type PdfState = {
-  filePath: string;
-  fileName: string;
-};
-
-type Props = {
-  visible: boolean;
-  item: NormalizedTransaction | null;
-  onClose: () => void;
-  onShared?: () => void;
-};
+import type { PdfState, ReceiptPreviewModalProps } from './types';
+export type { ReceiptPreviewModalProps } from './types';
 
 export function ReceiptPreviewModal({
   visible,
   item,
   onClose,
   onShared,
-}: Props) {
+}: ReceiptPreviewModalProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -51,7 +40,6 @@ export function ReceiptPreviewModal({
 
   const html = useMemo(
     () => (item ? buildReceiptHtml(item) : ''),
-    // Rebuild when language changes so receipt copy stays in sync.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [item, i18n.language],
   );

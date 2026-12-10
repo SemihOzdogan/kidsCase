@@ -7,15 +7,15 @@ import {
   resolvePromoCopy,
   resolveQuickActionLabel,
   resolveTxRowLabel,
-} from '../content/resolve';
-import i18n from '../i18n';
-import { formatMoneyAmount } from '../i18n/format';
+} from '@/content/resolve';
+import i18n from '@/i18n';
+import { formatMoneyAmount } from '@/i18n/format';
 import {
   useChildrenStore,
   useNotificationsStore,
   usePermissionsStore,
   type PermissionUpdatePayload,
-} from '../store';
+} from '@/store';
 import { apiClient, artificialDelay } from './apiClient';
 import type {
   CandidateChild,

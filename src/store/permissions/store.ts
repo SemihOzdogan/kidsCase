@@ -1,11 +1,11 @@
-import permissionsSeed from '../../mock-data/permissions.json';
+import permissionsSeed from '@/mock-data/permissions.json';
 import type {
   PermissionsData,
   RawChildPermissions,
   RawParentPermissions,
-} from '../../services/types';
-import { formatMoneyInput } from '../../utils/money';
-import { createPersistedAppStore } from '../_infra/createAppStore';
+} from '@/services/types';
+import { formatMoneyInput } from '@/utils/money';
+import { createPersistedAppStore } from '@/store/_infra/createAppStore';
 import type {
   PermissionUpdatePayload,
   PermissionsStore,

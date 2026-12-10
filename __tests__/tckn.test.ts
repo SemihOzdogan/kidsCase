@@ -1,4 +1,4 @@
-import { isValidTckn } from '../src/screens/AddChild/validation';
+import { isValidTckn } from '@/screens/AddChild/validation';
 
 describe('isValidTckn', () => {
   test('accepts algorithm-valid numbers', () => {

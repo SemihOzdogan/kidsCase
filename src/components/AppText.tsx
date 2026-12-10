@@ -8,7 +8,7 @@ import {
   type TextInputProps,
   type TextStyle,
 } from 'react-native';
-import { fontFamilyForWeight, fonts } from '../theme';
+import { fontFamilyForWeight, fonts } from '@/theme';
 
 function resolveUrbanistStyle(
   style: StyleProp<TextStyle> | undefined,

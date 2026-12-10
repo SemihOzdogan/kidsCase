@@ -1,16 +1,12 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Skeleton } from '../../components/Skeleton';
-import { TransactionRowSkeleton } from '../../components/Skeleton/TransactionRowSkeleton';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import type { ColorTokens } from '../../theme';
+import { Skeleton } from '@/components/Skeleton';
+import { TransactionRowSkeleton } from '@/components/Skeleton/TransactionRowSkeleton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import type { ColorTokens } from '@/theme';
+import type { TransactionsSkeletonProps } from './types';
 
-type Props = {
-  /** Extra top padding when header is overlaid. */
-  contentTop?: number;
-};
-
-export function TransactionsSkeleton({ contentTop = 0 }: Props) {
+export function TransactionsSkeleton({ contentTop = 0 }: TransactionsSkeletonProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 

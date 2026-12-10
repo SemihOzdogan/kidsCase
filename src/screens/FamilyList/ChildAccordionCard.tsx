@@ -1,15 +1,15 @@
 import React, { useMemo } from 'react';
 import { Image, LayoutAnimation, Platform, Pressable, UIManager, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { formatBalance } from '../../../transactions';
-import { Text } from '../../components/AppText';
-import { Avatar } from '../../components/Avatar';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { formatDayLabel } from '../../i18n/format';
-import type { RegisteredChild } from '../../services';
+import { formatBalance } from '@/transactions';
+import { Text } from '@/components/AppText';
+import { Avatar } from '@/components/Avatar';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { formatDayLabel } from '@/i18n/format';
 import { createStyles } from './styles';
+import type { ChildAccordionCardProps } from './types';
 
-const arrowRightIcon = require('../../assets/icons/arrow-right.png');
+const arrowRightIcon = require('@/assets/icons/arrow-right.png');
 
 const PENDING_STATUS = 'PENDING_APPROVAL';
 const CLOSED_STATUS = 'CLOSED';
@@ -20,14 +20,6 @@ if (
 ) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
-
-type Props = {
-  item: RegisteredChild;
-  expanded: boolean;
-  onToggle: (item: RegisteredChild) => void;
-  onEdit: (item: RegisteredChild) => void;
-  onRemove: (item: RegisteredChild) => void;
-};
 
 function DetailRow({
   label,
@@ -54,7 +46,7 @@ export function ChildAccordionCard({
   onToggle,
   onEdit,
   onRemove,
-}: Props) {
+}: ChildAccordionCardProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);

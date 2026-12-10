@@ -1,23 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import {
   applyMoneyInputChange,
   formatMoneyInput,
-} from '../../utils/money';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { Text, TextInput } from '../AppText';
+} from '@/utils/money';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { Text, TextInput } from '@/components/AppText';
 import { createStyles } from './styles';
-
-type Props = {
-  label: string;
-  value: string;
-  onChangeValue: (formatted: string) => void;
-  style?: StyleProp<ViewStyle>;
-  editable?: boolean;
-  accessibilityLabel?: string;
-  /** Background behind the floating label (match the surface the field sits on). */
-  labelSurfaceColor?: string;
-};
+import type { MoneyInputProps } from './types';
+export type { MoneyInputProps } from './types';
 
 export function MoneyInput({
   label,
@@ -27,7 +18,7 @@ export function MoneyInput({
   editable = true,
   accessibilityLabel,
   labelSurfaceColor,
-}: Props) {
+}: MoneyInputProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [focused, setFocused] = useState(false);

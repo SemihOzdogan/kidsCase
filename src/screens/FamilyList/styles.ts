@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { fonts, type ColorTokens } from '../../theme';
+import { fonts, type ColorTokens } from '@/theme';
 
 export function createStyles(colors: ColorTokens) {
   return StyleSheet.create({

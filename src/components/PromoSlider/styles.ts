@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
-import { ms, sp } from '../../layout';
-import type { ColorTokens } from '../../theme';
+import { ms, sp } from '@/layout';
+import type { ColorTokens } from '@/theme';
 
 export const styles = StyleSheet.create({
   gradientImage: {

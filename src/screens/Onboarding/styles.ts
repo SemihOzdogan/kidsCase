@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from 'react-native';
-import { ms } from '../../layout';
-import type { ColorTokens } from '../../theme';
+import { ms } from '@/layout';
+import type { ColorTokens } from '@/theme';
 
 export function createStyles(windowWidth: number, colors: ColorTokens) {
   const pad = ms(16, 0.5, windowWidth);

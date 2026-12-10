@@ -2,16 +2,13 @@ import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TAB_ITEMS, type TabRoute } from '../../constants/tabs';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { Text } from '../AppText';
-import { TabIcon } from '../TabIcon';
+import { TAB_ITEMS } from '@/constants/tabs';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { Text } from '@/components/AppText';
+import { TabIcon } from '@/components/TabIcon';
 import { createStyles } from './styles';
-
-export type BottomNavProps = {
-  active: TabRoute;
-  onNavigate: (route: TabRoute) => void;
-};
+import type { BottomNavProps } from './types';
+export type { BottomNavProps } from './types';
 
 export function BottomNav({ active, onNavigate }: BottomNavProps) {
   const { t } = useTranslation();

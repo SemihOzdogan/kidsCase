@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { fonts, type ColorTokens } from '../../theme';
+import { fonts, type ColorTokens } from '@/theme';
 
 const CARD_GREEN = '#00D67D';
 const CARD_GREEN_DEEP = '#00B86C';

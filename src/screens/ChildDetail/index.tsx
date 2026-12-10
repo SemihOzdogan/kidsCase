@@ -5,40 +5,36 @@ import {
   StatusBar,
   View,
 } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { formatBalance } from '../../../transactions';
-import { AppModal } from '../../components/AppModal';
-import { Text } from '../../components/AppText';
-import { Avatar } from '../../components/Avatar';
-import { ErrorState } from '../../components/ErrorState';
-import { Icon } from '../../components/Icon';
-import { PrimaryButton } from '../../components/PrimaryButton';
+import { formatBalance } from '@/transactions';
+import { AppModal } from '@/components/AppModal';
+import { Text } from '@/components/AppText';
+import { Avatar } from '@/components/Avatar';
+import { ErrorState } from '@/components/ErrorState';
+import { Icon } from '@/components/Icon';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import {
   HEADER_BAR_HEIGHT,
   OVERLAY_HEADER_PROPS,
   ScreenHeader,
-} from '../../components/ScreenHeader';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useServiceQuery } from '../../hooks/useServiceQuery';
-import type { KidsStackParamList } from '../../navigation/types';
+} from '@/components/ScreenHeader';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useServiceQuery } from '@/hooks/useServiceQuery';
 import {
   closeChildAccount,
   getChildAccountCloseBlockReason,
   getChildById,
   getChildDetailMeta,
   reopenChildAccount,
-} from '../../services';
-import { selectChildrenRevision, useChildrenStore } from '../../store';
+} from '@/services';
+import { selectChildrenRevision, useChildrenStore } from '@/store';
 import { ProfileDetailSkeleton } from './ProfileDetailSkeleton';
 import { createStyles } from './styles';
-
-type Props = NativeStackScreenProps<KidsStackParamList, 'ChildDetail'>;
-type DetailModal = 'confirmClose' | 'blockedClose' | 'confirmReopen' | null;
+import type { ChildDetailScreenProps, DetailModal } from './types';
 
 function blockedCloseMessage(balance: number, blockedAmount: number): string {
   const parts: string[] = [];
@@ -57,7 +53,7 @@ function blockedCloseMessage(balance: number, blockedAmount: number): string {
   return `${fundsText} Hesabı kapatmak için bakiyeyi aktarmanız ve bloke tutarların çözülmesini beklemeniz gerekir.`;
 }
 
-export function ChildDetail({ navigation, route }: Props) {
+export function ChildDetail({ navigation, route }: ChildDetailScreenProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();

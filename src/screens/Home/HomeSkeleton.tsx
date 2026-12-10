@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Skeleton } from '../../components/Skeleton';
-import { TransactionRowSkeleton } from '../../components/Skeleton/TransactionRowSkeleton';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { ms } from '../../layout';
-import type { ColorTokens } from '../../theme';
+import { Skeleton } from '@/components/Skeleton';
+import { TransactionRowSkeleton } from '@/components/Skeleton/TransactionRowSkeleton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { ms } from '@/layout';
+import type { ColorTokens } from '@/theme';
 
 const HOME_SIDE_PADDING = 16;
 

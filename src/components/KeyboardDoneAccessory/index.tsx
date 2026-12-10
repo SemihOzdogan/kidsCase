@@ -1,16 +1,14 @@
 import React, { useMemo } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { useKeyboardBottom } from '../../hooks/useKeyboardBottom';
-import { Text } from '../AppText';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useKeyboardBottom } from '@/hooks/useKeyboardBottom';
+import { Text } from '@/components/AppText';
 import { createStyles } from './styles';
+import type { KeyboardDoneAccessoryProps } from './types';
+export type { KeyboardDoneAccessoryProps } from './types';
 
-type Props = {
-  visible?: boolean;
-};
-
-export function KeyboardDoneAccessory({ visible = true }: Props) {
+export function KeyboardDoneAccessory({ visible = true }: KeyboardDoneAccessoryProps) {
   const { t } = useTranslation();
   const { bottomOffset, keyboardOpen } = useKeyboardBottom();
   const { colors } = useAppTheme();

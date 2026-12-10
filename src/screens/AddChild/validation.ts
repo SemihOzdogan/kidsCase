@@ -1,17 +1,17 @@
 import type { TFunction } from 'i18next';
 import * as Yup from 'yup';
 
-export type AddChildFormValues = {
+export interface AddChildFormValues {
   gsm: string;
   tckn: string;
-};
+}
 
-export type AddChildSchemaOptions = {
+export interface AddChildSchemaOptions {
   nationalLength: number;
   /** Apply Turkish mobile (cep) rules when true. */
   useTrMask?: boolean;
   t: TFunction;
-};
+}
 
 /**
  * TC Kimlik No doğrulama kuralları:

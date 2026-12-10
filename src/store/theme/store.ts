@@ -1,5 +1,5 @@
-import type { ThemeMode } from '../../theme';
-import { createPersistedAppStore } from '../_infra/createAppStore';
+import type { ThemeMode } from '@/theme';
+import { createPersistedAppStore } from '@/store/_infra/createAppStore';
 import type { ThemeStore } from './types';
 
 const STORAGE_KEY = '@kidsCase/theme.prefs.v1';

@@ -1,6 +1,1 @@
-export type PromoSlide = {
-  id: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-};
+export type { PromoSlide } from './types';

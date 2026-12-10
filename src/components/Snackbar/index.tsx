@@ -1,31 +1,16 @@
 import React, { useEffect, useMemo } from 'react';
-import {
-  Image,
-  Pressable,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text } from '../AppText';
-import { Icon } from '../Icon';
-import { useAppTheme } from '../../hooks/useAppTheme';
+import { Text } from '@/components/AppText';
+import { Icon } from '@/components/Icon';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { createStyles } from './styles';
+import type { SnackbarProps } from './types';
+export type { SnackbarProps } from './types';
 
-const successIcon = require('../../assets/icons/success.png');
+const successIcon = require('@/assets/icons/success.png');
 
 export const SNACKBAR_DURATION_MS = 4000;
-
-type Props = {
-  visible: boolean;
-  title: string;
-  message: string;
-  onDismiss: () => void;
-  durationMs?: number;
-  position?: 'top' | 'bottom' | 'inline';
-  offset?: number;
-  style?: StyleProp<ViewStyle>;
-};
 
 export function Snackbar({
   visible,
@@ -36,7 +21,7 @@ export function Snackbar({
   position = 'bottom',
   offset = 0,
   style,
-}: Props) {
+}: SnackbarProps) {
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);

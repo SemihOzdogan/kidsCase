@@ -1,4 +1,4 @@
-import { formatMoneyAmount } from '../i18n/format';
+import { formatMoneyAmount } from '@/i18n/format';
 
 const MAX_DIGITS = 12;
 

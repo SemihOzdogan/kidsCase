@@ -3,4 +3,4 @@ export {
   formatDayLabel as formatDay,
   formatMoneyAmount as formatBalance,
   formatSignedMoney as formatAmount,
-} from './src/i18n/format';
+} from '@/i18n/format';

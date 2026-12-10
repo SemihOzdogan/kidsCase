@@ -3,9 +3,9 @@ import type {
   ChildrenData,
   FamilyScenario,
   RegisteredChild,
-} from '../../services/types';
+} from '@/services/types';
 
-export type ChildrenState = {
+export interface ChildrenState {
   scenarioOverride: FamilyScenario | null;
   /** When true, JSON `registeredChildren` are included in the live family list. */
   seedFromJson: boolean;
@@ -14,9 +14,9 @@ export type ChildrenState = {
   memberOverrides: Record<string, RegisteredChild>;
   /** Soft-deleted members — hidden from family list permanently. */
   removedChildIds: string[];
-};
+}
 
-export type ChildrenActions = {
+export interface ChildrenActions {
   setFamilyScenario: (scenario: FamilyScenario) => void;
   resetChildrenState: () => void;
   registerChild: (candidateId: string) => RegisteredChild | null;
@@ -25,7 +25,7 @@ export type ChildrenActions = {
   removeChild: (childId: string) => RegisteredChild | null;
   getChildrenData: () => ChildrenData;
   getFamilyScenario: () => FamilyScenario;
-};
+}
 
 export type ChildrenStore = ChildrenState & ChildrenActions;
 

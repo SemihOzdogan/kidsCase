@@ -1,21 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { getNameInitials } from '../../utils/initials';
-import { Text } from '../AppText';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { getNameInitials } from '@/utils/initials';
+import { Text } from '@/components/AppText';
 import { createAvatarSizeStyles, createStyles } from './styles';
+import type { AvatarProps } from './types';
+export type { AvatarProps } from './types';
 
-const onlineIcon = require('../../assets/icons/online.png');
-const unknownIcon = require('../../assets/icons/unknown.png');
-
-type Props = {
-  name: string;
-  uri?: string | null;
-  size?: number;
-  online?: boolean;
-  showBadge?: boolean;
-  isMember?: boolean;
-};
+const onlineIcon = require('@/assets/icons/online.png');
+const unknownIcon = require('@/assets/icons/unknown.png');
 
 export function Avatar({
   name,
@@ -24,7 +17,7 @@ export function Avatar({
   online = false,
   showBadge = false,
   isMember = true,
-}: Props) {
+}: AvatarProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [imageFailed, setImageFailed] = useState(false);

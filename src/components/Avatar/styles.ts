@@ -4,7 +4,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import type { ColorTokens } from '../../theme';
+import type { ColorTokens } from '@/theme';
 
 export function createStyles(colors: ColorTokens) {
   return StyleSheet.create({

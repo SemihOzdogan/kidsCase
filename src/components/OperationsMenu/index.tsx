@@ -2,18 +2,14 @@ import React, { useMemo } from 'react';
 import { FlatList, Pressable, StatusBar, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { OperationItem, OperationKind } from '../../constants/operations';
-import { resolveOperationLabel } from '../../content/resolve';
-import { useAppTheme } from '../../hooks/useAppTheme';
-import { Text } from '../AppText';
-import { OperationIcon } from '../OperationIcon';
+import type { OperationKind } from '@/constants/operations';
+import { resolveOperationLabel } from '@/content/resolve';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { Text } from '@/components/AppText';
+import { OperationIcon } from '@/components/OperationIcon';
 import { createStyles } from './styles';
-
-type OperationsMenuProps = {
-  items: OperationItem[];
-  onSelect?: (kind: OperationKind) => void;
-  listHeader?: React.ReactElement | null;
-};
+import type { OperationsMenuProps } from './types';
+export type { OperationsMenuProps } from './types';
 
 export function OperationsMenu({
   items,

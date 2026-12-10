@@ -1,19 +1,15 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Skeleton } from '../../../components/Skeleton';
-import { useAppTheme } from '../../../hooks/useAppTheme';
-import type { ColorTokens } from '../../../theme';
-import { PERMISSION_SEGMENT_TABS } from '../constants';
-import type { TabId } from '../types';
-
-type ScreenProps = {
-  headerOffset: number;
-};
-
-type TabProps = {
-  tabId?: TabId;
-};
+import { Skeleton } from '@/components/Skeleton';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import type { ColorTokens } from '@/theme';
+import { PERMISSION_SEGMENT_TABS } from '@/screens/Permissions/constants';
+import type {
+  PermissionsSkeletonScreenProps,
+  PermissionsSkeletonTabProps,
+  TabId,
+} from '@/screens/Permissions/types';
 
 function PermissionRowSkeleton({
   showDivider,
@@ -53,7 +49,7 @@ function PermissionRows({
 }
 
 /** Tab body only — used while a tab is fetching for the first time. */
-export function PermissionsTabSkeleton({ tabId }: TabProps) {
+export function PermissionsTabSkeleton({ tabId }: PermissionsSkeletonTabProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const isCardTab =
@@ -96,7 +92,7 @@ export function PermissionsTabSkeleton({ tabId }: TabProps) {
 }
 
 /** Full screen shell while the first permissions payload is loading. */
-export function PermissionsSkeleton({ headerOffset }: ScreenProps) {
+export function PermissionsSkeleton({ headerOffset }: PermissionsSkeletonScreenProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 

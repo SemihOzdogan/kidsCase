@@ -1,14 +1,11 @@
 import React from 'react';
 import { Image, Pressable } from 'react-native';
-import { useAppTheme } from '../../hooks/useAppTheme';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { styles } from './styles';
+import type { BackButtonProps } from './types';
+export type { BackButtonProps } from './types';
 
-type Props = {
-  onPress?: () => void;
-  disabled?: boolean;
-};
-
-export function BackButton({ onPress, disabled }: Props) {
+export function BackButton({ onPress, disabled }: BackButtonProps) {
   const { colors } = useAppTheme();
 
   return (
@@ -21,7 +18,7 @@ export function BackButton({ onPress, disabled }: Props) {
       style={styles.button}
     >
       <Image
-        source={require('../../assets/icons/back.png')}
+        source={require('@/assets/icons/back.png')}
         style={styles.icon}
         resizeMode="contain"
         tintColor={colors.textPrimary}

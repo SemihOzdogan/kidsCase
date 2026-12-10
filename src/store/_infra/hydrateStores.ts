@@ -1,9 +1,9 @@
-import { setAppLanguage } from '../../i18n';
-import { useChildrenStore } from '../children/store';
-import { useLocaleStore } from '../locale/store';
-import { useNotificationsStore } from '../notifications/store';
-import { usePermissionsStore } from '../permissions/store';
-import { useThemeStore } from '../theme/store';
+import { setAppLanguage } from '@/i18n';
+import { useChildrenStore } from '@/store/children/store';
+import { useLocaleStore } from '@/store/locale/store';
+import { useNotificationsStore } from '@/store/notifications/store';
+import { usePermissionsStore } from '@/store/permissions/store';
+import { useThemeStore } from '@/store/theme/store';
 
 let hydratePromise: Promise<void> | null = null;
 
