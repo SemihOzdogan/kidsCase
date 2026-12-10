@@ -1,3 +1,249 @@
 {
-  "notifications": []
+  "notifications": [
+    {
+      "id": "ntf_seed_01",
+      "title": "Aile üyesi eklendi",
+      "body": "Can Yılmaz aile üyesi olarak eklendi.",
+      "createdAt": "2026-03-10T09:12:00Z",
+      "read": false
+    },
+    {
+      "id": "ntf_seed_02",
+      "title": "Hesap kapatıldı",
+      "body": "Ayşe Yılmaz hesabı kapatıldı. Aile üyeliği devam ediyor.",
+      "createdAt": "2026-03-09T18:40:00Z",
+      "read": false
+    },
+    {
+      "id": "ntf_seed_03",
+      "title": "Limit ve yetkiler güncellendi",
+      "body": "Can Yılmaz için limit ve yetki ayarları güncellendi.",
+      "createdAt": "2026-03-09T14:05:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_04",
+      "title": "Yeni hesap açıldı",
+      "body": "Ayşe Yılmaz için yeni hesap talebi alındı.",
+      "createdAt": "2026-03-08T11:22:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_05",
+      "title": "Harcama bildirimi",
+      "body": "Can Yılmaz kartıyla 125,00 TL harcama yapıldı.",
+      "createdAt": "2026-03-08T08:15:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_06",
+      "title": "ATM çekimi",
+      "body": "Can Yılmaz ATM’den 200,00 TL çekti.",
+      "createdAt": "2026-03-07T19:48:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_07",
+      "title": "Limit uyarısı",
+      "body": "Günlük harcama limitinin %80’ine ulaşıldı.",
+      "createdAt": "2026-03-07T16:10:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_08",
+      "title": "Kart durumu",
+      "body": "Sanal kart aktif hale getirildi.",
+      "createdAt": "2026-03-06T13:33:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_09",
+      "title": "Para yükleme",
+      "body": "Can Yılmaz hesabına 500,00 TL yüklendi.",
+      "createdAt": "2026-03-06T10:02:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_10",
+      "title": "Temassız ödeme",
+      "body": "Market alışverişinde 64,90 TL temassız ödeme alındı.",
+      "createdAt": "2026-03-05T17:55:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_11",
+      "title": "E-ticaret işlemi",
+      "body": "Online alışverişte 349,00 TL harcama gerçekleşti.",
+      "createdAt": "2026-03-05T12:18:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_12",
+      "title": "Yetki değişikliği",
+      "body": "ATM yetkisi kapatıldı.",
+      "createdAt": "2026-03-04T20:41:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_13",
+      "title": "Aile üyesi eklendi",
+      "body": "Zeynep Yılmaz aile üyesi olarak eklendi.",
+      "createdAt": "2026-03-04T09:05:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_14",
+      "title": "Onay bekleniyor",
+      "body": "Zeynep Yılmaz için üyelik onayı bekleniyor.",
+      "createdAt": "2026-03-03T15:27:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_15",
+      "title": "Kart limiti güncellendi",
+      "body": "Günlük kart limiti 1.500,00 TL olarak ayarlandı.",
+      "createdAt": "2026-03-03T11:11:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_16",
+      "title": "Başarısız işlem",
+      "body": "Yetersiz bakiye nedeniyle işlem reddedildi.",
+      "createdAt": "2026-03-02T18:36:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_17",
+      "title": "Bildirim ayarı",
+      "body": "Harcama bildirimleri açık tutuluyor.",
+      "createdAt": "2026-03-02T08:50:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_18",
+      "title": "Hesap özeti",
+      "body": "Bu hafta toplam 1.240,00 TL harcama yapıldı.",
+      "createdAt": "2026-03-01T21:00:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_19",
+      "title": "Güvenlik uyarısı",
+      "body": "Yeni bir cihazdan giriş denemesi algılandı.",
+      "createdAt": "2026-03-01T14:14:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_20",
+      "title": "Kart donduruldu",
+      "body": "Fiziksel kart geçici olarak donduruldu.",
+      "createdAt": "2026-02-28T19:22:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_21",
+      "title": "Kart çözüldü",
+      "body": "Fiziksel kart tekrar kullanıma açıldı.",
+      "createdAt": "2026-02-28T10:08:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_22",
+      "title": "Abonelik ödemesi",
+      "body": "Dijital abonelik için 99,00 TL tahsil edildi.",
+      "createdAt": "2026-02-27T16:45:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_23",
+      "title": "Transfer alındı",
+      "body": "Hesaba 250,00 TL transfer geldi.",
+      "createdAt": "2026-02-27T09:30:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_24",
+      "title": "Limit artışı",
+      "body": "Aylık harcama limiti yükseltildi.",
+      "createdAt": "2026-02-26T13:17:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_25",
+      "title": "QR ödeme",
+      "body": "QR ile 45,50 TL ödeme yapıldı.",
+      "createdAt": "2026-02-26T07:55:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_26",
+      "title": "İade işlemi",
+      "body": "79,90 TL tutarında iade hesabına yattı.",
+      "createdAt": "2026-02-25T18:03:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_27",
+      "title": "Okul harcaması",
+      "body": "Kırtasiye alışverişinde 180,00 TL harcandı.",
+      "createdAt": "2026-02-25T12:40:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_28",
+      "title": "Ulaşım ödemesi",
+      "body": "Toplu taşıma için 27,50 TL ödendi.",
+      "createdAt": "2026-02-24T08:20:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_29",
+      "title": "Yemek harcaması",
+      "body": "Restoran ödemesinde 215,00 TL gerçekleşti.",
+      "createdAt": "2026-02-23T20:11:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_30",
+      "title": "Oyun içi satın alma",
+      "body": "Uygulama içi satın alma 59,99 TL.",
+      "createdAt": "2026-02-23T15:06:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_31",
+      "title": "Haftalık özet",
+      "body": "Son 7 günde 8 bildirim oluşturuldu.",
+      "createdAt": "2026-02-22T22:00:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_32",
+      "title": "Profil güncellendi",
+      "body": "Aile üyesi profil bilgileri güncellendi.",
+      "createdAt": "2026-02-22T11:28:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_33",
+      "title": "Kampanya",
+      "body": "Kliq Kids’te yeni ödüller seni bekliyor.",
+      "createdAt": "2026-02-21T09:00:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_34",
+      "title": "Sistem bakımı",
+      "body": "Planlı bakım tamamlandı, tüm servisler aktif.",
+      "createdAt": "2026-02-20T06:30:00Z",
+      "read": true
+    },
+    {
+      "id": "ntf_seed_35",
+      "title": "Hoş geldin",
+      "body": "Kliq Ailem bildirimlerine hoş geldin.",
+      "createdAt": "2026-02-19T10:00:00Z",
+      "read": true
+    }
+  ]
 }

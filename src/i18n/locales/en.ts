@@ -132,6 +132,28 @@ const en = {
     accountClosed: 'Account closed',
     remind: 'Send Reminder',
     pendingInfo: 'You can view details once membership is activated.',
+    birthDate: 'Date of Birth',
+    age: 'Age',
+    identityNumber: 'ID Number',
+    iban: 'IBAN',
+    accountNumber: 'Account No',
+    edit: 'Edit',
+    remove: 'Remove',
+    removeConfirmTitle: 'Remove family member?',
+    removeConfirmMessage:
+      '{{name}} will be removed from the family list entirely. Membership and account access will end.',
+    addChoiceTitle: 'Add family member',
+    addChoiceMessage: 'How would you like to add?',
+    addNewMember: 'Add new member',
+    addRemovedMembers: 'Choose from previous members',
+    removedTitle: 'Previous members',
+    removedEmpty: 'No previous members.',
+    readdSelected: 'Add selected',
+    readdSelectedCount: 'Add selected ({{count}})',
+    discardSelectionTitle: 'Discard selection?',
+    discardSelectionMessage:
+      'Your selections will not be saved. Are you sure you want to leave?',
+    discardSelectionConfirm: 'Discard and leave',
   },
   account: {
     settings: 'Account & Card Settings',
@@ -153,6 +175,10 @@ const en = {
     virtualCard: 'Virtual Card',
     active: 'Active',
     inactive: 'Inactive',
+    discardTitle: 'Discard changes?',
+    discardMessage:
+      'Unsaved permission and limit changes will be lost. Are you sure you want to leave?',
+    discardConfirm: 'Discard and leave',
   },
   addChild: {
     title: 'Add Family Member',
@@ -173,6 +199,10 @@ const en = {
       'The details you entered do not match family relationship verification. Please check and try again.',
     errorPrimary: 'Try Again',
     errorSecondary: 'Cancel',
+    discardTitle: 'Discard changes?',
+    discardMessage:
+      'The information you entered will not be saved. Are you sure you want to leave?',
+    discardConfirm: 'Discard and leave',
     validation: {
       gsmRequired: 'Mobile number is required',
       gsmDigits: 'Mobile number must contain digits only',
@@ -365,6 +395,10 @@ const en = {
       accountClosed: {
         title: 'Account closed',
         body: '{{name}} account was closed. Family membership continues.',
+      },
+      memberRemoved: {
+        title: 'Family member removed',
+        body: '{{name}} was removed from the family list.',
       },
       accountOpened: {
         title: 'New account opened',

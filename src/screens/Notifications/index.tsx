@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Image,
   Pressable,
@@ -28,6 +29,8 @@ import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<KidsStackParamList, 'Notifications'>;
 
+const PAGE_SIZE = 12;
+
 export function Notifications({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -45,6 +48,15 @@ export function Notifications({ navigation }: Props) {
   const [clearAllVisible, setClearAllVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [booting, setBooting] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
+
+  const visibleList = useMemo(
+    () => list.slice(0, visibleCount),
+    [list, visibleCount],
+  );
+  const hasMore = visibleCount < list.length;
 
   useEffect(() => {
     let cancelled = false;
@@ -77,17 +89,40 @@ export function Notifications({ navigation }: Props) {
   const confirmClearAll = useCallback(() => {
     setClearAllVisible(false);
     setOpenId(null);
+    setVisibleCount(PAGE_SIZE);
     clearAll();
   }, [clearAll]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
+    setOpenId(null);
     try {
       await artificialDelay();
+      setVisibleCount(PAGE_SIZE);
     } finally {
       setRefreshing(false);
     }
   }, []);
+
+  const loadMore = useCallback(async () => {
+    if (
+      booting ||
+      refreshing ||
+      loadingMoreRef.current ||
+      visibleCount >= list.length
+    ) {
+      return;
+    }
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    try {
+      await artificialDelay();
+      setVisibleCount(current => Math.min(current + PAGE_SIZE, list.length));
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+    }
+  }, [booting, refreshing, visibleCount, list.length]);
 
   return (
     <View style={styles.page}>
@@ -105,15 +140,19 @@ export function Notifications({ navigation }: Props) {
         ) : (
           <FlatList
             style={styles.list}
-            data={list}
+            data={visibleList}
             keyExtractor={(item: NotificationItem) => item.id}
             extraData={openId}
             contentContainerStyle={[
               styles.content,
-              list.length === 0 && styles.emptyContent,
+              visibleList.length === 0 && styles.emptyContent,
             ]}
             showsVerticalScrollIndicator={false}
             onScrollBeginDrag={() => setOpenId(null)}
+            onEndReached={() => {
+              void loadMore();
+            }}
+            onEndReachedThreshold={0.35}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
@@ -128,6 +167,15 @@ export function Notifications({ navigation }: Props) {
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>{t('notifications.empty')}</Text>
               </View>
+            }
+            ListFooterComponent={
+              loadingMore ? (
+                <View style={styles.footerLoader}>
+                  <ActivityIndicator color={colors.textPrimary} />
+                </View>
+              ) : hasMore ? (
+                <View style={styles.footerSpacer} />
+              ) : null
             }
             renderItem={({ item }) => (
               <NotificationRow

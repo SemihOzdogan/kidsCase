@@ -15,13 +15,13 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-function dedupeById(children: RegisteredChild[]): RegisteredChild[] {
+function dedupeById<T extends { id: string }>(items: T[]): T[] {
   const seen = new Set<string>();
-  return children.filter(child => {
-    if (seen.has(child.id)) {
+  return items.filter(item => {
+    if (seen.has(item.id)) {
       return false;
     }
-    seen.add(child.id);
+    seen.add(item.id);
     return true;
   });
 }
@@ -71,6 +71,22 @@ function buildClosedMember(child: RegisteredChild): RegisteredChild {
   };
 }
 
+function toReaddCandidate(
+  child: (typeof childrenMock.registeredChildren)[number],
+): CandidateChild {
+  return {
+    id: child.id,
+    fullName: child.fullName,
+    maskedIdentityNumber: child.maskedIdentityNumber,
+    identityNumber: child.identityNumber,
+    gsm: child.gsm,
+    birthDate: child.birthDate,
+    age: child.age,
+    avatarUrl: child.avatarUrl,
+    verificationScenario: 'SUCCESS',
+  };
+}
+
 function buildReopenedMember(child: RegisteredChild): RegisteredChild {
   return {
     ...clone(child),
@@ -85,13 +101,17 @@ function buildChildrenData(state: {
   seedFromJson: boolean;
   sessionAdditions: RegisteredChild[];
   memberOverrides: Record<string, RegisteredChild>;
+  removedChildIds: string[];
 }): ChildrenData {
   const base = clone(childrenMock);
+  const removed = new Set(state.removedChildIds);
 
   const registeredChildren = dedupeById([
     ...(state.seedFromJson ? base.registeredChildren : []),
     ...state.sessionAdditions,
-  ]).map(child => state.memberOverrides[child.id] ?? child);
+  ])
+    .filter(child => !removed.has(child.id))
+    .map(child => state.memberOverrides[child.id] ?? child);
 
   // Empty list is the source of truth — not a separate UI scenario flag.
   const effectiveScenario: FamilyScenario =
@@ -106,13 +126,22 @@ function buildChildrenData(state: {
 
   const registeredIds = new Set(visibleChildren.map(child => child.id));
 
+  const readdableSeed = base.registeredChildren
+    .filter(child => removed.has(child.id) && !registeredIds.has(child.id))
+    .map(toReaddCandidate);
+
+  const availableToAddChildren = dedupeById([
+    ...base.availableToAddChildren.filter(
+      child => !registeredIds.has(child.id),
+    ),
+    ...readdableSeed,
+  ]);
+
   return {
     ...base,
     activeScenario: effectiveScenario,
     registeredChildren: visibleChildren,
-    availableToAddChildren: base.availableToAddChildren.filter(
-      child => !registeredIds.has(child.id),
-    ),
+    availableToAddChildren,
   };
 }
 
@@ -125,6 +154,7 @@ type ChildrenPersisted = Pick<
   | 'seedFromJson'
   | 'sessionAdditions'
   | 'memberOverrides'
+  | 'removedChildIds'
 >;
 
 function isFamilyScenario(value: unknown): value is FamilyScenario {
@@ -157,6 +187,9 @@ function isPersistedChildrenState(
   ) {
     return false;
   }
+  if (doc.removedChildIds != null && !Array.isArray(doc.removedChildIds)) {
+    return false;
+  }
   return true;
 }
 
@@ -170,12 +203,14 @@ export const useChildrenStore = createPersistedAppStore<
     seedFromJson: initialSeedFromJson,
     sessionAdditions: [],
     memberOverrides: {},
+    removedChildIds: [],
 
     setFamilyScenario: scenario => {
       set(state => {
         state.scenarioOverride = scenario;
         state.sessionAdditions = [];
         state.memberOverrides = {};
+        state.removedChildIds = [];
         state.seedFromJson = scenario === 'WITH_CHILDREN';
       });
     },
@@ -185,6 +220,7 @@ export const useChildrenStore = createPersistedAppStore<
         state.scenarioOverride = null;
         state.sessionAdditions = [];
         state.memberOverrides = {};
+        state.removedChildIds = [];
         state.seedFromJson = initialSeedFromJson;
       });
       void useChildrenStore.persist.clearStorage();
@@ -196,12 +232,14 @@ export const useChildrenStore = createPersistedAppStore<
         seedFromJson,
         sessionAdditions,
         memberOverrides,
+        removedChildIds,
       } = get();
       return buildChildrenData({
         scenarioOverride,
         seedFromJson,
         sessionAdditions,
         memberOverrides,
+        removedChildIds,
       });
     },
 
@@ -209,6 +247,33 @@ export const useChildrenStore = createPersistedAppStore<
       get().getChildrenData().activeScenario as FamilyScenario,
 
     registerChild: candidateId => {
+      const wasRemoved = get().removedChildIds.includes(candidateId);
+      const seedChild = childrenMock.registeredChildren.find(
+        child => child.id === candidateId,
+      );
+
+      // Re-selecting a previously removed seed member restores the original row.
+      if (wasRemoved && seedChild) {
+        set(state => {
+          if (state.scenarioOverride === 'NO_CHILDREN') {
+            state.scenarioOverride = null;
+            state.seedFromJson = true;
+          }
+          state.removedChildIds = state.removedChildIds.filter(
+            id => id !== candidateId,
+          );
+          delete state.memberOverrides[candidateId];
+          state.sessionAdditions = state.sessionAdditions.filter(
+            child => child.id !== candidateId,
+          );
+        });
+        return (
+          get()
+            .getChildrenData()
+            .registeredChildren.find(child => child.id === candidateId) ?? null
+        );
+      }
+
       const data = get().getChildrenData();
       const existing = data.registeredChildren.find(
         child => child.id === candidateId,
@@ -228,6 +293,8 @@ export const useChildrenStore = createPersistedAppStore<
         id: candidate.id,
         fullName: candidate.fullName,
         maskedIdentityNumber: candidate.maskedIdentityNumber,
+        identityNumber: candidate.identityNumber,
+        gsm: candidate.gsm,
         birthDate: candidate.birthDate,
         age: candidate.age,
         avatarUrl: candidate.avatarUrl,
@@ -242,6 +309,9 @@ export const useChildrenStore = createPersistedAppStore<
           state.seedFromJson = false;
         }
         delete state.memberOverrides[candidateId];
+        state.removedChildIds = state.removedChildIds.filter(
+          id => id !== candidateId,
+        );
         state.sessionAdditions.push(registered);
       });
 
@@ -279,6 +349,27 @@ export const useChildrenStore = createPersistedAppStore<
       });
       return reopened;
     },
+
+    removeChild: childId => {
+      const data = get().getChildrenData();
+      const existing = data.registeredChildren.find(
+        child => child.id === childId,
+      );
+      if (!existing) {
+        return null;
+      }
+
+      set(state => {
+        if (!state.removedChildIds.includes(childId)) {
+          state.removedChildIds.push(childId);
+        }
+        state.sessionAdditions = state.sessionAdditions.filter(
+          child => child.id !== childId,
+        );
+        delete state.memberOverrides[childId];
+      });
+      return existing;
+    },
   }),
   {
     name: STORAGE_KEY,
@@ -288,6 +379,7 @@ export const useChildrenStore = createPersistedAppStore<
       seedFromJson: state.seedFromJson,
       sessionAdditions: state.sessionAdditions,
       memberOverrides: state.memberOverrides,
+      removedChildIds: state.removedChildIds,
     }),
     merge: (persisted, current) => {
       const incoming = persisted as Partial<ChildrenPersisted> | undefined;
@@ -298,6 +390,7 @@ export const useChildrenStore = createPersistedAppStore<
           seedFromJson: incoming.seedFromJson,
           sessionAdditions: incoming.sessionAdditions,
           memberOverrides: incoming.memberOverrides,
+          removedChildIds: incoming.removedChildIds ?? [],
         };
       }
       return current;

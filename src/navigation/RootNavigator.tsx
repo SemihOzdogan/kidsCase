@@ -19,6 +19,7 @@ import { Notifications } from '../screens/Notifications';
 import { Onboarding } from '../screens/Onboarding';
 import { ParentDetail } from '../screens/ParentDetail';
 import { Permissions } from '../screens/Permissions';
+import { RemovedMembers } from '../screens/RemovedMembers';
 import { Transactions } from '../screens/Transactions';
 import { fonts } from '../theme';
 import type { KidsStackParamList } from './types';
@@ -121,6 +122,11 @@ export function RootNavigator() {
           <Stack.Screen
             name="AddChild"
             component={AddChild}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="RemovedMembers"
+            component={RemovedMembers}
             options={{ headerShown: false }}
           />
           <Stack.Screen

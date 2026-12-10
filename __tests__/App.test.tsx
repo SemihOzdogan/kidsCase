@@ -9,12 +9,14 @@ import { OperationsMenu } from '../src/components/OperationsMenu';
 import childrenMock from '../src/mock-data/children.json';
 import {
   closeChildAccount,
+  getAvailableToAddChildren,
   getOperations,
   getParentInfo,
   getRegisteredChildren,
   getTransactions,
   hasRegisteredChildren,
   registerChild,
+  removeChild,
   reopenChildAccount,
   verifyFamilyMember,
 } from '../src/services';
@@ -142,6 +144,53 @@ test('reopens a closed child account as a new pending product', async () => {
   expect(reopened?.id).toBe(closable!.id);
   expect(reopened?.status).toBe('PENDING_APPROVAL');
   expect(reopened?.account.card.cardStatus).toBe('PENDING');
+});
+
+test('removes a child from the family list entirely', async () => {
+  useChildrenStore.getState().resetChildrenState();
+  const before = await getRegisteredChildren();
+  const removable = before[0];
+  expect(removable).toBeTruthy();
+
+  const result = await removeChild(removable.id);
+  expect(result).toEqual({
+    status: 'removed',
+    child: expect.objectContaining({ id: removable.id }),
+  });
+
+  const after = await getRegisteredChildren();
+  expect(after.some(child => child.id === removable.id)).toBe(false);
+  expect(after.length).toBe(before.length - 1);
+});
+
+test('removed child can be selected and registered again', async () => {
+  useChildrenStore.getState().resetChildrenState();
+  const removable = (await getRegisteredChildren())[0];
+  expect(removable).toBeTruthy();
+
+  await removeChild(removable.id);
+  const available = await getAvailableToAddChildren();
+  const candidate = available.find(child => child.id === removable.id);
+  expect(candidate).toEqual(
+    expect.objectContaining({
+      id: removable.id,
+      verificationScenario: 'SUCCESS',
+      gsm: expect.any(String),
+      identityNumber: expect.any(String),
+    }),
+  );
+
+  const matched = await verifyFamilyMember({
+    gsm: candidate!.gsm,
+    tckn: candidate!.identityNumber,
+  });
+  expect(matched?.id).toBe(removable.id);
+
+  const registered = await registerChild(removable.id);
+  expect(registered?.id).toBe(removable.id);
+  expect(
+    (await getRegisteredChildren()).some(child => child.id === removable.id),
+  ).toBe(true);
 });
 
 test('renders the designed operations menu', async () => {

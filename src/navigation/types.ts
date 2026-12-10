@@ -8,6 +8,7 @@ export type KidsStackParamList = {
   Onboarding: undefined;
   FamilyList: undefined;
   AddChild: undefined;
+  RemovedMembers: undefined;
   ChildDetail: { childId: string; childName?: string };
   ParentDetail: { parentName?: string };
   ChildTransactions: { childId: string };

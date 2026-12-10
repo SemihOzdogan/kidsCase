@@ -14,6 +14,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
 import { PrimaryButton } from '../../components/PrimaryButton';
@@ -26,6 +27,7 @@ import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
 import type { KidsStackParamList } from '../../navigation/types';
 import { getOnboarding } from '../../services';
+import { useChildrenStore } from '../../store';
 import type { ColorTokens } from '../../theme';
 import { OnboardingSkeleton } from './OnboardingSkeleton';
 import { createStyles } from './styles';
@@ -46,6 +48,8 @@ export function Onboarding({ navigation }: Props) {
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(width, colors), [width, colors]);
   const [tab, setTab] = useState<TabKey>('family');
+  const [addChoiceOpen, setAddChoiceOpen] = useState(false);
+  const hasRemovedMembers = useChildrenStore(s => s.removedChildIds.length > 0);
   const {
     data: onboarding,
     loading,
@@ -53,6 +57,14 @@ export function Onboarding({ navigation }: Props) {
     reload,
   } = useServiceQuery(() => getOnboarding(), [i18n.language]);
   const headerOffset = insets.top + HEADER_BAR_HEIGHT;
+
+  function onPressAddMember() {
+    if (hasRemovedMembers) {
+      setAddChoiceOpen(true);
+      return;
+    }
+    navigation.push('AddChild');
+  }
 
   if (loading || error || !onboarding) {
     return (
@@ -156,9 +168,27 @@ export function Onboarding({ navigation }: Props) {
       <SafeAreaView edges={['bottom']} style={styles.footerBar}>
         <PrimaryButton
           label={onboarding.ctaText}
-          onPress={() => navigation.push('AddChild')}
+          onPress={onPressAddMember}
         />
       </SafeAreaView>
+
+      <AppModal
+        visible={addChoiceOpen}
+        title={t('family.addChoiceTitle')}
+        message={t('family.addChoiceMessage')}
+        primaryLabel={t('family.addNewMember')}
+        onPrimary={() => {
+          setAddChoiceOpen(false);
+          navigation.push('AddChild');
+        }}
+        secondaryLabel={t('family.addRemovedMembers')}
+        secondaryVariant="outline"
+        onSecondary={() => {
+          setAddChoiceOpen(false);
+          navigation.push('RemovedMembers');
+        }}
+        onRequestClose={() => setAddChoiceOpen(false)}
+      />
     </View>
   );
 }

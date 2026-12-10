@@ -79,6 +79,14 @@ export function createStyles(colors: ColorTokens) {
       textAlign: 'center',
       lineHeight: 22,
     },
+    footerLoader: {
+      paddingVertical: 18,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    footerSpacer: {
+      height: 12,
+    },
     swipeWrap: {
       marginBottom: 10,
       position: 'relative',

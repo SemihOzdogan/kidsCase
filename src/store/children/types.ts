@@ -12,6 +12,8 @@ export type ChildrenState = {
   sessionAdditions: RegisteredChild[];
   /** Per-member overlays (closed / reopened account state). */
   memberOverrides: Record<string, RegisteredChild>;
+  /** Soft-deleted members — hidden from family list permanently. */
+  removedChildIds: string[];
 };
 
 export type ChildrenActions = {
@@ -20,6 +22,7 @@ export type ChildrenActions = {
   registerChild: (candidateId: string) => RegisteredChild | null;
   closeChildAccount: (childId: string) => RegisteredChild | null;
   reopenChildAccount: (childId: string) => RegisteredChild | null;
+  removeChild: (childId: string) => RegisteredChild | null;
   getChildrenData: () => ChildrenData;
   getFamilyScenario: () => FamilyScenario;
 };

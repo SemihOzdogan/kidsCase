@@ -2,6 +2,7 @@ export { hydrateStores } from './_infra/hydrateStores';
 
 export { useChildrenStore } from './children/store';
 export {
+  selectCanAddMoreChildren,
   selectChildrenData,
   selectChildrenRevision,
   selectFamilyScenario,

@@ -133,6 +133,28 @@ const tr = {
     remind: 'Hatırlatma Gönder',
     pendingInfo:
       'Üyelik süreci aktifleştirildiğinde detayları görebilirsin.',
+    birthDate: 'Doğum Tarihi',
+    age: 'Yaş',
+    identityNumber: 'TCKN',
+    iban: 'IBAN',
+    accountNumber: 'Hesap No',
+    edit: 'Düzenle',
+    remove: 'Kaldır',
+    removeConfirmTitle: 'Aile üyesi kaldırılsın mı?',
+    removeConfirmMessage:
+      '{{name}} aile listesinden tamamen kaldırılacak. Üyelik ve hesap erişimi sonlanır.',
+    addChoiceTitle: 'Aile üyesi ekle',
+    addChoiceMessage: 'Nasıl eklemek istersin?',
+    addNewMember: 'Yeni üye ekle',
+    addRemovedMembers: 'Önceki üyelerden seç',
+    removedTitle: 'Önceki üyeler',
+    removedEmpty: 'Önceki üye bulunmuyor.',
+    readdSelected: 'Seçilenleri ekle',
+    readdSelectedCount: 'Seçilenleri ekle ({{count}})',
+    discardSelectionTitle: 'Seçimden vazgeçilsin mi?',
+    discardSelectionMessage:
+      'Yaptığın seçimler kaydedilmeyecek. Çıkmak istediğine emin misin?',
+    discardSelectionConfirm: 'Vazgeç ve çık',
   },
   account: {
     settings: 'Hesap ve Kart Ayarları',
@@ -154,6 +176,10 @@ const tr = {
     virtualCard: 'Sanal Kart',
     active: 'Aktif',
     inactive: 'Pasif',
+    discardTitle: 'Değişikliklerden vazgeçilsin mi?',
+    discardMessage:
+      'Kaydedilmemiş yetki ve limit değişikliklerin silinecek. Çıkmak istediğine emin misin?',
+    discardConfirm: 'Vazgeç ve çık',
   },
   addChild: {
     title: 'Aile Üyesi Ekle',
@@ -174,6 +200,10 @@ const tr = {
       'Girilen bilgiler, aile soybağı doğrulamasıyla eşleşmiyor. Bilgilerini kontrol ederek tekrar deneyebilirsin.',
     errorPrimary: 'Tekrar Dene',
     errorSecondary: 'Vazgeç',
+    discardTitle: 'Değişikliklerden vazgeçilsin mi?',
+    discardMessage:
+      'Girdiğin bilgiler kaydedilmeyecek. Çıkmak istediğine emin misin?',
+    discardConfirm: 'Vazgeç ve çık',
     validation: {
       gsmRequired: 'GSM numarası zorunludur',
       gsmDigits: 'GSM numarası yalnızca rakamlardan oluşmalıdır',
@@ -366,6 +396,10 @@ const tr = {
       accountClosed: {
         title: 'Hesap kapatıldı',
         body: '{{name}} hesabı kapatıldı. Aile üyeliği devam ediyor.',
+      },
+      memberRemoved: {
+        title: 'Aile üyesi kaldırıldı',
+        body: '{{name}} aile listesinden kaldırıldı.',
       },
       accountOpened: {
         title: 'Yeni hesap açıldı',

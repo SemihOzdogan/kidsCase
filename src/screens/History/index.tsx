@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { BottomNav } from '../../components/BottomNav';
 import { ErrorState } from '../../components/ErrorState';
 import { OperationsMenu } from '../../components/OperationsMenu';
-import { ScenarioSwitcher } from '../../components/ScenarioSwitcher';
 import type { OperationItem } from '../../constants/operations';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useServiceQuery } from '../../hooks/useServiceQuery';
@@ -67,7 +66,6 @@ export function History({ navigation }: Props) {
       <View style={styles.operationsBody}>
         <OperationsMenu
           items={data.items}
-          listHeader={__DEV__ ? <ScenarioSwitcher /> : null}
           onSelect={kind => {
             if (kind === 'family') {
               void openFamily();

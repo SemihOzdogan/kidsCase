@@ -90,6 +90,16 @@ export async function getAvailableToAddChildren(): Promise<CandidateChild[]> {
   return data.availableToAddChildren;
 }
 
+/** Previously removed members that can be re-selected without GSM/TCKN. */
+export async function getRemovedChildren(): Promise<CandidateChild[]> {
+  const removedIds = new Set(useChildrenStore.getState().removedChildIds);
+  if (removedIds.size === 0) {
+    return [];
+  }
+  const available = await getAvailableToAddChildren();
+  return available.filter(child => removedIds.has(child.id));
+}
+
 function digitsOnly(value: string): string {
   return value.replace(/\D/g, '');
 }
@@ -132,6 +142,30 @@ export async function registerChild(
   return registered;
 }
 
+/** One mock round-trip, then register all selected members locally. */
+export async function registerChildren(
+  candidateIds: string[],
+): Promise<RegisteredChild[]> {
+  if (candidateIds.length === 0) {
+    return [];
+  }
+  await artificialDelay();
+  const registered: RegisteredChild[] = [];
+  for (const candidateId of candidateIds) {
+    const child = useChildrenStore.getState().registerChild(candidateId);
+    if (child) {
+      registered.push(child);
+      useNotificationsStore.getState().createNotification({
+        title: i18n.t('content.notification.memberAdded.title'),
+        body: i18n.t('content.notification.memberAdded.body', {
+          name: child.fullName,
+        }),
+      });
+    }
+  }
+  return registered;
+}
+
 export type CloseChildAccountBlockedReason =
   | 'NOT_FOUND'
   | 'ALREADY_CLOSED'
@@ -147,6 +181,10 @@ export type CloseChildAccountResult =
       balance: number;
       blockedAmount: number;
     };
+
+export type RemoveChildResult =
+  | { status: 'removed'; child: RegisteredChild }
+  | { status: 'blocked'; reason: 'NOT_FOUND'; child: null };
 
 /** Banking rule: close only when ledger balance and blocked funds are zero. */
 export function getChildAccountCloseBlockReason(
@@ -224,6 +262,33 @@ export async function reopenChildAccount(
     });
   }
   return reopened;
+}
+
+export async function removeChild(
+  childId: string,
+): Promise<RemoveChildResult> {
+  await artificialDelay();
+  // Resolve from store (avoid a second mock round-trip via getChildById).
+  const existing = useChildrenStore
+    .getState()
+    .getChildrenData()
+    .registeredChildren.find(child => child.id === childId);
+  if (!existing) {
+    return { status: 'blocked', reason: 'NOT_FOUND', child: null };
+  }
+
+  const removed = useChildrenStore.getState().removeChild(childId);
+  if (!removed) {
+    return { status: 'blocked', reason: 'NOT_FOUND', child: null };
+  }
+
+  useNotificationsStore.getState().createNotification({
+    title: i18n.t('content.notification.memberRemoved.title'),
+    body: i18n.t('content.notification.memberRemoved.body', {
+      name: removed.fullName,
+    }),
+  });
+  return { status: 'removed', child: removed };
 }
 
 function localizeDetailMeta<T extends {

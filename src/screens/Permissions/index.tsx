@@ -1,11 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StatusBar, View } from 'react-native';
+import type { EventArg, NavigationAction } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import { AppModal } from '../../components/AppModal';
 import { Text } from '../../components/AppText';
 import { ErrorState } from '../../components/ErrorState';
 import { PrimaryButton } from '../../components/PrimaryButton';
@@ -75,12 +77,48 @@ export function Permissions({ navigation, route }: Props) {
     save,
   } = editor;
 
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const allowLeaveRef = useRef(false);
+  const pendingLeaveActionRef = useRef<NavigationAction | null>(null);
+
   /** Mounted tabs (stay cached after first visit). */
   const [loadedTabs, setLoadedTabs] = useState<Set<TabId>>(
     () => new Set<TabId>(['ACCOUNT_PERMISSIONS']),
   );
   /** Tabs whose content finished its first (lazy) fetch — none ready until first delay. */
   const [readyTabs, setReadyTabs] = useState<Set<TabId>>(() => new Set());
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener(
+      'beforeRemove',
+      (e: EventArg<'beforeRemove', true, { action: NavigationAction }>) => {
+        if (allowLeaveRef.current || !dirty || saving) {
+          return;
+        }
+        e.preventDefault();
+        pendingLeaveActionRef.current = e.data.action;
+        setDiscardOpen(true);
+      },
+    );
+    return unsubscribe;
+  }, [navigation, dirty, saving]);
+
+  function confirmDiscard() {
+    const action = pendingLeaveActionRef.current;
+    pendingLeaveActionRef.current = null;
+    setDiscardOpen(false);
+    allowLeaveRef.current = true;
+    if (action) {
+      navigation.dispatch(action);
+    } else {
+      navigation.goBack();
+    }
+  }
+
+  function cancelDiscard() {
+    pendingLeaveActionRef.current = null;
+    setDiscardOpen(false);
+  }
 
   const selectTab = (tabId: TabId) => {
     setLoadedTabs(current => {
@@ -278,6 +316,18 @@ export function Permissions({ navigation, route }: Props) {
           }}
         />
       </SafeAreaView>
+
+      <AppModal
+        visible={discardOpen}
+        variant="confirm"
+        title={t('permissions.discardTitle')}
+        message={t('permissions.discardMessage')}
+        primaryLabel={t('permissions.discardConfirm')}
+        onPrimary={confirmDiscard}
+        secondaryLabel={t('common.cancel')}
+        onSecondary={cancelDiscard}
+        onRequestClose={cancelDiscard}
+      />
     </View>
   );
 }

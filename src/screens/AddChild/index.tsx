@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Keyboard,
@@ -9,6 +9,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import type { EventArg, NavigationAction } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Formik } from 'formik';
 import { useTranslation } from 'react-i18next';
@@ -101,6 +102,10 @@ export function AddChild({ navigation }: Props) {
   const [result, setResult] = useState<
     CandidateChild | AddChildModal | null
   >(null);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const dirtyRef = useRef(false);
+  const allowLeaveRef = useRef(false);
+  const pendingLeaveActionRef = useRef<NavigationAction | null>(null);
 
   const validationSchema = useMemo(
     () =>
@@ -145,6 +150,38 @@ export function AddChild({ navigation }: Props) {
   const isSuccess = modal?.type === 'SUCCESS';
   const isRetryPrimary = modal?.primaryButtonText === t('addChild.errorPrimary');
   const actionsBusy = submitting || successLoading !== null;
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener(
+      'beforeRemove',
+      (e: EventArg<'beforeRemove', true, { action: NavigationAction }>) => {
+        if (allowLeaveRef.current || !dirtyRef.current || actionsBusy) {
+          return;
+        }
+        e.preventDefault();
+        pendingLeaveActionRef.current = e.data.action;
+        setDiscardOpen(true);
+      },
+    );
+    return unsubscribe;
+  }, [navigation, actionsBusy]);
+
+  function confirmDiscard() {
+    const action = pendingLeaveActionRef.current;
+    pendingLeaveActionRef.current = null;
+    setDiscardOpen(false);
+    allowLeaveRef.current = true;
+    if (action) {
+      navigation.dispatch(action);
+    } else {
+      navigation.goBack();
+    }
+  }
+
+  function cancelDiscard() {
+    pendingLeaveActionRef.current = null;
+    setDiscardOpen(false);
+  }
 
   async function verifyAndShowResult(values: AddChildFormValues) {
     const matched = await verifyFamilyMember({
@@ -191,6 +228,7 @@ export function AddChild({ navigation }: Props) {
         await registerChild(result.id);
       }
       setResult(null);
+      allowLeaveRef.current = true;
       if (destination === 'Home') {
         navigation.reset({
           index: 0,
@@ -257,6 +295,10 @@ export function AddChild({ navigation }: Props) {
         const gsmDisplay = country.useTrMask
           ? formatTrGsmDisplay(values.gsm)
           : values.gsm;
+        dirtyRef.current =
+          values.gsm.length > 0 ||
+          values.tckn.length > 0 ||
+          country.id !== DEFAULT_COUNTRY.id;
         // Show field errors while typing / after blur — not only via submit button.
         const showGsmError = Boolean(
           errors.gsm && (touched.gsm || values.gsm.length > 0),
@@ -508,6 +550,18 @@ export function AddChild({ navigation }: Props) {
                 }
                 onSecondary();
               }}
+            />
+
+            <AppModal
+              visible={discardOpen}
+              variant="confirm"
+              title={t('addChild.discardTitle')}
+              message={t('addChild.discardMessage')}
+              primaryLabel={t('addChild.discardConfirm')}
+              onPrimary={confirmDiscard}
+              secondaryLabel={t('common.cancel')}
+              onSecondary={cancelDiscard}
+              onRequestClose={cancelDiscard}
             />
           </View>
         );

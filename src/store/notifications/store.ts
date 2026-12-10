@@ -8,8 +8,8 @@ import type {
   NotificationsStore,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/notifications.db.v1';
-const SCHEMA_VERSION = 1;
+const STORAGE_KEY = '@kidsCase/notifications.db.v2';
+const SCHEMA_VERSION = 2;
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
