@@ -23,9 +23,9 @@ class MainActivity : ReactActivity() {
   private var splashOverlay: ImageView? = null
   private var splashBase: ImageView? = null
   private val mainHandler = Handler(Looper.getMainLooper())
-  private val splashTeal = Color.parseColor("#2EE2B2")
   private var didHideInitialSplash = false
   private var hideSplashScheduled = false
+  private var keepSystemSplash = true
   private var reactInstanceListener: ReactInstanceEventListener? = null
 
   private val assertOverlayRunnable =
@@ -39,22 +39,32 @@ class MainActivity : ReactActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     val splashScreen = installSplashScreen()
-    splashScreen.setOnExitAnimationListener { provider -> provider.remove() }
+    splashScreen.setKeepOnScreenCondition { keepSystemSplash }
+    // System splash shows the app icon; dismiss into full-bleed splash artwork.
+    splashScreen.setOnExitAnimationListener { provider ->
+      ensureSplashArtworkFallback()
+      if (!didHideInitialSplash) {
+        showSplashOverlay()
+      }
+      provider.remove()
+    }
 
-    // Persistent splash artwork (iOS splashBase / window bg equivalent).
     ensureSplashArtworkFallback()
 
     supportFragmentManager.fragmentFactory = RNScreensFragmentFactory()
     super.onCreate(savedInstanceState)
 
+    ensureSplashArtworkFallback()
     installSplashBase()
 
-    // Cold start only — reload must not re-run the timed covering splash.
     if (!didHideInitialSplash) {
       showSplashOverlay()
       mainHandler.post(assertOverlayRunnable)
       scheduleHideWhenReactReady()
     }
+
+    // Full-bleed splash is on screen — drop the OS splash immediately.
+    keepSystemSplash = false
 
     observeReloads()
   }
@@ -64,7 +74,6 @@ class MainActivity : ReactActivity() {
     val listener =
         object : ReactInstanceEventListener {
           override fun onReactContextInitialized(context: ReactContext) {
-            // JS reload / new context: keep artwork under RN, never solid teal alone.
             mainHandler.post {
               if (isFinishing || isDestroyed) return@post
               ensureSplashArtworkFallback()
@@ -76,7 +85,6 @@ class MainActivity : ReactActivity() {
     reactInstanceListener = listener
   }
 
-  /** Full-screen splash art as window/content fallback — not solid green. */
   private fun ensureSplashArtworkFallback() {
     window.setBackgroundDrawableResource(R.drawable.splash_screen)
     findViewById<ViewGroup>(android.R.id.content)?.setBackgroundResource(R.drawable.splash_screen)
@@ -86,12 +94,10 @@ class MainActivity : ReactActivity() {
       ImageView(this).apply {
         setImageDrawable(ContextCompat.getDrawable(this@MainActivity, R.drawable.splash))
         scaleType = ImageView.ScaleType.FIT_XY
-        // Only shows if the bitmap fails to draw — never the sole visible frame.
-        setBackgroundColor(splashTeal)
+        setBackgroundColor(Color.TRANSPARENT)
         importantForAccessibility = ImageView.IMPORTANT_FOR_ACCESSIBILITY_NO
       }
 
-  /** Persistent layer under RN content (matches iOS installSplashBase). */
   private fun installSplashBase() {
     val decor = window.decorView as? ViewGroup ?: return
     val existing = splashBase
@@ -179,7 +185,6 @@ class MainActivity : ReactActivity() {
     didHideInitialSplash = true
     hideSplashScheduled = true
     mainHandler.removeCallbacks(assertOverlayRunnable)
-    // Base + window artwork stay so reload never flashes solid green / system gray.
     ensureSplashArtworkFallback()
     installSplashBase()
     val overlay = splashOverlay ?: return
@@ -189,6 +194,7 @@ class MainActivity : ReactActivity() {
 
   override fun onDestroy() {
     hideSplashScheduled = true
+    keepSystemSplash = false
     mainHandler.removeCallbacksAndMessages(null)
     reactInstanceListener?.let { listener ->
       (application as? ReactApplication)?.reactHost?.removeReactInstanceEventListener(listener)
