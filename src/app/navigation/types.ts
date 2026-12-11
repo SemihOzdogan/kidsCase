@@ -11,6 +11,7 @@ export type KidsStackParamList = {
   RemovedMembers: undefined;
   ChildDetail: { childId: string; childName?: string };
   ParentDetail: { parentName?: string };
-  ChildTransactions: { childId: string };
+  ChildTransactions: { childId: string; initialKind?: string };
+  PendingApprovals: undefined;
   Permissions: { childId: string } | { parentId: string };
 };

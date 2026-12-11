@@ -4,7 +4,7 @@ import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type { ParentActionDecision, TransactionsStore } from './types';
 
 const STORAGE_KEY = '@kidsCase/transactions.db.v2';
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 6;
 
 type TxItem = {
   id: string;
@@ -40,6 +40,16 @@ function isCurrentSchema(value: unknown): value is TransactionsData {
   return Boolean(doc.transactionsByChild);
 }
 
+function ensurePendingApprovalFilterTab(group: TxGroup) {
+  const tabs = Array.isArray(group.filterTabs)
+    ? (group.filterTabs as Array<{ key?: string }>)
+    : [];
+  const hasPendingTab = tabs.some(tab => tab?.key === 'PENDING_APPROVAL');
+  if (!hasPendingTab) {
+    group.filterTabs = [...tabs, { key: 'PENDING_APPROVAL' }];
+  }
+}
+
 function recomputePendingSummary(group: TxGroup) {
   const pending = group.items.filter(
     item =>
@@ -53,6 +63,7 @@ function recomputePendingSummary(group: TxGroup) {
     (sum, item) => sum + Math.abs(Number(item.amount) || 0),
     0,
   );
+  ensurePendingApprovalFilterTab(group);
 }
 
 export const useTransactionsStore = createPersistedAppStore<
@@ -67,70 +78,104 @@ export const useTransactionsStore = createPersistedAppStore<
     getTransactionsData: () => clone(get().data),
 
     resolveParentAction: (transactionId, decision: ParentActionDecision) => {
-      let resolved: { id: string; title: string; decision: ParentActionDecision } | null =
-        null;
+      const snapshot = get().data;
+      const bag = snapshot.transactionsByChild as Record<string, TxGroup>;
+
+      let target:
+        | {
+            scope: 'child';
+            childId: string;
+            index: number;
+            title: string;
+          }
+        | {
+            scope: 'parent';
+            index: number;
+            title: string;
+          }
+        | null = null;
+
+      for (const group of Object.values(bag)) {
+        const index = group.items.findIndex(entry => entry.id === transactionId);
+        const item = index >= 0 ? group.items[index] : null;
+        if (!item?.requiresParentAction) {
+          continue;
+        }
+        target = {
+          scope: 'child',
+          childId: group.childId,
+          index,
+          title: item.title,
+        };
+        break;
+      }
+
+      if (!target && Array.isArray(snapshot.parentTransactions)) {
+        const list = snapshot.parentTransactions as TxItem[];
+        const index = list.findIndex(entry => entry.id === transactionId);
+        const item = index >= 0 ? list[index] : null;
+        if (item?.requiresParentAction) {
+          target = {
+            scope: 'parent',
+            index,
+            title: item.title,
+          };
+        }
+      }
+
+      if (!target) {
+        return null;
+      }
 
       set(state => {
-        const bag = state.data.transactionsByChild as Record<string, TxGroup>;
-        for (const group of Object.values(bag)) {
-          const index = group.items.findIndex(
-            entry => entry.id === transactionId,
-          );
-          if (index < 0) {
-            continue;
+        if (target.scope === 'child') {
+          const group = (
+            state.data.transactionsByChild as Record<string, TxGroup>
+          )[target.childId];
+          const item = group?.items[target.index];
+          if (!item || item.id !== transactionId || !item.requiresParentAction) {
+            return;
           }
-          const item = group.items[index];
-          if (!item?.requiresParentAction) {
-            continue;
-          }
-          resolved = {
-            id: item.id,
-            title: item.title,
-            decision,
-          };
           if (decision === 'approve') {
             item.requiresParentAction = false;
             item.status = 'COMPLETED';
             delete item.approvalNote;
           } else {
-            group.items.splice(index, 1);
+            group.items.splice(target.index, 1);
           }
           recomputePendingSummary(group);
-          break;
-        }
-
-        if (!resolved && Array.isArray(state.data.parentTransactions)) {
-          const list = state.data.parentTransactions as TxItem[];
-          const index = list.findIndex(entry => entry.id === transactionId);
-          const item = index >= 0 ? list[index] : null;
-          if (item?.requiresParentAction) {
-            resolved = {
-              id: item.id,
-              title: item.title,
-              decision,
-            };
-            if (decision === 'approve') {
-              item.requiresParentAction = false;
-              item.status = 'COMPLETED';
-              delete item.approvalNote;
-            } else {
-              list.splice(index, 1);
-            }
+        } else {
+          const list = state.data.parentTransactions as TxItem[] | undefined;
+          const item = list?.[target.index];
+          if (!item || item.id !== transactionId || !item.requiresParentAction) {
+            return;
+          }
+          if (decision === 'approve') {
+            item.requiresParentAction = false;
+            item.status = 'COMPLETED';
+            delete item.approvalNote;
+          } else {
+            list.splice(target.index, 1);
           }
         }
-
-        if (resolved) {
-          state.revision += 1;
-        }
+        state.revision += 1;
       });
 
-      return resolved;
+      return {
+        id: transactionId,
+        title: target.title,
+        decision,
+      };
     },
   }),
   {
     name: STORAGE_KEY,
     version: SCHEMA_VERSION,
     partialize: state => ({ data: state.data, revision: state.revision }),
+    migrate: () => ({
+      data: clone(transactionsSeed) as TransactionsData,
+      revision: 0,
+    }),
     merge: (persisted, current) => {
       const incoming = persisted as Partial<TransactionsStore> | undefined;
       if (incoming?.data && isCurrentSchema(incoming.data)) {

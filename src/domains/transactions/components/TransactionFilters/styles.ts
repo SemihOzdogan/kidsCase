@@ -125,14 +125,56 @@ export function createStyles(colors: ColorTokens) {
       backgroundColor: SHEET_BG,
       borderTopLeftRadius: 12,
       borderTopRightRadius: 12,
+      maxHeight: '70%',
+    },
+    androidToolbar: {
+      minHeight: 48,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+      backgroundColor: TOOLBAR_BG,
+    },
+    androidSheetTitle: {
+      color: colors.textPrimary,
+      fontSize: 16,
+      fontWeight: '700',
+      flex: 1,
+      paddingRight: 12,
     },
     androidDone: {
-      alignSelf: 'flex-end',
-      marginHorizontal: 16,
-      marginBottom: 4,
       minHeight: 44,
       justifyContent: 'center',
-      paddingHorizontal: 8,
+      paddingHorizontal: 4,
+    },
+    androidKindList: {
+      maxHeight: 360,
+    },
+    androidKindListContent: {
+      paddingVertical: 6,
+    },
+    androidKindRow: {
+      minHeight: 52,
+      paddingHorizontal: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 12,
+    },
+    androidKindRowSelected: {
+      backgroundColor: colors.mintSoft,
+    },
+    androidKindRowText: {
+      color: colors.textPrimary,
+      fontSize: 16,
+      fontWeight: '500',
+      flex: 1,
+    },
+    androidKindRowTextSelected: {
+      fontWeight: '700',
+      color: colors.darkGreen,
     },
   });
 }

@@ -20,6 +20,7 @@ import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
 import { formatMoneyAmount } from '@/shared/i18n/format';
 import {
+  getPendingSpendApprovalItems,
   getTransactionById,
   resolveParentTransactionAction,
 } from '@/shared/services';
@@ -96,8 +97,13 @@ export function Detail({ navigation, route }: DetailScreenProps) {
               ? t('detail.approvalSuccessMessage')
               : t('detail.rejectSuccessMessage'),
         });
+        const remaining = await getPendingSpendApprovalItems();
         setTimeout(() => {
-          navigation.goBack();
+          if (remaining.length === 0) {
+            navigation.navigate('Home');
+          } else {
+            navigation.goBack();
+          }
         }, 700);
       } catch {
         setPendingDecision(null);

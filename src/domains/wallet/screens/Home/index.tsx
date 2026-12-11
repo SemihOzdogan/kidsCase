@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Animated,
   FlatList,
   Image,
   Pressable,
@@ -29,14 +30,17 @@ import { navigateToTab } from '@/app/navigation/navigateToTab';
 import {
   getHomeQuickActions,
   getParentInfo,
+  getPendingSpendApprovalsSummary,
   getPromoSlides,
   getTransactions,
 } from '@/shared/services';
 import {
   selectChildrenRevision,
   selectHasUnread,
+  selectTransactionsRevision,
   useChildrenStore,
   useNotificationsStore,
+  useTransactionsStore,
 } from '@/shared/store';
 import { copyText } from '@/shared/utils/clipboard';
 import { getNameInitials } from '@/shared/utils/initials';
@@ -51,6 +55,128 @@ import type { HomeScreenProps, CopiedField } from './types';
 const HOME_SIDE_PADDING = 16;
 const PROMO_SIDE_INSET = 0;
 const COPY_FEEDBACK_MS = 1400;
+function PendingApprovalsHomeCard({
+  count,
+  title,
+  accessibilityLabel,
+  onPress,
+  styles,
+  chevronColor,
+}: {
+  count: number;
+  title: string;
+  accessibilityLabel: string;
+  onPress: () => void;
+  styles: ReturnType<typeof createStyles>;
+  chevronColor: string;
+}) {
+  const cardOpacity = useRef(new Animated.Value(0)).current;
+  const accent = useRef(new Animated.Value(0)).current;
+  const badgeEnter = useRef(new Animated.Value(0)).current;
+  const badgePulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    cardOpacity.setValue(0);
+    accent.setValue(0);
+    badgeEnter.setValue(0);
+    badgePulse.setValue(1);
+
+    Animated.sequence([
+      Animated.timing(cardOpacity, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: true,
+      }),
+      Animated.parallel([
+        Animated.spring(accent, {
+          toValue: 1,
+          friction: 6,
+          tension: 70,
+          useNativeDriver: true,
+        }),
+        Animated.sequence([
+          Animated.delay(80),
+          Animated.spring(badgeEnter, {
+            toValue: 1,
+            friction: 5,
+            tension: 120,
+            useNativeDriver: true,
+          }),
+          ...[1.18, 1.14, 1.12, 1.1, 1.08].flatMap(peak => [
+            Animated.timing(badgePulse, {
+              toValue: peak,
+              duration: 220,
+              useNativeDriver: true,
+            }),
+            Animated.timing(badgePulse, {
+              toValue: 1,
+              duration: 220,
+              useNativeDriver: true,
+            }),
+          ]),
+        ]),
+      ]),
+    ]).start();
+  }, [accent, badgeEnter, badgePulse, cardOpacity, count]);
+
+  return (
+    <Animated.View style={{ opacity: cardOpacity }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.pendingApprovalCard,
+          pressed && styles.pendingApprovalCardPressed,
+        ]}
+      >
+        <Animated.View
+          style={[
+            styles.pendingApprovalAccent,
+            {
+              transform: [
+                {
+                  scaleY: accent.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0.15, 1],
+                  }),
+                },
+              ],
+            },
+          ]}
+        />
+        <View style={styles.pendingApprovalCopy}>
+          <Text style={styles.pendingApprovalTitle} numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
+        <Animated.View
+          style={{
+            opacity: badgeEnter,
+            transform: [
+              {
+                scale: badgeEnter.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0.4, 1],
+                }),
+              },
+            ],
+          }}
+        >
+          <Animated.View
+            style={[
+              styles.pendingApprovalBadge,
+              { transform: [{ scale: badgePulse }] },
+            ]}
+          >
+            <Text style={styles.pendingApprovalBadgeText}>{count}</Text>
+          </Animated.View>
+        </Animated.View>
+        <Icon name="chevron-right" size={20} color={chevronColor} />
+      </Pressable>
+    </Animated.View>
+  );
+}
 
 export function Home({ navigation }: HomeScreenProps) {
   const { t, i18n } = useTranslation();
@@ -66,23 +192,31 @@ export function Home({ navigation }: HomeScreenProps) {
   const [selectedPromo, setSelectedPromo] = useState<PromoSlide | null>(null);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const childrenRevision = useChildrenStore(selectChildrenRevision);
+  const transactionsRevision = useTransactionsStore(selectTransactionsRevision);
   const hasUnread = useNotificationsStore(selectHasUnread);
 
   const { data, loading, error, reload } = useServiceQuery(async () => {
-    const [parentInfo, transactions, promoSlides, quickActions] =
-      await Promise.all([
-        getParentInfo(),
-        getTransactions(),
-        getPromoSlides(),
-        getHomeQuickActions(),
-      ]);
+    const [
+      parentInfo,
+      transactions,
+      promoSlides,
+      quickActions,
+      pendingApprovals,
+    ] = await Promise.all([
+      getParentInfo(),
+      getTransactions(),
+      getPromoSlides(),
+      getHomeQuickActions(),
+      getPendingSpendApprovalsSummary(),
+    ]);
     return {
       parentInfo,
       transactions,
       promoSlides,
       quickActions,
+      pendingApprovals,
     };
-  }, [childrenRevision, i18n.language]);
+  }, [childrenRevision, transactionsRevision, i18n.language]);
   useRefreshOnFocus(reload);
 
   useEffect(() => {
@@ -109,7 +243,8 @@ export function Home({ navigation }: HomeScreenProps) {
     );
   }
 
-  const { parentInfo, transactions, promoSlides, quickActions } = data;
+  const { parentInfo, transactions, promoSlides, quickActions, pendingApprovals } =
+    data;
 
   /** Newest first — same order as Transactions (“Tümünü Gör”). */
   const recentTransactions = transactions.slice(0, 4);
@@ -117,7 +252,6 @@ export function Home({ navigation }: HomeScreenProps) {
     parentInfo.initials ?? getNameInitials(parentInfo.fullName);
   const iban = parentInfo.iban ?? '';
   const formattedIban = iban ? formatIbanGroups(iban) : '—';
-
   async function handleCopy(field: Exclude<CopiedField, null>, value: string) {
     const ok = await copyText(value);
     if (!ok) {
@@ -252,6 +386,19 @@ export function Home({ navigation }: HomeScreenProps) {
             ))}
           </View>
 
+          {pendingApprovals.totalCount > 0 ? (
+            <PendingApprovalsHomeCard
+              count={pendingApprovals.totalCount}
+              title={t('home.pendingApprovalTitle')}
+              accessibilityLabel={t('home.pendingApprovalA11y', {
+                count: pendingApprovals.totalCount,
+              })}
+              onPress={() => navigation.navigate('PendingApprovals')}
+              styles={styles}
+              chevronColor={colors.greenDeep}
+            />
+          ) : null}
+
           <PromoSlider
             slides={promoSlides}
             sideInset={PROMO_SIDE_INSET}
@@ -342,6 +489,7 @@ export function Home({ navigation }: HomeScreenProps) {
         onPrimary={() => setSelectedPromo(null)}
         onRequestClose={() => setSelectedPromo(null)}
       />
+
     </View>
   );
 }

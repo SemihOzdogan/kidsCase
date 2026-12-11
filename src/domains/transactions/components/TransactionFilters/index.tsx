@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
@@ -425,31 +425,65 @@ export function TransactionFilters({
                 { paddingBottom: Math.max(insets.bottom, 12) },
               ]}
             >
-              <Picker
-                selectedValue={kindDraft}
-                onValueChange={itemValue => {
-                  const next = String(itemValue);
-                  kindDraftRef.current = next;
-                  setKindDraft(next);
-                }}
-                style={{ color: colors.textPrimary }}
-                dropdownIconColor={colors.textPrimary}
+              <View style={styles.androidToolbar}>
+                <Text style={styles.androidSheetTitle}>
+                  {placeholders.kind}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.androidDone}
+                  onPress={closePicker}
+                  hitSlop={8}
+                >
+                  <Text style={styles.doneText}>{t('common.close')}</Text>
+                </Pressable>
+              </View>
+              <ScrollView
+                bounces={false}
+                style={styles.androidKindList}
+                contentContainerStyle={styles.androidKindListContent}
               >
-                {kindOptions.map(option => (
-                  <Picker.Item
-                    key={option}
-                    label={resolveFilterLabel(option, t)}
-                    value={option}
-                  />
-                ))}
-              </Picker>
-              <Pressable
-                accessibilityRole="button"
-                style={styles.androidDone}
-                onPress={apply}
-              >
-                <Text style={styles.doneText}>{t('common.ok')}</Text>
-              </Pressable>
+                {kindOptions.map(option => {
+                  const selected =
+                    resolveKindOption(kindDraft, kindOptions) === option;
+                  return (
+                    <Pressable
+                      key={option}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      onPress={() => {
+                        kindDraftRef.current = option;
+                        setKindDraft(option);
+                        onChange({
+                          ...value,
+                          kind: resolveKindOption(option, kindOptions),
+                        });
+                        closePicker();
+                      }}
+                      style={[
+                        styles.androidKindRow,
+                        selected && styles.androidKindRowSelected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.androidKindRowText,
+                          selected && styles.androidKindRowTextSelected,
+                        ]}
+                      >
+                        {resolveFilterLabel(option, t)}
+                      </Text>
+                      {selected ? (
+                        <Icon
+                          name="check"
+                          size={20}
+                          color={colors.greenDeep}
+                        />
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
             </View>
           </View>
         </Modal>

@@ -59,6 +59,14 @@ const en = {
     quickSend: 'Send',
     quickRequest: 'Request',
     quickPay: 'Pay',
+    pendingApprovalTitle: 'Pending approvals',
+    pendingApprovalA11y:
+      'Pending approvals, {{count}} transactions. Tap to approve or decline.',
+  },
+  pendingApprovals: {
+    title: 'Pending approvals',
+    emptyTitle: 'No pending approvals',
+    emptyCopy: 'There are no spend requests waiting for your approval.',
   },
   cards: {
     title: 'Cards',

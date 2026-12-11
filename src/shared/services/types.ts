@@ -35,6 +35,34 @@ export type TransactionsData = typeof transactionsMock;
 export type ChildTransactionsGroup =
   TransactionsData['transactionsByChild'][keyof TransactionsData['transactionsByChild']];
 
+export interface PendingSpendApprovalChild {
+  childId: string;
+  childName: string;
+  count: number;
+  amount: number;
+}
+
+export interface PendingSpendApprovalsSummary {
+  totalCount: number;
+  totalAmount: number;
+  children: PendingSpendApprovalChild[];
+  primaryChildId: string | null;
+  primaryChildName: string | null;
+}
+
+export interface PendingSpendApprovalItem {
+  id: string;
+  title: string;
+  childId: string;
+  childName: string;
+  approvalNote?: string;
+  amountInKurus: number;
+  formattedDateTime: string;
+  icon?: string;
+  day: string;
+  time: string;
+}
+
 export type PermissionsData = typeof permissionsMock;
 export type RawChildPermissions =
   PermissionsData['permissionsByChild'][keyof PermissionsData['permissionsByChild']];

@@ -317,12 +317,67 @@
         },
         {
           "key": "OUTGOING"
+        },
+        {
+          "key": "PENDING_APPROVAL"
         }
       ],
       "items": [],
       "emptyState": {
         "illustrationKey": "empty_transactions"
       }
+    },
+    "chd_106": {
+      "childId": "chd_106",
+      "summary": {
+        "totalIncome": 300,
+        "totalExpense": 89.9,
+        "pendingApprovalCount": 1,
+        "pendingApprovalTotal": 89.9
+      },
+      "filterTabs": [
+        {
+          "key": "ALL"
+        },
+        {
+          "key": "INCOMING"
+        },
+        {
+          "key": "OUTGOING"
+        },
+        {
+          "key": "PENDING_APPROVAL"
+        }
+      ],
+      "items": [
+        {
+          "id": "trx_9101",
+          "title": "Trendyol",
+          "categoryIcon": "shopping-bag",
+          "type": "EXPENSE",
+          "status": "PENDING_APPROVAL",
+          "amount": -89.9,
+          "currency": "TRY",
+          "date": "2026-10-23T15:10:00Z",
+          "requiresParentAction": true,
+          "approvalNote": "E-Ticaret harcama izni onayı bekleniyor",
+          "categoryCode": "DIGITAL_ENTERTAINMENT",
+          "channelCode": "E_COMMERCE"
+        },
+        {
+          "id": "trx_9102",
+          "title": "Ahmet Yılmaz - Harçlık",
+          "categoryIcon": "arrow-down-left",
+          "type": "INCOME",
+          "status": "COMPLETED",
+          "amount": 300,
+          "currency": "TRY",
+          "date": "2026-10-20T09:00:00Z",
+          "requiresParentAction": false,
+          "categoryCode": "ALLOWANCE",
+          "channelCode": "FAST_TRANSFER"
+        }
+      ]
     }
   }
 }

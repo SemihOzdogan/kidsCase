@@ -55,6 +55,7 @@ export function ChildTransactions({ navigation, route }: ChildTransactionsScreen
   const styles = useMemo(() => createStyles(colors), [colors]);
   const headerOffset = insets.top + HEADER_BAR_HEIGHT;
   const childId = route.params.childId;
+  const initialKind = route.params.initialKind;
   const transactionsRevision = useTransactionsStore(selectTransactionsRevision);
   const { data, loading, error, reload } = useServiceQuery(async () => {
     const [group, filterTypes] = await Promise.all([
@@ -63,8 +64,10 @@ export function ChildTransactions({ navigation, route }: ChildTransactionsScreen
     ]);
     return { group, filterTypes };
   }, [childId, i18n.language, transactionsRevision]);
-  const [filters, setFilters] =
-    useState<TransactionFiltersValue>(INITIAL_FILTERS);
+  const [filters, setFilters] = useState<TransactionFiltersValue>(() => ({
+    ...INITIAL_FILTERS,
+    kind: initialKind || INITIAL_FILTERS.kind,
+  }));
 
   const group = data?.group;
   const types = useMemo(() => {
@@ -74,7 +77,13 @@ export function ChildTransactions({ navigation, route }: ChildTransactionsScreen
     const base =
       fromTabs.length > 0
         ? fromTabs
-        : data?.filterTypes ?? ['ALL', 'INCOMING', 'OUTGOING'];
+        : data?.filterTypes ?? [
+            'ALL',
+            'INCOMING',
+            'OUTGOING',
+            'PENDING_APPROVAL',
+          ];
+    // Always keep the filter visible, even when there are no pending items.
     if (!base.includes('PENDING_APPROVAL')) {
       return [...base, 'PENDING_APPROVAL'];
     }

@@ -21,6 +21,7 @@ import {
   ChildTransactions,
   Detail,
   History,
+  PendingApprovals,
   Transactions,
 } from '@/domains/transactions';
 import { Home } from '@/domains/wallet';
@@ -146,6 +147,11 @@ export function RootNavigator() {
           <Stack.Screen
             name="ChildTransactions"
             component={ChildTransactions}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="PendingApprovals"
+            component={PendingApprovals}
             options={{ headerShown: false }}
           />
           <Stack.Screen

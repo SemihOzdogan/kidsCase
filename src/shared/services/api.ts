@@ -36,6 +36,8 @@ import type {
   OperationItem,
   OperationsData,
   ParentInfo,
+  PendingSpendApprovalItem,
+  PendingSpendApprovalsSummary,
   PermissionsData,
   PromoData,
   PromoSlide,
@@ -519,6 +521,102 @@ function normalizeParentTransactions(
 export async function getTransactions(): Promise<NormalizedTransaction[]> {
   const { data } = await apiClient.get<TransactionsData>('/transactions');
   return normalizeParentTransactions(data);
+}
+
+export async function getPendingSpendApprovalsSummary(): Promise<PendingSpendApprovalsSummary> {
+  const [{ data: txData }, children] = await Promise.all([
+    apiClient.get<TransactionsData>('/transactions'),
+    getRegisteredChildren(),
+  ]);
+  const nameById = new Map(
+    children.map(child => [child.id, child.fullName] as const),
+  );
+
+  const pendingChildren = Object.values(txData.transactionsByChild)
+    .map(group => {
+      const pendingItems = group.items.filter(
+        item =>
+          Boolean(
+            'requiresParentAction' in item && item.requiresParentAction,
+          ) &&
+          'status' in item &&
+          item.status === 'PENDING_APPROVAL',
+      );
+      if (pendingItems.length === 0) {
+        return null;
+      }
+      const amount = pendingItems.reduce(
+        (sum, item) => sum + Math.abs(Number(item.amount) || 0),
+        0,
+      );
+      return {
+        childId: group.childId,
+        childName: nameById.get(group.childId) ?? group.childId,
+        count: pendingItems.length,
+        amount,
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry != null)
+    .sort((left, right) => right.count - left.count);
+
+  const totalCount = pendingChildren.reduce((sum, entry) => sum + entry.count, 0);
+  const totalAmount = pendingChildren.reduce(
+    (sum, entry) => sum + entry.amount,
+    0,
+  );
+  const primary = pendingChildren[0] ?? null;
+
+  return {
+    totalCount,
+    totalAmount,
+    children: pendingChildren,
+    primaryChildId: primary?.childId ?? null,
+    primaryChildName: primary?.childName ?? null,
+  };
+}
+
+export async function getPendingSpendApprovalItems(): Promise<
+  PendingSpendApprovalItem[]
+> {
+  const [{ data: txData }, children] = await Promise.all([
+    apiClient.get<TransactionsData>('/transactions'),
+    getRegisteredChildren(),
+  ]);
+  const nameById = new Map(
+    children.map(child => [child.id, child.fullName] as const),
+  );
+
+  return Object.values(txData.transactionsByChild)
+    .flatMap(group => {
+      const childName = nameById.get(group.childId) ?? group.childId;
+      return group.items
+        .filter(
+          item =>
+            Boolean(
+              'requiresParentAction' in item && item.requiresParentAction,
+            ) &&
+            'status' in item &&
+            item.status === 'PENDING_APPROVAL',
+        )
+        .map(item => {
+          const mapped = mapTransactionItem(item, group.childId);
+          return {
+            id: mapped.id,
+            title: mapped.title,
+            childId: group.childId,
+            childName,
+            approvalNote: mapped.approvalNote,
+            amountInKurus: mapped.amountInKurus,
+            formattedDateTime: mapped.formattedDateTime ?? '',
+            icon: mapped.icon,
+            day: mapped.day,
+            time: mapped.time,
+          } satisfies PendingSpendApprovalItem;
+        });
+    })
+    .sort((left, right) =>
+      `${right.day}T${right.time}`.localeCompare(`${left.day}T${left.time}`),
+    );
 }
 
 function normalizeAllTransactions(

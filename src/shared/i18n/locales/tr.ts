@@ -59,6 +59,14 @@ const tr = {
     quickSend: 'Gönder',
     quickRequest: 'İste',
     quickPay: 'Öde',
+    pendingApprovalTitle: 'Onay bekleyen işlemin var',
+    pendingApprovalA11y:
+      'Bekleyen onaylar, {{count}} işlem. Onaylamak veya reddetmek için dokun.',
+  },
+  pendingApprovals: {
+    title: 'Onay bekleyenler',
+    emptyTitle: 'Bekleyen onay yok',
+    emptyCopy: 'Şu an onayını bekleyen bir harcama bulunmuyor.',
   },
   cards: {
     title: 'Kartlarım',
