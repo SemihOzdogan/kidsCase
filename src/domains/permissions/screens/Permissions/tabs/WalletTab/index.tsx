@@ -34,7 +34,12 @@ export default function WalletTab({
       : null;
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
       <Text style={styles.sectionLabel}>{sectionTitle}</Text>
       <View style={styles.group}>
         {masterToggle ? (

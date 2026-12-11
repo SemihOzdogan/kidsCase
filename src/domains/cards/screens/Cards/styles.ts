@@ -208,16 +208,20 @@ export function createStyles(colors: ColorTokens) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
+      minWidth: 0,
     },
     cardName: {
       color: colors.onInk,
       fontSize: 14,
       fontWeight: '700',
       fontFamily: fonts.bold,
+      flex: 1,
       flexShrink: 1,
+      minWidth: 0,
     },
     limitChip: {
       alignSelf: 'flex-start',
+      maxWidth: '100%',
       marginTop: 2,
       paddingHorizontal: 8,
       paddingVertical: 4,
@@ -229,6 +233,7 @@ export function createStyles(colors: ColorTokens) {
       fontSize: 11,
       fontWeight: '600',
       fontFamily: fonts.semiBold,
+      flexShrink: 1,
     },
     mastercard: {
       position: 'absolute',

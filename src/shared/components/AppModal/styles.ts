@@ -7,7 +7,7 @@ export function createStyles(colors: ColorTokens) {
       flex: 1,
       backgroundColor: 'rgba(16,30,38,0.45)',
       justifyContent: 'center',
-      padding: 24,
+      paddingHorizontal: 24,
     },
     backdropWide: {
       paddingHorizontal: 14,
@@ -21,11 +21,14 @@ export function createStyles(colors: ColorTokens) {
       paddingHorizontal: 22,
       paddingTop: 28,
       paddingBottom: 22,
-      gap: 12,
       zIndex: 1,
+      overflow: 'hidden',
     },
     cardWide: {
       alignSelf: 'stretch',
+    },
+    cardBody: {
+      gap: 12,
     },
     illustration: {
       alignSelf: 'center',

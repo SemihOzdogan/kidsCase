@@ -125,7 +125,6 @@ export function createStyles(colors: ColorTokens) {
       backgroundColor: SHEET_BG,
       borderTopLeftRadius: 12,
       borderTopRightRadius: 12,
-      paddingBottom: 12,
     },
     androidDone: {
       alignSelf: 'flex-end',

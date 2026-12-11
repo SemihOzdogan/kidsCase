@@ -66,7 +66,6 @@ export function usePermissionsEditor(subject: PermissionsSubject) {
   const [activeTab, setActiveTab] = useState<TabId>('ACCOUNT_PERMISSIONS');
   const [dirty, setDirty] = useState(false);
   const [enabledMap, setEnabledMap] = useState<Record<string, boolean>>({});
-  /** Last saved/hydrated toggles — card badge must not follow draft edits. */
   const [committedEnabled, setCommittedEnabled] = useState<
     Record<string, boolean>
   >({});

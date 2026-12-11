@@ -12,10 +12,14 @@ export function createSwitchColors(colors: ColorTokens) {
 
 export function createStyles(colors: ColorTokens) {
   return StyleSheet.create({
+    scroll: {
+      flex: 1,
+    },
     content: {
       paddingHorizontal: 16,
       paddingTop: 8,
       paddingBottom: 24,
+      flexGrow: 1,
     },
     sectionLabel: {
       color: colors.textPrimary,
@@ -48,6 +52,7 @@ export function createStyles(colors: ColorTokens) {
     },
     cardSummaryMain: {
       flex: 1,
+      minWidth: 0,
       gap: 2,
     },
     cardName: {
@@ -63,11 +68,14 @@ export function createStyles(colors: ColorTokens) {
     cardSummaryMeta: {
       alignItems: 'flex-end',
       gap: 6,
+      flexShrink: 1,
+      maxWidth: '42%',
     },
     cardAmount: {
       color: colors.textPrimary,
       fontSize: 14,
       fontWeight: '700',
+      flexShrink: 1,
     },
     statusBadge: {
       borderRadius: 999,

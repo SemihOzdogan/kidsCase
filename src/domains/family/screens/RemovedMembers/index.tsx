@@ -156,7 +156,11 @@ export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
             >
               <Avatar name={item.fullName} uri={item.avatarUrl} />
               <View style={styles.cardCopy}>
-                <Text style={styles.name} numberOfLines={1}>
+                <Text
+                  style={styles.name}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
                   {item.fullName}
                 </Text>
                 <Text style={styles.meta} numberOfLines={1}>

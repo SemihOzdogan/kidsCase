@@ -205,7 +205,13 @@ export function Detail({ navigation, route }: DetailScreenProps) {
                 <View key={`${row.label}-${index}`} style={styles.row}>
                   <Text style={styles.label}>{row.label}</Text>
                   <Text style={styles.colon}>:</Text>
-                  <Text style={styles.value}>{row.value}</Text>
+                  <Text
+                    style={styles.value}
+                    numberOfLines={2}
+                    ellipsizeMode="tail"
+                  >
+                    {row.value}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -213,7 +219,14 @@ export function Detail({ navigation, route }: DetailScreenProps) {
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>{t('common.amount')}</Text>
               <Text style={styles.totalColon}>:</Text>
-              <Text style={styles.totalValue}>{totalText}</Text>
+              <Text
+                style={styles.totalValue}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
+                {totalText}
+              </Text>
             </View>
           </View>
         </ScrollView>
@@ -234,7 +247,14 @@ export function Detail({ navigation, route }: DetailScreenProps) {
                   {item.approvalNote}
                 </Text>
               ) : null}
-              <Text style={styles.approvalSummaryAmount}>{totalText}</Text>
+              <Text
+                style={styles.approvalSummaryAmount}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
+                {totalText}
+              </Text>
             </View>
           ) : null}
 
@@ -267,7 +287,7 @@ export function Detail({ navigation, route }: DetailScreenProps) {
                 <Pressable
                   accessibilityRole="button"
                   style={[styles.actionButton, styles.repeatButton]}
-                  onPress={() => {}}
+                  onPress={() => { }}
                 >
                   <Text style={styles.actionLabel}>{t('detail.repeat')}</Text>
                 </Pressable>
@@ -319,7 +339,7 @@ export function Detail({ navigation, route }: DetailScreenProps) {
         secondaryDisabled={actionBusy}
         onPrimary={() => {
           if (pendingDecision) {
-            void runParentAction(pendingDecision);
+            runParentAction(pendingDecision);
           }
         }}
         secondaryLabel={t('common.cancel')}
@@ -354,7 +374,7 @@ export function Detail({ navigation, route }: DetailScreenProps) {
       <Snackbar
         visible={actionSnack !== null}
         title={actionSnack?.title ?? ''}
-        message={actionSnack?.message}
+        message={actionSnack?.message ?? ''}
         onDismiss={() => setActionSnack(null)}
         position="top"
         offset={8}

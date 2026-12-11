@@ -12,10 +12,14 @@ export function createSwitchColors(colors: ColorTokens) {
 
 export function createStyles(colors: ColorTokens) {
   return StyleSheet.create({
+    scroll: {
+      flex: 1,
+    },
     content: {
       paddingHorizontal: 16,
       paddingTop: 8,
       paddingBottom: 24,
+      flexGrow: 1,
     },
     sectionLabel: {
       color: colors.textPrimary,

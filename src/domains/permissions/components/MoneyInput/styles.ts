@@ -56,6 +56,9 @@ export function createStyles(colors: ColorTokens) {
       fontWeight: '600',
       padding: 0,
       margin: 0,
+      flexShrink: 1,
+      minWidth: 0,
+      width: '100%',
     },
     inputDisabled: {
       color: moneyInputTokens.passiveValue,

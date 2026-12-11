@@ -1,5 +1,3 @@
-/** Stable content codes — mock/API contract. Display copy lives in i18n. */
-
 export const QUICK_ACTION_CODES = [
   'LOAD',
   'SEND',

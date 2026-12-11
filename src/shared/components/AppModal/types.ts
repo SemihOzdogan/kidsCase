@@ -20,7 +20,6 @@ export interface AppModalProps {
   primaryLoading?: boolean;
   secondaryLoading?: boolean;
   onRequestClose?: () => void;
-  /** Slightly wider card (less side inset). */
   wide?: boolean;
   children?: React.ReactNode;
 }

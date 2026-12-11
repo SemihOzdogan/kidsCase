@@ -43,7 +43,13 @@ export function ReceiptPreviewModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [item, i18n.language],
   );
-  const previewHeight = Math.min(height * 0.58, 520);
+  const sheetChrome =
+    18 + 28 + 12 + 52 + 44 + 12 + Math.max(insets.bottom, 16);
+  const previewHeight = Math.min(
+    height * 0.58,
+    520,
+    Math.max(160, height - sheetChrome - insets.top),
+  );
 
   useEffect(() => {
     if (!visible || !item) {

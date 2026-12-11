@@ -85,11 +85,19 @@ export function ChildAccordionCard({
           online={item.status === 'ACTIVE'}
         />
         <View style={styles.cardCopy}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text
+            style={styles.name}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
             {item.fullName}
           </Text>
           {isPending ? null : (
-            <Text style={styles.balance}>
+            <Text
+              style={styles.balance}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
               {isClosed
                 ? t('family.accountClosed')
                 : formatBalance(item.account?.balance ?? 0)}

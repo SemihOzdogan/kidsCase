@@ -103,11 +103,13 @@ export function ParentDetail({ navigation, route }: ParentDetailScreenProps) {
     <View style={styles.page}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <ScrollView
+        style={styles.scroll}
         contentContainerStyle={[
           styles.content,
           { paddingTop: headerOffset + 8 },
         ]}
         scrollIndicatorInsets={{ top: headerOffset }}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.summaryCard}>
           <View style={styles.summaryInner}>
@@ -118,8 +120,14 @@ export function ParentDetail({ navigation, route }: ParentDetailScreenProps) {
               online={isActive}
             />
             <View style={styles.summaryCopy}>
-              <Text style={styles.iban}>{iban || '—'}</Text>
-              <Text style={styles.balance}>
+              <Text style={styles.iban} numberOfLines={1} ellipsizeMode="tail">
+                {iban || '—'}
+              </Text>
+              <Text
+                style={styles.balance}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
                 {t('account.balanceLine', { amount: balanceText })}
               </Text>
             </View>

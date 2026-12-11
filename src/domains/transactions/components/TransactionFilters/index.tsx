@@ -419,7 +419,12 @@ export function TransactionFilters({
         >
           <View style={styles.androidBackdrop}>
             <Pressable style={styles.androidDismiss} onPress={closePicker} />
-            <View style={styles.androidSheet}>
+            <View
+              style={[
+                styles.androidSheet,
+                { paddingBottom: Math.max(insets.bottom, 12) },
+              ]}
+            >
               <Picker
                 selectedValue={kindDraft}
                 onValueChange={itemValue => {

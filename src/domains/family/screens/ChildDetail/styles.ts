@@ -4,7 +4,8 @@ import type { ColorTokens } from '@/shared/theme';
 export function createStyles(colors: ColorTokens) {
   return StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.pageAlt },
-    content: { paddingHorizontal: 20, paddingBottom: 24 },
+    scroll: { flex: 1 },
+    content: { paddingHorizontal: 20, paddingBottom: 24, flexGrow: 1 },
     missing: {
       color: colors.muted,
       fontSize: 15,

@@ -184,11 +184,13 @@ export function ChildDetail({ navigation, route }: ChildDetailScreenProps) {
     <View style={styles.page}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <ScrollView
+        style={styles.scroll}
         contentContainerStyle={[
           styles.content,
           { paddingTop: headerOffset + 8 },
         ]}
         scrollIndicatorInsets={{ top: headerOffset }}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.summaryCard}>
           <View style={styles.summaryInner}>
@@ -202,15 +204,27 @@ export function ChildDetail({ navigation, route }: ChildDetailScreenProps) {
             <View style={styles.summaryCopy}>
               {isClosed ? (
                 <>
-                  <Text style={styles.iban}>{t('family.accountClosed')}</Text>
-                  <Text style={styles.balance}>
+                  <Text style={styles.iban} numberOfLines={1} ellipsizeMode="tail">
+                    {t('family.accountClosed')}
+                  </Text>
+                  <Text
+                    style={styles.balance}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
                     {t('account.membershipContinues')}
                   </Text>
                 </>
               ) : (
                 <>
-                  <Text style={styles.iban}>{iban}</Text>
-                  <Text style={styles.balance}>
+                  <Text style={styles.iban} numberOfLines={1} ellipsizeMode="tail">
+                    {iban}
+                  </Text>
+                  <Text
+                    style={styles.balance}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
                     {t('account.balanceLine', {
                       amount: formatBalance(child.account.balance),
                     })}

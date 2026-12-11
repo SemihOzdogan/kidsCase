@@ -63,6 +63,7 @@ export interface PermissionsTabProps {
 }
 
 export interface CardTabStyles {
+  scroll: StyleProp<ViewStyle>;
   content: StyleProp<ViewStyle>;
   sectionLabel: StyleProp<TextStyle>;
   sectionSpaced: StyleProp<TextStyle>;

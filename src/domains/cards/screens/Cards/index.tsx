@@ -255,12 +255,20 @@ export function Cards({ navigation }: CardsScreenProps) {
                             size={34}
                             isMember={card.isMember}
                           />
-                          <Text style={styles.cardName} numberOfLines={1}>
+                          <Text
+                            style={styles.cardName}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                          >
                             {card.fullName}
                           </Text>
                         </View>
                         <View style={styles.limitChip}>
-                          <Text style={styles.cardLimit}>
+                          <Text
+                            style={styles.cardLimit}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                          >
                             {t('cards.dailyLimit', {
                               amount: formatBalance(card.dailyLimit),
                             })}

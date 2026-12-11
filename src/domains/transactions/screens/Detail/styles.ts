@@ -82,6 +82,7 @@ export function createStyles(colors: ColorTokens) {
     },
     value: {
       flex: 1,
+      minWidth: 0,
       color: colors.textPrimary,
       fontSize: 13,
       fontWeight: '600',
@@ -108,6 +109,7 @@ export function createStyles(colors: ColorTokens) {
     },
     totalValue: {
       flex: 1,
+      minWidth: 0,
       color: colors.textPrimary,
       fontSize: 24,
       fontWeight: '700',

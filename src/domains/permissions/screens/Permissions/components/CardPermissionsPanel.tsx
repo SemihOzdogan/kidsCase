@@ -53,7 +53,12 @@ export function CardPermissionsPanel({
     : true;
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
       {cardSummary ? (
         <View style={styles.cardSummary}>
           <Image
@@ -62,12 +67,28 @@ export function CardPermissionsPanel({
             resizeMode="cover"
           />
           <View style={styles.cardSummaryMain}>
-            <Text style={styles.cardName}>{cardSummary.cardName}</Text>
-            <Text style={styles.cardMasked}>{cardSummary.maskedNumber}</Text>
+            <Text
+              style={styles.cardName}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {cardSummary.cardName}
+            </Text>
+            <Text
+              style={styles.cardMasked}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {cardSummary.maskedNumber}
+            </Text>
           </View>
           <View style={styles.cardSummaryMeta}>
             {cardSummary.formattedAmount ? (
-              <Text style={styles.cardAmount}>
+              <Text
+                style={styles.cardAmount}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
                 {cardSummary.formattedAmount}
               </Text>
             ) : null}

@@ -4,9 +4,13 @@ import type { ColorTokens } from '@/shared/theme';
 export function createStyles(colors: ColorTokens) {
   return StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.pageAlt },
+    flex: { flex: 1 },
     content: {
       flex: 1,
       paddingHorizontal: 20,
+    },
+    contentInner: {
+      flexGrow: 1,
       gap: 18,
     },
     fieldGroup: {
@@ -103,7 +107,6 @@ export function createStyles(colors: ColorTokens) {
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
       paddingTop: 16,
-      paddingBottom: 8,
       maxHeight: '70%',
     },
     pickerTitle: {

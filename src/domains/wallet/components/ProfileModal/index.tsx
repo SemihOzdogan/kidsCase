@@ -5,6 +5,7 @@ import {
   Modal,
   PanResponder,
   Pressable,
+  ScrollView,
   Switch,
   View,
 } from 'react-native';
@@ -231,7 +232,12 @@ export function ProfileModal({
                 <Text style={styles.avatarInitials}>{initials}</Text>
               </View>
             </View>
-            <Text style={styles.name} pointerEvents="none">
+            <Text
+              style={styles.name}
+              pointerEvents="none"
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
               {fullName}
             </Text>
             <View
@@ -264,7 +270,13 @@ export function ProfileModal({
             </View>
           </View>
 
-          <View style={styles.body}>
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            bounces={false}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             <View style={styles.panel}>
               {rows.map(row => {
                 const canCopy = Boolean(row.copyValue);
@@ -365,7 +377,7 @@ export function ProfileModal({
                 />
               </View>
             </View>
-          </View>
+          </ScrollView>
 
           <View
             style={[

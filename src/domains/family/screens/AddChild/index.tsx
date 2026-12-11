@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
+  ScrollView,
   StatusBar,
   StyleSheet,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { Formik } from 'formik';
@@ -90,7 +92,7 @@ export function AddChild({ navigation }: AddChildScreenProps) {
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const headerOffset = insets.top + HEADER_BAR_HEIGHT;
-  const { keyboardOpen } = useKeyboardBottom();
+  const { keyboardOpen, bottomOffset } = useKeyboardBottom();
   const [country, setCountry] = useState<CountryDialCode>(DEFAULT_COUNTRY);
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [focus, setFocus] = useState<FocusField>(null);
@@ -304,114 +306,130 @@ export function AddChild({ navigation }: AddChildScreenProps) {
           <View style={styles.page}>
             <DirtyProbe dirty={formHasChanges} onDirtyChange={setFormDirty} />
             <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-            <TouchableWithoutFeedback
-              onPress={Keyboard.dismiss}
-              accessible={false}
+            <KeyboardAvoidingView
+              style={styles.flex}
+              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             >
-              <View
-                style={[styles.content, { paddingTop: headerOffset + 20 }]}
+              <ScrollView
+                style={styles.content}
+                contentContainerStyle={[
+                  styles.contentInner,
+                  {
+                    paddingTop: headerOffset + 20,
+                    paddingBottom: keyboardOpen
+                      ? Math.max(bottomOffset, 0) + 56
+                      : 24,
+                  },
+                ]}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+                showsVerticalScrollIndicator={false}
               >
-              <View style={styles.fieldGroup}>
-                <View>
-                  <View style={styles.gsmRow}>
-                    <View style={styles.countryWrap}>
-                      <Text
-                        style={[
-                          styles.floatingLabel,
-                          showGsmError && styles.floatingLabelError,
-                        ]}
-                      >
-                        {t('addChild.gsmLabel')}
-                      </Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t('addChild.countryCodeA11y', {
-                          code: country.dialCode,
-                        })}
-                        onPress={() => {
-                          Keyboard.dismiss();
-                          setCountryPickerOpen(true);
-                        }}
-                        style={[
-                          styles.outlined,
-                          showGsmError && styles.outlinedError,
-                        ]}
-                      >
-                        <View style={styles.countryInner}>
-                          <Text style={styles.flag}>{country.flag}</Text>
-                          <Text style={styles.countryCode}>
-                            {country.dialCode}
-                          </Text>
-                          <Icon name="expand-more" size={16} color={colors.muted} />
-                        </View>
-                      </Pressable>
-                    </View>
-
-                    <View style={styles.phoneWrap}>
-                      <View
-                        style={[
-                          styles.outlined,
-                          focus === 'phone' &&
-                            !showGsmError &&
-                            styles.outlinedFocused,
-                          showGsmError && styles.outlinedError,
-                        ]}
-                      >
-                        <TextInput
-                          value={gsmDisplay}
-                          onChangeText={onGsmChange}
-                          onFocus={() => setFocus('phone')}
-                          onBlur={() => {
-                            setFocus(null);
-                            setFieldTouched('gsm', true, true);
+                <View style={styles.fieldGroup}>
+                  <View>
+                    <View style={styles.gsmRow}>
+                      <View style={styles.countryWrap}>
+                        <Text
+                          style={[
+                            styles.floatingLabel,
+                            showGsmError && styles.floatingLabelError,
+                          ]}
+                        >
+                          {t('addChild.gsmLabel')}
+                        </Text>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={t('addChild.countryCodeA11y', {
+                            code: country.dialCode,
+                          })}
+                          onPress={() => {
+                            Keyboard.dismiss();
+                            setCountryPickerOpen(true);
                           }}
-                          placeholder={phonePlaceholder}
-                          placeholderTextColor={colors.mutedSoft}
-                          keyboardType="number-pad"
-                          style={styles.input}
-                          accessibilityLabel={t('addChild.gsmA11y')}
-                        />
+                          style={[
+                            styles.outlined,
+                            showGsmError && styles.outlinedError,
+                          ]}
+                        >
+                          <View style={styles.countryInner}>
+                            <Text style={styles.flag}>{country.flag}</Text>
+                            <Text style={styles.countryCode}>
+                              {country.dialCode}
+                            </Text>
+                            <Icon
+                              name="expand-more"
+                              size={16}
+                              color={colors.muted}
+                            />
+                          </View>
+                        </Pressable>
+                      </View>
+
+                      <View style={styles.phoneWrap}>
+                        <View
+                          style={[
+                            styles.outlined,
+                            focus === 'phone' &&
+                              !showGsmError &&
+                              styles.outlinedFocused,
+                            showGsmError && styles.outlinedError,
+                          ]}
+                        >
+                          <TextInput
+                            value={gsmDisplay}
+                            onChangeText={onGsmChange}
+                            onFocus={() => setFocus('phone')}
+                            onBlur={() => {
+                              setFocus(null);
+                              setFieldTouched('gsm', true, true);
+                            }}
+                            placeholder={phonePlaceholder}
+                            placeholderTextColor={colors.mutedSoft}
+                            keyboardType="number-pad"
+                            style={styles.input}
+                            accessibilityLabel={t('addChild.gsmA11y')}
+                          />
+                        </View>
                       </View>
                     </View>
+                    {showGsmError ? (
+                      <Text style={styles.fieldError}>{errors.gsm}</Text>
+                    ) : null}
                   </View>
-                  {showGsmError ? (
-                    <Text style={styles.fieldError}>{errors.gsm}</Text>
-                  ) : null}
-                </View>
 
-                <View>
-                  <View
-                    style={[
-                      styles.outlined,
-                      focus === 'tckn' &&
-                        !showTcknError &&
-                        styles.outlinedFocused,
-                      showTcknError && styles.outlinedError,
-                    ]}
-                  >
-                    <TextInput
-                      value={values.tckn}
-                      onChangeText={onTcknChange}
-                      onFocus={() => setFocus('tckn')}
-                      onBlur={() => {
-                        setFocus(null);
-                        setFieldTouched('tckn', true, true);
-                      }}
-                      placeholder={t('addChild.tcknPlaceholder')}
-                      placeholderTextColor={colors.mutedSoft}
-                      keyboardType="number-pad"
-                      style={styles.input}
-                      accessibilityLabel={t('addChild.tcknA11y')}
-                      maxLength={11}
-                    />
+                  <View>
+                    <View
+                      style={[
+                        styles.outlined,
+                        focus === 'tckn' &&
+                          !showTcknError &&
+                          styles.outlinedFocused,
+                        showTcknError && styles.outlinedError,
+                      ]}
+                    >
+                      <TextInput
+                        value={values.tckn}
+                        onChangeText={onTcknChange}
+                        onFocus={() => setFocus('tckn')}
+                        onBlur={() => {
+                          setFocus(null);
+                          setFieldTouched('tckn', true, true);
+                        }}
+                        placeholder={t('addChild.tcknPlaceholder')}
+                        placeholderTextColor={colors.mutedSoft}
+                        keyboardType="number-pad"
+                        style={styles.input}
+                        accessibilityLabel={t('addChild.tcknA11y')}
+                        maxLength={11}
+                      />
+                    </View>
+                    {showTcknError ? (
+                      <Text style={styles.fieldError}>{errors.tckn}</Text>
+                    ) : null}
                   </View>
-                  {showTcknError ? (
-                    <Text style={styles.fieldError}>{errors.tckn}</Text>
-                  ) : null}
                 </View>
-              </View>
-              </View>
-            </TouchableWithoutFeedback>
+              </ScrollView>
+            </KeyboardAvoidingView>
 
             <ScreenHeader
               title={t('addChild.title')}
@@ -449,7 +467,12 @@ export function AddChild({ navigation }: AddChildScreenProps) {
                   style={StyleSheet.absoluteFill}
                   onPress={() => setCountryPickerOpen(false)}
                 />
-                <View style={styles.pickerSheet}>
+                <View
+                  style={[
+                    styles.pickerSheet,
+                    { paddingBottom: Math.max(insets.bottom, 8) },
+                  ]}
+                >
                   <Text style={styles.pickerTitle}>
                     {t('addChild.countryCode')}
                   </Text>

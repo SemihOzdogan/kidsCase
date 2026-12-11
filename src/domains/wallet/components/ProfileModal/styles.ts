@@ -20,6 +20,7 @@ export function createStyles(colors: ColorTokens) {
       borderTopRightRadius: 28,
       overflow: 'hidden',
       maxHeight: '63%',
+      flexShrink: 1,
       shadowColor: colors.cardShadow,
       shadowOpacity: 0.22,
       shadowRadius: 24,
@@ -75,6 +76,8 @@ export function createStyles(colors: ColorTokens) {
       fontSize: 20,
       fontWeight: '800',
       textAlign: 'center',
+      alignSelf: 'stretch',
+      paddingHorizontal: 4,
     },
     badge: {
       flexDirection: 'row',
@@ -113,8 +116,14 @@ export function createStyles(colors: ColorTokens) {
       color: 'rgba(255,255,255,0.65)',
     },
     body: {
+      flexGrow: 0,
+      flexShrink: 1,
+      minHeight: 0,
       paddingHorizontal: 20,
       paddingTop: 14,
+      paddingBottom: 4,
+    },
+    bodyContent: {
       paddingBottom: 4,
     },
     panel: {

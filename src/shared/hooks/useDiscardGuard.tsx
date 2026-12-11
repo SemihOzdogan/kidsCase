@@ -14,7 +14,6 @@ const EDGE_SWIPE_WIDTH = 28;
 const EDGE_SWIPE_DISTANCE = 56;
 
 type UseDiscardGuardOptions = {
-  /** Distance from top to keep clear of the header / back button. */
   headerOffset?: number;
 };
 
@@ -22,10 +21,6 @@ type UseDiscardGuardResult = {
   discardOpen: boolean;
   confirmDiscard: () => void;
   cancelDiscard: () => void;
-  /**
-   * Bypass the guard for a successful leave.
-   * Pass the navigation call so it runs after the guard unlocks.
-   */
   allowLeave: (navigate?: () => void) => void;
   edgeSwipeOverlay: React.ReactNode;
 };
