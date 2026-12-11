@@ -1,14 +1,5 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { PanResponder, Pressable, StatusBar, StyleSheet, View } from 'react-native';
-import type { NavigationAction } from '@react-navigation/native';
-import { usePreventRemove } from '@react-navigation/native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, StatusBar, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
@@ -25,6 +16,7 @@ import {
 } from '@/shared/components/ScreenHeader';
 import { Snackbar } from '@/shared/components/Snackbar';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { artificialDelay } from '@/shared/services/apiClient';
 import {
   PermissionsSkeleton,
@@ -36,9 +28,6 @@ import { PERMISSION_TAB_LOADERS } from './tabs/registry';
 import { usePermissionsEditor } from '@/domains/permissions/hooks/usePermissionsEditor';
 import type { TabId } from './types';
 import type { PermissionsScreenProps } from './types';
-
-const EDGE_SWIPE_WIDTH = 28;
-const EDGE_SWIPE_DISTANCE = 56;
 
 function subjectFromParams(
   params: PermissionsScreenProps['route']['params'],
@@ -88,71 +77,18 @@ export function Permissions({ navigation, route }: PermissionsScreenProps) {
     cancelToggle,
   } = editor;
 
-  const [discardOpen, setDiscardOpen] = useState(false);
-  const [leaveConfirmed, setLeaveConfirmed] = useState(false);
-  const pendingLeaveActionRef = useRef<NavigationAction | null>(null);
+  const {
+    discardOpen,
+    confirmDiscard,
+    cancelDiscard,
+    edgeSwipeOverlay,
+  } = useDiscardGuard(dirty && !saving, { headerOffset });
 
   const [loadedTabs, setLoadedTabs] = useState<Set<TabId>>(
     () => new Set<TabId>(['ACCOUNT_PERMISSIONS']),
   );
 
   const [readyTabs, setReadyTabs] = useState<Set<TabId>>(() => new Set());
-
-  const blockLeave = dirty && !saving && !leaveConfirmed;
-
-  useLayoutEffect(() => {
-    navigation.setOptions({ gestureEnabled: !blockLeave });
-  }, [navigation, blockLeave]);
-
-  usePreventRemove(blockLeave, ({ data }) => {
-    pendingLeaveActionRef.current = data.action;
-    setDiscardOpen(true);
-  });
-
-  const promptDiscard = useCallback((action: NavigationAction | null = null) => {
-    if (!blockLeave || discardOpen) {
-      return;
-    }
-    pendingLeaveActionRef.current = action;
-    setDiscardOpen(true);
-  }, [blockLeave, discardOpen]);
-
-  const edgeSwipeResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_evt, gesture) =>
-          gesture.dx > 10 && Math.abs(gesture.dy) < 24,
-        onPanResponderRelease: (_evt, gesture) => {
-          if (gesture.dx >= EDGE_SWIPE_DISTANCE) {
-            promptDiscard(null);
-          }
-        },
-      }),
-    [promptDiscard],
-  );
-
-  useEffect(() => {
-    if (!leaveConfirmed) {
-      return;
-    }
-    const action = pendingLeaveActionRef.current;
-    pendingLeaveActionRef.current = null;
-    if (action) {
-      navigation.dispatch(action);
-    } else {
-      navigation.goBack();
-    }
-  }, [leaveConfirmed, navigation]);
-
-  function confirmDiscard() {
-    setDiscardOpen(false);
-    setLeaveConfirmed(true);
-  }
-
-  function cancelDiscard() {
-    pendingLeaveActionRef.current = null;
-    setDiscardOpen(false);
-  }
 
   const selectTab = (tabId: TabId) => {
     setLoadedTabs(current => {
@@ -380,23 +316,7 @@ export function Permissions({ navigation, route }: PermissionsScreenProps) {
         onRequestClose={cancelDiscard}
       />
 
-      {blockLeave ? (
-        <View
-          style={[edgeSwipeStyles.zone, { top: headerOffset }]}
-          collapsable={false}
-          {...edgeSwipeResponder.panHandlers}
-        />
-      ) : null}
+      {edgeSwipeOverlay}
     </View>
   );
 }
-
-const edgeSwipeStyles = StyleSheet.create({
-  zone: {
-    position: 'absolute',
-    left: 0,
-    bottom: 0,
-    width: EDGE_SWIPE_WIDTH,
-    zIndex: 50,
-  },
-});

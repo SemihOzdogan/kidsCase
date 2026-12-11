@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   Keyboard,
@@ -9,7 +9,6 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import type { EventArg, NavigationAction } from '@react-navigation/native';
 import { Formik } from 'formik';
 import { useTranslation } from 'react-i18next';
 import {
@@ -27,6 +26,7 @@ import {
   ScreenHeader,
 } from '@/shared/components/ScreenHeader';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useKeyboardBottom } from '@/shared/hooks/useKeyboardBottom';
 import {
   COUNTRY_DIAL_CODES,
@@ -71,6 +71,19 @@ function formatTrGsmDisplay(digits: string): string {
   return `(${p1}) ${p2} ${p3} ${p4}`;
 }
 
+function DirtyProbe({
+  dirty,
+  onDirtyChange,
+}: {
+  dirty: boolean;
+  onDirtyChange: (dirty: boolean) => void;
+}) {
+  useEffect(() => {
+    onDirtyChange(dirty);
+  }, [dirty, onDirtyChange]);
+  return null;
+}
+
 export function AddChild({ navigation }: AddChildScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -90,10 +103,7 @@ export function AddChild({ navigation }: AddChildScreenProps) {
   const [result, setResult] = useState<
     CandidateChild | AddChildModal | null
   >(null);
-  const [discardOpen, setDiscardOpen] = useState(false);
-  const dirtyRef = useRef(false);
-  const allowLeaveRef = useRef(false);
-  const pendingLeaveActionRef = useRef<NavigationAction | null>(null);
+  const [formDirty, setFormDirty] = useState(false);
 
   const validationSchema = useMemo(
     () =>
@@ -138,38 +148,13 @@ export function AddChild({ navigation }: AddChildScreenProps) {
   const isSuccess = modal?.type === 'SUCCESS';
   const isRetryPrimary = modal?.primaryButtonText === t('addChild.errorPrimary');
   const actionsBusy = submitting || successLoading !== null;
-
-  useEffect(() => {
-    const unsubscribe = navigation.addListener(
-      'beforeRemove',
-      (e: EventArg<'beforeRemove', true, { action: NavigationAction }>) => {
-        if (allowLeaveRef.current || !dirtyRef.current || actionsBusy) {
-          return;
-        }
-        e.preventDefault();
-        pendingLeaveActionRef.current = e.data.action;
-        setDiscardOpen(true);
-      },
-    );
-    return unsubscribe;
-  }, [navigation, actionsBusy]);
-
-  function confirmDiscard() {
-    const action = pendingLeaveActionRef.current;
-    pendingLeaveActionRef.current = null;
-    setDiscardOpen(false);
-    allowLeaveRef.current = true;
-    if (action) {
-      navigation.dispatch(action);
-    } else {
-      navigation.goBack();
-    }
-  }
-
-  function cancelDiscard() {
-    pendingLeaveActionRef.current = null;
-    setDiscardOpen(false);
-  }
+  const {
+    discardOpen,
+    confirmDiscard,
+    cancelDiscard,
+    allowLeave,
+    edgeSwipeOverlay,
+  } = useDiscardGuard(formDirty && !actionsBusy, { headerOffset });
 
   async function verifyAndShowResult(values: AddChildFormValues) {
     const matched = await verifyFamilyMember({
@@ -215,15 +200,16 @@ export function AddChild({ navigation }: AddChildScreenProps) {
         await registerChild(result.id);
       }
       setResult(null);
-      allowLeaveRef.current = true;
-      if (destination === 'Home') {
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'Home' }],
-        });
-        return;
-      }
-      navigation.navigate('FamilyList');
+      allowLeave(() => {
+        if (destination === 'Home') {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Home' }],
+          });
+          return;
+        }
+        navigation.navigate('FamilyList');
+      });
     } finally {
       setSuccessLoading(null);
     }
@@ -280,7 +266,7 @@ export function AddChild({ navigation }: AddChildScreenProps) {
         const gsmDisplay = country.useTrMask
           ? formatTrGsmDisplay(values.gsm)
           : values.gsm;
-        dirtyRef.current =
+        const formHasChanges =
           values.gsm.length > 0 ||
           values.tckn.length > 0 ||
           country.id !== DEFAULT_COUNTRY.id;
@@ -316,6 +302,7 @@ export function AddChild({ navigation }: AddChildScreenProps) {
 
         return (
           <View style={styles.page}>
+            <DirtyProbe dirty={formHasChanges} onDirtyChange={setFormDirty} />
             <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
             <TouchableWithoutFeedback
               onPress={Keyboard.dismiss}
@@ -546,6 +533,8 @@ export function AddChild({ navigation }: AddChildScreenProps) {
               onSecondary={cancelDiscard}
               onRequestClose={cancelDiscard}
             />
+
+            {edgeSwipeOverlay}
           </View>
         );
       }}

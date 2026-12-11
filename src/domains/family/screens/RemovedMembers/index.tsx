@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StatusBar, View } from 'react-native';
-import type { EventArg, NavigationAction } from '@react-navigation/native';
+import { CommonActions } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import {
   SafeAreaView,
@@ -18,12 +18,15 @@ import {
   ScreenHeader,
 } from '@/shared/components/ScreenHeader';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
 import { getRemovedChildren, registerChildren } from '@/shared/services';
 import { selectChildrenRevision, useChildrenStore } from '@/shared/store';
 import { FamilyListSkeleton } from '@/domains/family/screens/FamilyList/FamilyListSkeleton';
 import { createStyles } from './styles';
 import type { RemovedMembersScreenProps } from './types';
+
+type RemovedChild = Awaited<ReturnType<typeof getRemovedChildren>>[number];
 
 export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
   const { t, i18n } = useTranslation();
@@ -34,30 +37,33 @@ export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
   const childrenRevision = useChildrenStore(selectChildrenRevision);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
-  const [discardOpen, setDiscardOpen] = useState(false);
-  const allowLeaveRef = useRef(false);
-  const pendingLeaveActionRef = useRef<NavigationAction | null>(null);
+  const [exiting, setExiting] = useState(false);
+  const frozenListRef = useRef<RemovedChild[] | null>(null);
   const { data, loading, error, reload } = useServiceQuery(
     () => getRemovedChildren(),
     [childrenRevision, i18n.language],
   );
 
-  const hasSelection = selectedIds.length > 0;
-
   useEffect(() => {
-    const unsubscribe = navigation.addListener(
-      'beforeRemove',
-      (e: EventArg<'beforeRemove', true, { action: NavigationAction }>) => {
-        if (allowLeaveRef.current || !hasSelection || submitting) {
-          return;
-        }
-        e.preventDefault();
-        pendingLeaveActionRef.current = e.data.action;
-        setDiscardOpen(true);
-      },
-    );
-    return unsubscribe;
-  }, [navigation, hasSelection, submitting]);
+    if (!data || submitting || exiting) {
+      return;
+    }
+    const available = new Set(data.map(item => item.id));
+    setSelectedIds(prev => {
+      const next = prev.filter(id => available.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [data, submitting, exiting]);
+
+  const hasSelection = selectedIds.length > 0;
+  const {
+    discardOpen,
+    confirmDiscard,
+    cancelDiscard,
+    edgeSwipeOverlay,
+  } = useDiscardGuard(hasSelection && !submitting && !exiting, {
+    headerOffset,
+  });
 
   function toggleSelected(id: string) {
     setSelectedIds(prev =>
@@ -65,36 +71,33 @@ export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
     );
   }
 
-  function confirmDiscard() {
-    const action = pendingLeaveActionRef.current;
-    pendingLeaveActionRef.current = null;
-    setDiscardOpen(false);
-    allowLeaveRef.current = true;
-    if (action) {
-      navigation.dispatch(action);
-    } else {
-      navigation.goBack();
-    }
-  }
-
-  function cancelDiscard() {
-    pendingLeaveActionRef.current = null;
-    setDiscardOpen(false);
-  }
-
   async function onConfirmAdd() {
-    if (selectedIds.length === 0 || submitting) {
+    if (selectedIds.length === 0 || submitting || exiting) {
       return;
     }
+    if (data) {
+      frozenListRef.current = data;
+    }
     setSubmitting(true);
+    let didExit = false;
     try {
       const registered = await registerChildren(selectedIds);
       if (registered.length > 0) {
-        allowLeaveRef.current = true;
-        navigation.navigate('FamilyList');
+        didExit = true;
+        setExiting(true);
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 1,
+            routes: [{ name: 'Home' }, { name: 'FamilyList' }],
+          }),
+        );
+        return;
       }
     } finally {
-      setSubmitting(false);
+      if (!didExit) {
+        setSubmitting(false);
+        frozenListRef.current = null;
+      }
     }
   }
 
@@ -120,6 +123,10 @@ export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
     );
   }
 
+  const listData =
+    (submitting || exiting) && frozenListRef.current
+      ? frozenListRef.current
+      : data;
   const selectedCount = selectedIds.length;
 
   return (
@@ -127,7 +134,7 @@ export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <FlatList
         style={styles.listView}
-        data={data}
+        data={listData}
         keyExtractor={item => item.id}
         extraData={selectedIds}
         contentContainerStyle={[styles.list, { paddingTop: headerOffset + 8 }]}
@@ -181,7 +188,7 @@ export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
               ? t('family.readdSelectedCount', { count: selectedCount })
               : t('family.readdSelected')
           }
-          disabled={selectedCount === 0 || data.length === 0}
+          disabled={selectedCount === 0 || listData.length === 0}
           loading={submitting}
           onPress={() => {
             onConfirmAdd();
@@ -200,6 +207,8 @@ export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
         onSecondary={cancelDiscard}
         onRequestClose={cancelDiscard}
       />
+
+      {edgeSwipeOverlay}
     </View>
   );
 }
