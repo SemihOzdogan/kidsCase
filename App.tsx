@@ -6,6 +6,7 @@ import { LoadingState } from '@/shared/components/LoadingState';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { RootNavigator } from '@/app/navigation/RootNavigator';
 import { hydrateStores } from '@/shared/store';
+import { AuthGate } from '@/auth';
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -53,7 +54,9 @@ export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <RootNavigator />
+        <AuthGate>
+          <RootNavigator />
+        </AuthGate>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

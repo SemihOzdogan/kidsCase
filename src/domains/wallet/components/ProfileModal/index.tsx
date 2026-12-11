@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Easing,
   Modal,
@@ -10,10 +11,12 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuthStore } from '@/auth';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useLocaleStore } from '@/shared/store';
 import { copyText } from '@/shared/utils/clipboard';
 import { Text } from '@/shared/components/AppText';
+import { Icon } from '@/shared/components/Icon';
 import { PrimaryButton } from '@/shared/components/PrimaryButton';
 import { createStyles } from './styles';
 import type { ProfileRow, ProfileModalProps } from './types';
@@ -43,6 +46,9 @@ export function ProfileModal({
   const isEnglish = language === 'en';
   const [presented, setPresented] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const signOut = useAuthStore(s => s.signOut);
+  const tenant = useAuthStore(s => s.session?.tenant ?? null);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragY = useRef(new Animated.Value(SHEET_OFFSCREEN)).current;
   const backdrop = useRef(new Animated.Value(0)).current;
@@ -222,10 +228,41 @@ export function ProfileModal({
         <Animated.View
           style={[styles.sheet, { transform: [{ translateY: dragY }] }]}
         >
-          <View style={styles.hero} {...panResponder.panHandlers}>
-            <View style={styles.handleHit}>
-              <View style={styles.handle} />
+          <View style={styles.hero}>
+            <View style={styles.heroChrome} {...panResponder.panHandlers}>
+              <View style={styles.handleHit}>
+                <View style={styles.handle} />
+              </View>
             </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('auth.signOut')}
+              accessibilityState={{ disabled: signingOut, busy: signingOut }}
+              disabled={signingOut}
+              hitSlop={6}
+              onPress={async () => {
+                setSigningOut(true);
+                try {
+                  await signOut();
+                  snapClosed();
+                } finally {
+                  setSigningOut(false);
+                }
+              }}
+              style={({ pressed }) => [
+                styles.signOutHero,
+                pressed && styles.signOutHeroPressed,
+                signingOut && styles.signOutHeroDisabled,
+              ]}
+            >
+              {signingOut ? (
+                <ActivityIndicator size="small" color="rgba(255,255,255,0.9)" />
+              ) : (
+                <Icon name="logout" size={18} color="rgba(255,255,255,0.92)" />
+              )}
+            </Pressable>
+
             <View style={styles.avatarRing} pointerEvents="none">
               <View style={styles.avatar}>
                 <Text style={styles.avatarInitials}>{initials}</Text>
@@ -234,6 +271,11 @@ export function ProfileModal({
             <Text style={styles.name} pointerEvents="none">
               {fullName}
             </Text>
+            {tenant ? (
+              <Text style={styles.tenantLabel} pointerEvents="none">
+                {tenant.displayName}
+              </Text>
+            ) : null}
             <View
               pointerEvents="none"
               style={[

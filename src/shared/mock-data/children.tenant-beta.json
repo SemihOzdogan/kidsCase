@@ -1,0 +1,93 @@
+{
+  "activeScenario": "WITH_CHILDREN",
+  "parentInfo": {
+    "parentId": "PRN-BETA-42",
+    "fullName": "Zeynep Kara",
+    "initials": "ZK",
+    "iban": "TR110006200099990001122334",
+    "hasActiveContract": true,
+    "maxAllowedChildren": 4,
+    "totalBalance": 128750.0,
+    "formattedTotalBalance": "128.750,00 TL",
+    "card": {
+      "cardId": "crd_parent_beta",
+      "maskedCardNumber": "5400 **** **** 7788",
+      "cardType": "PREPAID",
+      "cardStatus": "ACTIVE",
+      "dailyLimit": 20000.0
+    }
+  },
+  "registeredChildren": [
+    {
+      "id": "chd_b01",
+      "fullName": "Efe Kara",
+      "maskedIdentityNumber": "111*****222",
+      "identityNumber": "11122233344",
+      "gsm": "5559001122",
+      "birthDate": "2013-08-21",
+      "age": 12,
+      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=EfeKara",
+      "status": "ACTIVE",
+      "addedAt": "2026-01-12T08:00:00Z",
+      "account": {
+        "accountNumber": "2099-1002003",
+        "iban": "TR550006200209900001002003",
+        "branchName": "Beşiktaş Şubesi",
+        "currency": "TRY",
+        "balance": 3120.5,
+        "formattedBalance": "3.120,50 TL",
+        "availableBalance": 3000.5,
+        "blockedAmount": 120.0,
+        "card": {
+          "cardId": "crd_b01",
+          "maskedCardNumber": "5400 **** **** 4411",
+          "cardType": "PREPAID_YOUTH",
+          "cardStatus": "ACTIVE",
+          "dailyLimit": 1200.0
+        }
+      }
+    },
+    {
+      "id": "chd_b02",
+      "fullName": "Duru Kara",
+      "maskedIdentityNumber": "333*****444",
+      "identityNumber": "33344455566",
+      "gsm": "5559003344",
+      "birthDate": "2016-02-02",
+      "age": 10,
+      "avatarUrl": null,
+      "status": "ACTIVE",
+      "addedAt": "2026-02-01T10:00:00Z",
+      "account": {
+        "accountNumber": "2099-1002004",
+        "iban": "TR550006200209900001002004",
+        "branchName": "Beşiktaş Şubesi",
+        "currency": "TRY",
+        "balance": 890.0,
+        "formattedBalance": "890,00 TL",
+        "availableBalance": 890.0,
+        "blockedAmount": 0.0,
+        "card": {
+          "cardId": "crd_b02",
+          "maskedCardNumber": "5400 **** **** 5522",
+          "cardType": "PREPAID_YOUTH",
+          "cardStatus": "ACTIVE",
+          "dailyLimit": 800.0
+        }
+      }
+    }
+  ],
+  "availableToAddChildren": [
+    {
+      "id": "chd_b03",
+      "fullName": "Mira Kara",
+      "maskedIdentityNumber": "555*****666",
+      "identityNumber": "55566677788",
+      "gsm": "5559005566",
+      "birthDate": "2015-07-09",
+      "age": 11,
+      "avatarUrl": "https://api.dicebear.com/7.x/adventurer/png?seed=MiraKara",
+      "verificationScenario": "SUCCESS"
+    }
+  ]
+}

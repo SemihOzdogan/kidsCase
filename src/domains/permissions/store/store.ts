@@ -6,12 +6,14 @@ import type {
 } from '@/shared/services/types';
 import { formatMoneyInput } from '@/shared/utils/money';
 import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
+import { sessionAsyncStorage } from '@/auth/sessionAsyncStorage';
 import type {
   PermissionUpdatePayload,
   PermissionsStore,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/permissions.db.v12';
+/** Logical key — physically prefixed with the logged-in tenant via sessionAsyncStorage. */
+const STORAGE_KEY = 'permissions.db.v12';
 const SCHEMA_VERSION = 12;
 
 type PermissionNode = {
@@ -351,6 +353,7 @@ export const usePermissionsStore = createPersistedAppStore<
   }),
   {
     name: STORAGE_KEY,
+    storage: sessionAsyncStorage,
     version: SCHEMA_VERSION,
     partialize: state => ({ data: state.data }),
     merge: (persisted, current) => {

@@ -1,0 +1,25 @@
+{
+  "notifications": [
+    {
+      "id": "ntf_beta_01",
+      "title": "[Beta] Aile üyesi eklendi",
+      "body": "Efe Kara aile üyesi olarak eklendi.",
+      "createdAt": "2026-03-10T09:12:00Z",
+      "read": false
+    },
+    {
+      "id": "ntf_beta_02",
+      "title": "[Beta] Limit güncellendi",
+      "body": "Duru Kara için günlük limit güncellendi.",
+      "createdAt": "2026-03-09T14:05:00Z",
+      "read": false
+    },
+    {
+      "id": "ntf_beta_03",
+      "title": "[Beta] Yeni bildirim",
+      "body": "Tenant Beta hesabında bekleyen bir onay var.",
+      "createdAt": "2026-03-08T11:22:00Z",
+      "read": true
+    }
+  ]
+}

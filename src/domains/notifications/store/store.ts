@@ -1,5 +1,6 @@
+import { sessionAsyncStorage } from '@/auth/sessionAsyncStorage';
 import { formatDateTime } from '@/domains/transactions/lib/transactions';
-import notificationsSeed from '@/shared/mock-data/notifications.json';
+import { getNotificationsMock } from '@/shared/mock-data/resolveTenantMocks';
 import type { NotificationItem } from '@/shared/services/types';
 import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type {
@@ -8,7 +9,8 @@ import type {
   NotificationsStore,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/notifications.db.v2';
+/** Logical key — physically prefixed with the logged-in tenant via sessionAsyncStorage. */
+const STORAGE_KEY = 'notifications.db.v2';
 const SCHEMA_VERSION = 2;
 
 function clone<T>(value: T): T {
@@ -17,9 +19,7 @@ function clone<T>(value: T): T {
 
 function seedDocument(): NotificationsDocument {
   return {
-    notifications: clone(
-      notificationsSeed.notifications as NotificationItem[],
-    ),
+    notifications: clone(getNotificationsMock()),
   };
 }
 
@@ -124,6 +124,7 @@ export const useNotificationsStore = createPersistedAppStore<
   }),
   {
     name: STORAGE_KEY,
+    storage: sessionAsyncStorage,
     version: SCHEMA_VERSION,
     partialize: state => ({ data: state.data }),
     merge: (persisted, current) => {

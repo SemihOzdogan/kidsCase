@@ -32,6 +32,10 @@ export function createStyles(colors: ColorTokens) {
       paddingTop: 4,
       paddingBottom: 28,
       paddingHorizontal: 20,
+      position: 'relative',
+    },
+    heroChrome: {
+      alignSelf: 'stretch',
     },
     handleHit: {
       alignSelf: 'stretch',
@@ -45,6 +49,26 @@ export function createStyles(colors: ColorTokens) {
       height: 5,
       borderRadius: 3,
       backgroundColor: 'rgba(255,255,255,0.35)',
+    },
+    signOutHero: {
+      position: 'absolute',
+      top: 14,
+      right: 14,
+      zIndex: 2,
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: 'rgba(255,255,255,0.12)',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: 'rgba(255,255,255,0.22)',
+    },
+    signOutHeroPressed: {
+      backgroundColor: 'rgba(255,255,255,0.22)',
+    },
+    signOutHeroDisabled: {
+      opacity: 0.55,
     },
     avatarRing: {
       width: 76,
@@ -74,6 +98,13 @@ export function createStyles(colors: ColorTokens) {
       color: colors.onInk,
       fontSize: 20,
       fontWeight: '800',
+      textAlign: 'center',
+    },
+    tenantLabel: {
+      marginTop: 4,
+      color: 'rgba(255,255,255,0.72)',
+      fontSize: 13,
+      fontWeight: '600',
       textAlign: 'center',
     },
     badge: {

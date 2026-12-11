@@ -14,4 +14,6 @@ export interface TransactionsStore {
     title: string;
     decision: ParentActionDecision;
   } | null;
+  /** Re-seed mock transactions — used on tenant switch. */
+  resetTransactionsState: () => Promise<void>;
 }

@@ -17,7 +17,9 @@ import {
   usePermissionsStore,
   useTransactionsStore,
 } from '@/shared/store';
-import { toAppError } from './errors';
+import { buildSessionHeaders } from '@/auth/headers';
+import { useAuthStore } from '@/auth/store/store';
+import { AppError, toAppError } from './errors';
 
 const DELAY_MS = 500;
 
@@ -97,6 +99,39 @@ export const apiClient = axios.create({
   baseURL: 'mock://kidsCase',
   adapter: mockAdapter,
   timeout: 10_000,
+});
+
+apiClient.interceptors.request.use(config => {
+  const rawUrl = config.url ?? '';
+  const path = rawUrl.startsWith('http')
+    ? (() => {
+        try {
+          return new URL(rawUrl).pathname;
+        } catch {
+          return rawUrl;
+        }
+      })()
+    : rawUrl.startsWith('/')
+      ? rawUrl
+      : `/${rawUrl}`;
+  const isAuthRoute = path === '/auth' || path.startsWith('/auth/');
+
+  const session = useAuthStore.getState().getSession();
+  if (!isAuthRoute && !session) {
+    return Promise.reject(
+      new AppError(
+        'Authentication required for this request.',
+        'UNAUTHORIZED',
+      ),
+    );
+  }
+
+  const sessionHeaders = buildSessionHeaders(session);
+  for (const [key, value] of Object.entries(sessionHeaders)) {
+    config.headers.set(key, value);
+  }
+
+  return config;
 });
 
 apiClient.interceptors.response.use(

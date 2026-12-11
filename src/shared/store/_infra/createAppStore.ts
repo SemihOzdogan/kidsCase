@@ -3,6 +3,7 @@ import {
   devtools,
   persist,
   type PersistOptions,
+  type PersistStorage,
 } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { appAsyncStorage } from './asyncStorage';
@@ -29,6 +30,11 @@ type PersistedOptions<T, U> = Omit<
 > & {
   /** AsyncStorage key — keep stable across releases. */
   name: string;
+  /**
+   * Persist backend. Defaults to app-global storage.
+   * Pass sessionAsyncStorage for login-scoped tenant data.
+   */
+  storage?: PersistStorage<U> | PersistStorage<unknown>;
 };
 
 export function createPersistedAppStore<T, U = T>(
@@ -36,13 +42,14 @@ export function createPersistedAppStore<T, U = T>(
   initializer: ImmerCreator<T>,
   persistOptions: PersistedOptions<T, U>,
 ) {
+  const { storage, name: persistName, ...rest } = persistOptions;
   return create<T>()(
     devtools(
       persist(immer(initializer), {
-        storage: appAsyncStorage,
         skipHydration: true,
-        ...persistOptions,
-        name: persistOptions.name,
+        ...rest,
+        name: persistName,
+        storage: (storage ?? appAsyncStorage) as PersistStorage<U>,
       }),
       {
         name,

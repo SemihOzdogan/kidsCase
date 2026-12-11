@@ -1,9 +1,11 @@
-import transactionsSeed from '@/shared/mock-data/transactions.json';
+import { sessionAsyncStorage } from '@/auth/sessionAsyncStorage';
+import { getTransactionsMock } from '@/shared/mock-data/resolveTenantMocks';
 import type { TransactionsData } from '@/shared/services/types';
 import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type { ParentActionDecision, TransactionsStore } from './types';
 
-const STORAGE_KEY = '@kidsCase/transactions.db.v2';
+/** Logical key — physically prefixed with the logged-in tenant via sessionAsyncStorage. */
+const STORAGE_KEY = 'transactions.db.v2';
 const SCHEMA_VERSION = 2;
 
 type TxItem = {
@@ -61,7 +63,7 @@ export const useTransactionsStore = createPersistedAppStore<
 >(
   'transactions',
   (set, get) => ({
-    data: clone(transactionsSeed) as TransactionsData,
+    data: getTransactionsMock(),
     revision: 0,
 
     getTransactionsData: () => clone(get().data),
@@ -126,9 +128,17 @@ export const useTransactionsStore = createPersistedAppStore<
 
       return resolved;
     },
+
+    resetTransactionsState: async () => {
+      set(state => {
+        state.data = getTransactionsMock();
+        state.revision += 1;
+      });
+    },
   }),
   {
     name: STORAGE_KEY,
+    storage: sessionAsyncStorage,
     version: SCHEMA_VERSION,
     partialize: state => ({ data: state.data, revision: state.revision }),
     merge: (persisted, current) => {

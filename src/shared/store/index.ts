@@ -47,3 +47,16 @@ export type { ThemeStore } from './theme/types';
 export { useLocaleStore } from './locale/store';
 export { selectLanguage } from './locale/selectors';
 export type { LocaleStore } from './locale/types';
+
+
+
+export {
+  useAuthStore,
+  selectAuthReady,
+  selectAuthSession,
+  selectAuthStatus,
+  selectAuthTenant,
+  selectAuthUser,
+  selectIsSignedIn,
+} from '@/auth';
+export type { AuthStore, AuthUser, AuthSession, TenantContext } from '@/auth';

@@ -1,4 +1,5 @@
-import childrenMock from '@/shared/mock-data/children.json';
+import { sessionAsyncStorage } from '@/auth/sessionAsyncStorage';
+import { getChildrenMock } from '@/shared/mock-data/resolveTenantMocks';
 import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type {
   CandidateChild,
@@ -8,7 +9,8 @@ import type {
   RegisteredChild,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/children.db.v3';
+/** Logical key — physically prefixed with the logged-in tenant via sessionAsyncStorage. */
+const STORAGE_KEY = 'children.db.v3';
 const SCHEMA_VERSION = 1;
 
 function clone<T>(value: T): T {
@@ -71,9 +73,7 @@ function buildClosedMember(child: RegisteredChild): RegisteredChild {
   };
 }
 
-function toReaddCandidate(
-  child: (typeof childrenMock.registeredChildren)[number],
-): CandidateChild {
+function toReaddCandidate(child: RegisteredChild): CandidateChild {
   return {
     id: child.id,
     fullName: child.fullName,
@@ -103,7 +103,7 @@ function buildChildrenData(state: {
   memberOverrides: Record<string, RegisteredChild>;
   removedChildIds: string[];
 }): ChildrenData {
-  const base = clone(childrenMock);
+  const base = getChildrenMock();
   const removed = new Set(state.removedChildIds);
 
   const registeredChildren = dedupeById([
@@ -145,7 +145,7 @@ function buildChildrenData(state: {
 }
 
 const initialSeedFromJson =
-  (childrenMock.activeScenario as FamilyScenario) === 'WITH_CHILDREN';
+  (getChildrenMock().activeScenario as FamilyScenario) === 'WITH_CHILDREN';
 
 type ChildrenPersisted = Pick<
   ChildrenStore,
@@ -247,7 +247,7 @@ export const useChildrenStore = createPersistedAppStore<
 
     registerChild: candidateId => {
       const wasRemoved = get().removedChildIds.includes(candidateId);
-      const seedChild = childrenMock.registeredChildren.find(
+      const seedChild = getChildrenMock().registeredChildren.find(
         child => child.id === candidateId,
       );
 
@@ -371,6 +371,7 @@ export const useChildrenStore = createPersistedAppStore<
   }),
   {
     name: STORAGE_KEY,
+    storage: sessionAsyncStorage,
     version: SCHEMA_VERSION,
     partialize: state => ({
       scenarioOverride: state.scenarioOverride,
