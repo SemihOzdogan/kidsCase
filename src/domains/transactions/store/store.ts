@@ -4,7 +4,8 @@ import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type { ParentActionDecision, TransactionsStore } from './types';
 
 const STORAGE_KEY = '@kidsCase/transactions.db.v2';
-const SCHEMA_VERSION = 6;
+/** Bump to re-seed from transactions.json (restores default pending approvals). */
+const SCHEMA_VERSION = 7;
 
 type TxItem = {
   id: string;

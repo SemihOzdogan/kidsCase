@@ -79,7 +79,7 @@ export function PendingApprovals({ navigation }: PendingApprovalsScreenProps) {
           renderItem={({ item }) => (
             <TransactionRow
               category={item.childName}
-              title={item.approvalNote || item.title}
+              title={item.title}
               date={
                 item.formattedDateTime ||
                 formatDateTime(item.day, item.time)
