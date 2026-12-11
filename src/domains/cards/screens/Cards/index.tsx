@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatBalance } from '@/domains/transactions/lib/transactions';
+import { getBrandCopy } from '@/shared/brand';
 import { Text } from '@/shared/components/AppText';
 import { Avatar } from '@/shared/components/Avatar';
 import { BottomNav } from '@/shared/components/BottomNav';
@@ -16,6 +17,7 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useRefreshOnFocus } from '@/shared/hooks/useRefreshOnFocus';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
+import { getAppLanguage } from '@/shared/i18n';
 import { navigateToTab } from '@/app/navigation/navigateToTab';
 import { getParentInfo, getRegisteredChildren } from '@/shared/services';
 import type { ParentInfo, RegisteredChild } from '@/shared/services';
@@ -53,7 +55,7 @@ function buildParentCard(
   return {
     id: card.cardId,
     fullName: parent.fullName,
-    brand: 'Kliq',
+    brand: getBrandCopy(getAppLanguage()).brandName,
     isMember: Boolean(parent.hasActiveContract),
     maskedCardNumber: card.maskedCardNumber,
     cardStatus: card.cardStatus,
@@ -74,7 +76,7 @@ function buildChildCard(
     id: child.id,
     fullName: child.fullName,
     avatarUrl: child.avatarUrl,
-    brand: 'Kliq Kids',
+    brand: getBrandCopy(getAppLanguage()).kidsName,
     isMember: child.status === 'ACTIVE',
     maskedCardNumber: card.maskedCardNumber,
     cardStatus: card.cardStatus,

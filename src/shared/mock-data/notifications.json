@@ -227,7 +227,7 @@
     {
       "id": "ntf_seed_33",
       "title": "Kampanya",
-      "body": "Kliq Kids’te yeni ödüller seni bekliyor.",
+      "body": "Çocuk hesabında yeni ödüller seni bekliyor.",
       "createdAt": "2026-02-21T09:00:00Z",
       "read": true
     },
@@ -241,7 +241,7 @@
     {
       "id": "ntf_seed_35",
       "title": "Hoş geldin",
-      "body": "Kliq Ailem bildirimlerine hoş geldin.",
+      "body": "Aile bildirimlerine hoş geldin.",
       "createdAt": "2026-02-19T10:00:00Z",
       "read": true
     }

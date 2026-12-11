@@ -3,7 +3,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "@brand": ["brands/kliq"],
+      "@brand/*": ["brands/kliq/*"]
     },
     "ignoreDeprecations": "6.0"
   },

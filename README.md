@@ -1,97 +1,361 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# kidsCase
 
-# Getting Started
+React Native (**0.88**) white-label aile / çocuk cüzdan uygulaması. Tek kod tabanından birden fazla marka (ör. **kliq**, **acme**) üretilir.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+| | |
+|---|---|
+| Marka kaynakları | `brands/<slug>/` |
+| Native overlay | `brands/<slug>/native/` → `brand:sync` / `brand:use` ile platforma kopyalanır |
+| Aktif marka | `.brand` + `src/shared/brand/activeBrand.json` |
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## 1. Gereksinimler
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+| Araç | Not |
+|------|-----|
+| Node.js | `>= 22.11` |
+| npm | Node ile birlikte |
+| Android | Android Studio, SDK, emülatör veya cihaz ([RN environment setup](https://reactnative.dev/docs/set-up-your-environment)) |
+| iOS (yalnızca macOS) | Xcode, CocoaPods, Simulator veya cihaz |
+| Ruby / Bundler | iOS Pod’ları için (`bundle install`) |
+
+---
+
+## 2. Kurulum
+
+Repo kökünde:
 
 ```sh
-# Using npm
+# 1) Bağımlılıklar
+npm install
+
+# 2) iOS native bağımlılıklar (macOS)
+cd ios
+bundle install
+bundle exec pod install
+cd ..
+```
+
+> `pod install`’ı `ios/` klasöründen çalıştırın. Android için ayrı bir “pod” adımı yoktur; Gradle ilk build’de çözer.
+
+Kurulum sonrası varsayılan / son kullanılan marka `.brand` dosyasındadır. İlk kez açıkça seçmek için:
+
+```sh
+npm run brand:use -- kliq
+# veya
+npm run brand:use -- acme
+```
+
+---
+
+## 3. Çalıştırma
+
+Her zaman **iki süreç** gerekir: Metro (JS bundler) + native run.
+
+### 3.1 Metro’yu başlat
+
+```sh
+npm start
+```
+
+Marka değiştirdikten sonra cache’li tema/metin kalmasın diye:
+
+```sh
+npm start -- --reset-cache
+```
+
+Metro açık kalsın; native komutları **ayrı bir terminalde** çalıştırın.
+
+### 3.2 Markaya göre çalıştır (önerilen)
+
+Bu script’ler sırasıyla `brand:use` → native sync → uygulamayı açar.
+
+| Komut | Ne yapar |
+|-------|----------|
+| `npm run android:kliq` | kliq flavor (`kliqDebug`), `com.kliq.kidsCase` |
+| `npm run android:acme` | acme flavor (`acmeDebug`), `com.acme.kidsCase` |
+| `npm run ios:kliq` | scheme `kidsCase-kliq` (uninstall + DerivedData temizliği dahil) |
+| `npm run ios:acme` | scheme `kidsCase-acme` (aynı temizlik) |
+
+Örnek:
+
+```sh
+# Terminal A
 npm start
 
-# OR using Yarn
-yarn start
+# Terminal B — Android
+npm run android:acme
+
+# veya Terminal B — iOS
+npm run ios:acme
 ```
 
-## Step 2: Build and run your app
+### 3.3 Aktif marka ile çalıştır
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+Önce markayı sabitleyip sonra generic script:
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+npm run brand:use -- acme
+npm run android    # son / .brand markası
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### 3.4 Xcode ile (iOS)
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+1. `ios/kidsCase.xcworkspace` açın (`.xcodeproj` değil).
+2. Scheme seçin: `kidsCase-kliq` veya `kidsCase-acme`.
+3. Simulator / cihaz seçip Run.
 
-## Step 3: Modify your app
+Bundle id ve display name `ios/Config/Active.xcconfig` üzerinden gelir (`brand:use` sonrası güncellenir).
 
-Now that you have successfully run the app, let's make changes!
+### 3.5 Android APK / assemble
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```sh
+npm run android:build -- kliq Debug
+npm run android:build -- acme Debug
+npm run android:build -- acme Release
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### 3.6 Çalıştırma notları
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+- **Splash / icon** native taraftan gelir; **tema / metin** JS (`activeBrand.json`) üzerinden gelir.
+- Marka değişince Metro’yu `--reset-cache` ile yeniden başlatın.
+- iOS’ta her markanın kendi splash asset’i vardır: `SplashImage_kliq` / `SplashImage_acme` (paylaşılan launch görseli yok).
+- `npm run ios:<slug>` önceki kurulumu siler ve DerivedData / launch snapshot temizler — yanlış splash cache’ini önlemek için bilerek böyledir.
+- `kliq` ve `acme` farklı `applicationId` / bundle id kullanır; aynı cihazda yan yana durabilir.
 
-## Congratulations! :tada:
+---
 
-You've successfully run and modified your React Native App. :partying_face:
+## 4. Marka yönetimi
 
-### Now what?
+### Mevcut markalar
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+| Marka | App adı | Android / iOS id | Tema |
+|-------|---------|------------------|------|
+| `kliq` | kidsCase | `com.kliq.kidsCase` | yeşil / mint |
+| `acme` | Acme Kids | `com.acme.kidsCase` | turuncu (örnek tenant) |
 
-# Troubleshooting
+### Aktif markayı değiştirme
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+```sh
+npm run brand:use -- kliq
+npm run brand:use -- acme
+```
 
-# Learn More
+`brand:use` şunları yapar:
 
-To learn more about React Native, take a look at the following resources:
+1. JS: `ACTIVE_BRAND_SLUG` + `activeBrand.json`
+2. `.brand` işaretçisi
+3. Android flavor `res` + iOS asset / LaunchImages / `Active.xcconfig` sync
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Sadece native dosyaları yeniden sync (slug değişmeden):
+
+```sh
+npm run brand:sync
+```
+
+### npm script özeti
+
+| Script | Açıklama |
+|--------|---------|
+| `npm start` | Metro bundler |
+| `npm run android` / `ios` | Aktif (`.brand`) marka |
+| `npm run android:kliq` / `android:acme` | Marka seç + Android çalıştır |
+| `npm run ios:kliq` / `ios:acme` | Marka seç + iOS çalıştır |
+| `npm run brand:use -- <slug>` | Aktif marka + native sync |
+| `npm run brand:sync` | Native sync |
+| `npm run brand:scaffold -- <slug>` | Yeni marka otomasyonu — teknik iskelet kurar (aşağıda §6) |
+| `npm run android:build -- <slug> <Debug\|Release>` | Gradle assemble |
+| `npm test` | Jest |
+| `npm run lint` | ESLint |
+
+---
+
+## 5. White-label teslim modeli
+
+Bu ürün **kaynak kod satışı değildir**. Tek kod tabanı bizde kalır; müşteriye markalı uygulama (store build) ve işletme hizmeti sunulur. Müşteriye özel her şey `brands/<slug>/` altında config + asset olarak tutulur.
+
+| Taraf | Sorumluluk |
+|-------|------------|
+| **Müşteri** | Marka kiti (aşağıdaki checklist), store hesabı veya yayın onayı, API / ortam bilgisi |
+| **Biz** | Brand pack entegrasyonu, build, TestFlight / Play internal → production, güncelleme ve bakım |
+
+### Müşteriden talep edilenler (Brand Intake)
+
+Eksiksiz paket gelmeden yeni tenant açılmaz. Tüm dosyaları tek klasörde (ör. `BrandKit-<Firma>/`) toplayın.
+
+#### 1. Kimlik ve metin
+
+| Alan | Örnek / not |
+|------|-------------|
+| Uygulama adı (TR + EN) | Store ve cihaz üzerinde görünen ad |
+| Kısa slogan / store özeti | 1–2 cümle |
+| Yasal unvan | Copyright / listing |
+| Destek e-posta, web, privacy policy URL | Store zorunlu alanlar |
+| Dil seti | En az `tr` / `en` marka metinleri (`brandName`, `kidsName`, …) |
+
+#### 2. Teknik kimlik
+
+| Alan | Örnek / not |
+|------|-------------|
+| Android `applicationId` | `com.firma.kids` — benzersiz olmalı |
+| iOS bundle id | `com.firma.kids` — Apple Developer’da kayıtlı |
+| Yayın modeli | Müşteri kendi Apple / Google hesabı **veya** bizim managed publish |
+
+#### 3. Görseller
+
+| Asset | Spesifikasyon |
+|-------|----------------|
+| Logo | PNG veya SVG, şeffaf zemin tercih |
+| App icon | **1024×1024** PNG (yuvarlak maske uygulama; güvenli alan içinde logo) |
+| Splash | Full-bleed dikey PNG; mümkünse `@1x` / `@2x` / `@3x` (ör. 375×812, 750×1624, 1125×2436). Düz renk yetmez — logo + artwork görünür olmalı |
+| Store görselleri | (Opsiyonel) ekran görüntüleri, feature graphic |
+
+#### 4. Marka / UI
+
+| Alan | Not |
+|------|-----|
+| Ana renkler | Primary, accent, splash letterbox (hex) |
+| Font | Özel font varsa dosya + **lisans** |
+| Özellik bayrakları | Örn. kartlar / aile / makbuz (`features`) |
+
+#### 5. Backend ve ortam
+
+| Alan | Not |
+|------|-----|
+| Production API base URL | `brand.json` → `apiBaseUrl` |
+| Test / staging URL | Varsa |
+| Client id / API key | Güvenli kanal; chat veya e-posta eki değil |
+| Hosting | API müşteride **veya** bizde (sözleşmede netleştirilir) |
+
+#### 6. Store ve operasyon
+
+| Alan | Not |
+|------|-----|
+| Store kısa + uzun açıklama | TR / EN |
+| Anahtar kelimeler | App Store |
+| İçerik / yaş rating cevapları | Play / App Store anketleri |
+| Yetkili onaylayan kişi | Tek muhatap |
+| Hedef yayın tarihi | |
+| Test kullanıcıları | E-posta / cihaz (TestFlight, internal track) |
+
+### Bizim teslimatımız (müşteriye)
+
+Kaynak kod ve private key’ler **verilmez**. Teslim edilenler:
+
+1. Test build (TestFlight ve/veya Play internal testing)
+2. Production store listing (anlaşılan hesap üzerinden)
+3. Markaya özel uygulama kimliği (ayrı bundle / `applicationId`)
+4. Kararlaştırılan SLA kapsamında güncelleme ve destek
+
+Örnek brand pack (bizim tarafta): `brands/<slug>/` — şablon: `brands/_template/`.
+
+---
+
+## 6. Yeni marka ekleme (geliştirici)
+
+### Otomasyon ne işe yarar? (`brand:scaffold`)
+
+Yeni bir müşteri / marka geldiğinde teknik kurulumu **tek komuta** indirir.  
+Elle 6–7 dosyaya dokunmak yerine iskeleti script üretir; sen Brand Intake’teki görsel ve metinleri doldurursun.
+
+| | |
+|---|---|
+| **Amaç** | Yeni tenant ekleme süresini ve unutulan flavor/scheme hatalarını azaltmak |
+| **Yapar** | Klasör, registry, Android flavor, iOS scheme, npm script, Xcode splash/launch kayıtları, ilk `brand:use` sync |
+| **Yapmaz** | Gerçek logo / splash / renk / API / store metinleri — bunlar müşteri Brand Intake’ten gelir |
+| **Placeholder** | Icon/splash yoksa geçici olarak **kliq** kopyalanır; yayın öncesi mutlaka değiştir |
+
+```sh
+npm run brand:scaffold -- <slug>
+# örn.
+npm run brand:scaffold -- nordic --bundle-id com.nordic.kids --name "Nordic Kids"
+```
+
+Komutun adım adım yaptığı işler:
+
+1. `brands/_template` → `brands/<slug>/` kopyalar; `brand.json` + `ios.xcconfig` slug/bundle/name ile doldurulur  
+2. `src/shared/brand/resolveBrand.ts` registry’ye import ekler  
+3. `android/app/build.gradle` — `productFlavors` + `debuggableVariants`  
+4. iOS scheme: `kidsCase-<slug>.xcscheme`  
+5. `package.json` — `android:<slug>` / `ios:<slug>`  
+6. Eksikse native icon/splash için kliq placeholder  
+7. `brand:use` çalıştırır (native sync)  
+8. Xcode `project.pbxproj` — `LaunchScreen_<slug>` + `LaunchImages` PNG kayıtları  
+
+Sonra:
+
+```sh
+# 1) brands/<slug>/ altında Brand Intake’i uygula (logo, splash, tema, API, copy)
+npm run brand:use -- <slug>
+npm start -- --reset-cache
+npm run ios:<slug>       # veya android:<slug>
+```
+
+### Elle (scaffold kullanmadan)
+
+1. `cp -R brands/_template brands/<slug>` ve dosyaları doldur  
+2. `resolveBrand.ts` registry  
+3. `android/app/build.gradle` flavor + `debuggableVariants`  
+4. iOS scheme `kidsCase-<slug>`  
+5. `package.json` script’leri  
+6. `npm run brand:use -- <slug>`
+
+---
+
+## 7. Proje yapısı
+
+Kaynak / üretilen ayrımı: [`brands/README.md`](brands/README.md).
+
+```
+brands/                 # SOURCE OF TRUTH (edit here)
+  kliq/  acme/  _template/
+src/
+  domains/              # markadan bağımsız özellikler
+  shared/brand/         # getBrand, activeSlug, hideNativeSplash
+android/app/src/
+  main/                 # ortak native
+  kliq/  acme/          # GENERATED flavor overlay (brand:sync)
+ios/
+  Config/Active.xcconfig          # GENERATED
+  kidsCase/LaunchImages/          # GENERATED loose splash PNGs
+  kidsCase/LaunchScreen_*.storyboard  # GENERATED
+scripts/
+  set-brand.js  sync-brand-native.js  run-brand.js
+```
+
+---
+
+## 8. Splash sözleşmesi
+
+Splash **düz marka rengi değildir** — logo + artwork görünmeli.
+
+1. **LaunchScreen** → `SplashImage_<slug>` (loose PNG: `ios/kidsCase/LaunchImages/`)
+2. **Native overlay** → aynı görsel (JS hydrate olana kadar)
+3. **`hideNativeSplash()`** → ilk gerçek ekran boyanınca kalkar
+
+iOS LaunchScreen asset catalog’dan görsel çekemeyince sadece zemin rengi kalır; bu yüzden splash PNG’leri catalog dışında da bundle’a konur.
+
+---
+
+## 9. Notlar
+
+- **kliq** storage prefix’i `kidsCase` olarak kaldı; mevcut cihaz verisi silinmez.
+- **acme** ayrı storage (`acmeKids`) kullanır.
+- API şu an mock (`mock://…`); canlı URL `brands/<slug>/brand.json` → `apiBaseUrl`.
+
+---
+
+## 10. Troubleshooting
+
+Genel RN: [React Native Troubleshooting](https://reactnative.dev/docs/troubleshooting).
+
+| Belirti | Ne yap |
+|---------|--------|
+| Yanlış app adı / renk / tema | `npm run brand:use -- <slug>` + `npm start -- --reset-cache` |
+| Android flavor yok | `productFlavors` ve `debuggableVariants` |
+| iOS bundle id yanlış | `ios/Config/Active.xcconfig` → doğru `brands/<slug>/ios.xcconfig` |
+| iOS boş yeşil/turuncu veya eski marka splash | `npm run ios:<slug>` (uninstall + DerivedData + snapshot temizliği) |
+| Pod / native build hatası | `cd ios && bundle exec pod install` |
+| Metro eski bundle | `npm start -- --reset-cache` |

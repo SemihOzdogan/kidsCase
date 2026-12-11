@@ -63,6 +63,15 @@ yarn-error.log
 # Temporary files created by Metro to check the health of the file watcher
 .metro-health-check*
 
+# Active white-label brand marker (written by npm run brand:use)
+.brand
+
+# Local scratch (splash debug frames, actool output, etc.)
+.tmp/
+
+# Local image generation scratch under brands
+brands/**/.generated/
+
 # testing
 /coverage
 

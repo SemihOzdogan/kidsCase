@@ -1,0 +1,33 @@
+{
+  "slug": "acme",
+  "displayName": "Acme Kids",
+  "legalName": "Acme",
+  "bundleId": {
+    "android": "com.acme.kidsCase",
+    "ios": "com.acme.kidsCase"
+  },
+  "storagePrefix": "acmeKids",
+  "apiBaseUrl": "mock://acmeKids",
+  "receiptFilePrefix": "acme-receipt",
+  "features": {
+    "cards": true,
+    "family": true,
+    "receipts": true
+  },
+  "copy": {
+    "en": {
+      "brandName": "Acme",
+      "kidsName": "Acme Kids",
+      "familyName": "Acme Family",
+      "idLabel": "Acme ID",
+      "cardPermissions": "Acme Card Permissions"
+    },
+    "tr": {
+      "brandName": "Acme",
+      "kidsName": "Acme Kids",
+      "familyName": "Acme Ailem",
+      "idLabel": "Acme ID",
+      "cardPermissions": "Acme Kart Kullanım İşlem Yetkileri"
+    }
+  }
+}

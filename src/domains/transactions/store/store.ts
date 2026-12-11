@@ -1,9 +1,10 @@
+import { storageKey } from '@/shared/brand';
 import transactionsSeed from '@/shared/mock-data/transactions.json';
 import type { TransactionsData } from '@/shared/services/types';
 import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type { ParentActionDecision, TransactionsStore } from './types';
 
-const STORAGE_KEY = '@kidsCase/transactions.db.v2';
+const STORAGE_KEY = storageKey('transactions.db.v2');
 const SCHEMA_VERSION = 2;
 
 type TxItem = {

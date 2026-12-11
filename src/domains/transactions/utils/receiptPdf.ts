@@ -1,5 +1,6 @@
 import { generatePDF } from 'react-native-html-to-pdf';
 import Share from 'react-native-share';
+import { getBrand } from '@/shared/brand';
 import i18n, { getAppLanguage } from '@/shared/i18n';
 import { formatMoneyAmount } from '@/shared/i18n/format';
 import type { NormalizedTransaction } from '@/shared/services/types';
@@ -15,7 +16,7 @@ function escapeHtml(value: string) {
 
 function receiptFileName(transactionId: string) {
   const safeId = transactionId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return `kliq-dekont-${safeId}`;
+  return `${getBrand().receiptFilePrefix}-${safeId}`;
 }
 
 export function buildReceiptHtml(item: NormalizedTransaction) {
@@ -65,7 +66,7 @@ export function buildReceiptHtml(item: NormalizedTransaction) {
       padding-bottom: 14px;
       border-bottom: 2px solid #05D989;
     }
-    .brand-kliq {
+    .brand-mark {
       font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.4px;
@@ -156,7 +157,7 @@ export function buildReceiptHtml(item: NormalizedTransaction) {
 <body>
   <div class="sheet">
     <div class="brand">
-      <div class="brand-kliq">kliq</div>
+      <div class="brand-mark">${escapeHtml(getBrand().legalName.toLowerCase())}</div>
       <div class="brand-fast">FAST<br/>TCMB</div>
     </div>
     <p class="title">${escapeHtml(i18n.t('receipt.documentTitle'))}</p>

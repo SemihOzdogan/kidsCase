@@ -1,0 +1,34 @@
+{
+  "light": {
+    "green": "#FF8A3D",
+    "mintBright": "#FFB347",
+    "greenDeep": "#F06C1B",
+    "darkGreen": "#C44E0A",
+    "navActive": "#FF8A3D",
+    "mintSoft": "#FFF1E6",
+    "mintIcon": "#FFE4CC",
+    "accentTeal": "#FF8A3D",
+    "promoMid": "#FF6B35",
+    "link": "#E85D04",
+    "page": "#FFF8F2",
+    "pageAlt": "#FFF5EB",
+    "operationsPage": "#FFF5EB",
+    "sheet": "#FFE8D6"
+  },
+  "dark": {
+    "green": "#FF8A3D",
+    "mintBright": "#FFB347",
+    "greenDeep": "#F06C1B",
+    "darkGreen": "#FFB347",
+    "navActive": "#FF8A3D",
+    "mintSoft": "#3A2416",
+    "mintIcon": "#4A2E1A",
+    "accentTeal": "#FF8A3D",
+    "promoMid": "#FF6B35",
+    "link": "#FF9F1C",
+    "page": "#1A1410",
+    "pageAlt": "#211810",
+    "operationsPage": "#211810",
+    "sheet": "#2A1C12"
+  }
+}

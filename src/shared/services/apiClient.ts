@@ -4,6 +4,7 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios';
+import { getBrand } from '@/shared/brand';
 import childDetailMock from '@/shared/mock-data/childDetail.json';
 import homeMock from '@/shared/mock-data/home.json';
 import onboardingMock from '@/shared/mock-data/onboarding.json';
@@ -94,7 +95,7 @@ const mockAdapter: AxiosAdapter = async config => {
 };
 
 export const apiClient = axios.create({
-  baseURL: 'mock://kidsCase',
+  baseURL: getBrand().apiBaseUrl,
   adapter: mockAdapter,
   timeout: 10_000,
 });

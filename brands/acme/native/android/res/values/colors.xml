@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Demo brand — orange splash letterbox to distinguish from kliq mint. -->
+    <color name="splash_background">#FF8A3D</color>
+    <color name="ic_launcher_background">#1A1A2E</color>
+</resources>

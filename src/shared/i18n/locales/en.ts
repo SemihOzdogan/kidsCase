@@ -41,7 +41,7 @@ const en = {
     shareA11y: 'Share {{label}}',
     copyA11y: 'Copy {{label}}',
     copiedA11y: '{{label}} copied',
-    kliqId: 'Kliq ID',
+    kliqId: '{{brandIdLabel}}',
     iban: 'IBAN',
   },
   home: {
@@ -51,10 +51,10 @@ const en = {
     notifications: 'Notifications',
     notificationsUnread: 'Notifications, unread items',
     profileA11y: 'Profile: {{name}}',
-    copyKliq: 'Copy Kliq ID: {{id}}',
-    copiedKliq: 'Kliq ID copied',
+    copyKliq: 'Copy {{brandIdLabel}}: {{id}}',
+    copiedKliq: '{{brandIdLabel}} copied',
     shareIban: 'Share IBAN: {{iban}}',
-    kliqIdLine: 'Kliq ID: {{id}}',
+    kliqIdLine: '{{brandIdLabel}}: {{id}}',
     quickLoad: 'Add',
     quickSend: 'Send',
     quickRequest: 'Request',
@@ -63,7 +63,7 @@ const en = {
   cards: {
     title: 'Cards',
     emptyTitle: 'No cards yet',
-    emptyCopy: 'Kliq Kids cards will appear here once you add a child.',
+    emptyCopy: '{{brandKidsName}} cards will appear here once you add a child.',
     dailyLimit: 'Daily limit {{amount}}',
     cardA11y: '{{name}} card, {{status}}',
     statusActive: 'ACTIVE',
@@ -106,7 +106,7 @@ const en = {
     shareError: 'Something went wrong while sharing.',
     reference: 'Reference No: {{id}}',
     footerNote:
-      'This document was generated electronically by Kliq. It is an official transaction record.',
+      'This document was generated electronically by {{brandLegalName}}. It is an official transaction record.',
     pdfPathMissing: 'Could not get the PDF file path.',
   },
   transaction: {
@@ -143,7 +143,7 @@ const en = {
     read: 'Read',
   },
   family: {
-    title: 'Kliq Family',
+    title: '{{brandFamilyName}}',
     pending: 'Pending Approval',
     closed: 'Account Closed',
     accountClosed: 'Account closed',
@@ -182,7 +182,10 @@ const en = {
     cannotCloseTitle: 'Account cannot be closed',
     membershipContinues: 'Family membership continues',
     closedHint:
-      'This member’s Kliq Kids account is closed. Open a new account to use products again.',
+      'This member’s {{brandKidsName}} account is closed. Open a new account to use products again.',
+    reopenConfirmTitle: 'Open a new account?',
+    reopenConfirmMessage:
+      'A new {{brandKidsName}} account will be opened for {{name}}. The old account cannot be reopened.',
   },
   permissions: {
     title: 'Limits & Permissions',
@@ -212,8 +215,9 @@ const en = {
     tcknPlaceholder: 'National ID',
     tcknA11y: 'National ID',
     successTitle: 'Congratulations',
-    successMessage: 'Your request to add a Kliq Family member was received.',
-    successPrimary: 'Go to Kliq Family',
+    successMessage:
+      'Your request to add a {{brandFamilyName}} member was received.',
+    successPrimary: 'Go to {{brandFamilyName}}',
     successSecondary: 'Back to Home',
     errorTitle: 'Warning!',
     errorMessage:
@@ -255,7 +259,7 @@ const en = {
     operation: {
       western: 'Western Union',
       fast: 'FAST Transfers',
-      family: 'Kliq Family',
+      family: '{{brandFamilyName}}',
       qr: 'QR Payments',
       plus: 'Add Money',
       send: 'Send Money',
@@ -303,7 +307,7 @@ const en = {
     promo: {
       promo_1: {
         eyebrow: 'Money Skills',
-        title: 'Start Your Child’s Kliq Journey!',
+        title: 'Start Your Child’s {{brandName}} Journey!',
         description:
           'Help them manage allowance and spend responsibly in a safe way.',
       },
@@ -322,7 +326,7 @@ const en = {
     },
     onboarding: {
       family: {
-        title: 'Start Your Child’s Kliq Journey',
+        title: 'Start Your Child’s {{brandName}} Journey',
         description:
           'Help them learn to manage allowance, save money and spend responsibly.',
       },
@@ -334,9 +338,9 @@ const en = {
       empty: {
         title: 'No Family Members Yet',
         description:
-          'Kliq Family members under 18 that you are guardian for will appear here.',
+          '{{brandFamilyName}} members under 18 that you are guardian for will appear here.',
       },
-      cta: 'Add to Kliq Family',
+      cta: 'Add to {{brandFamilyName}}',
     },
     txRow: {
       senderAccount: 'Sender Account Name',
@@ -365,7 +369,7 @@ const en = {
     permission: {
       tab: {
         ACCOUNT_PERMISSIONS: 'Wallet Permissions',
-        CARD_PERMISSIONS: 'Kliq Card Permissions',
+        CARD_PERMISSIONS: '{{brandCardPermissions}}',
         VIRTUAL_CARD: 'Virtual Card Permissions',
       },
       limitSection: {

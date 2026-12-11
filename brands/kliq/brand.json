@@ -1,0 +1,33 @@
+{
+  "slug": "kliq",
+  "displayName": "kidsCase",
+  "legalName": "Kliq",
+  "bundleId": {
+    "android": "com.kliq.kidsCase",
+    "ios": "com.kliq.kidsCase"
+  },
+  "storagePrefix": "kidsCase",
+  "apiBaseUrl": "mock://kidsCase",
+  "receiptFilePrefix": "kliq-dekont",
+  "features": {
+    "cards": true,
+    "family": true,
+    "receipts": true
+  },
+  "copy": {
+    "en": {
+      "brandName": "Kliq",
+      "kidsName": "Kliq Kids",
+      "familyName": "Kliq Family",
+      "idLabel": "Kliq ID",
+      "cardPermissions": "Kliq Card Permissions"
+    },
+    "tr": {
+      "brandName": "Kliq",
+      "kidsName": "Kliq Kids",
+      "familyName": "Kliq Ailem",
+      "idLabel": "Kliq ID",
+      "cardPermissions": "Kliq Kart Kullanım İşlem Yetkileri"
+    }
+  }
+}

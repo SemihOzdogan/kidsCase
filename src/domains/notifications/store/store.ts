@@ -1,3 +1,4 @@
+import { storageKey } from '@/shared/brand';
 import { formatDateTime } from '@/domains/transactions/lib/transactions';
 import notificationsSeed from '@/shared/mock-data/notifications.json';
 import type { NotificationItem } from '@/shared/services/types';
@@ -8,7 +9,7 @@ import type {
   NotificationsStore,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/notifications.db.v2';
+const STORAGE_KEY = storageKey('notifications.db.v2');
 const SCHEMA_VERSION = 2;
 
 function clone<T>(value: T): T {

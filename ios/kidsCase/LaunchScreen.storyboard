@@ -8,15 +8,14 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
-        <!--View Controller-->
         <scene sceneID="EHf-IW-A2E">
             <objects>
-                <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                <viewController id="01J-lp-oVM" sceneMemberID="viewController" userLabel="Launch-kliq">
+                    <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3" userLabel="Root-kliq">
                         <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="SplashImage" translatesAutoresizingMaskIntoConstraints="NO" id="splash-image-view">
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="SplashImage_kliq" translatesAutoresizingMaskIntoConstraints="NO" id="splash-image-view" userLabel="Splash-kliq">
                                 <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
                                 <color key="backgroundColor" red="0.1803921568627451" green="0.8862745098039215" blue="0.6980392156862745" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                             </imageView>
@@ -24,10 +23,10 @@
                         <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
                         <color key="backgroundColor" red="0.1803921568627451" green="0.8862745098039215" blue="0.6980392156862745" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="splash-image-view" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="splash-top"/>
-                            <constraint firstItem="splash-image-view" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="splash-leading"/>
-                            <constraint firstItem="splash-image-view" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="splash-trailing"/>
-                            <constraint firstItem="splash-image-view" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="splash-bottom"/>
+                            <constraint firstItem="splash-image-view" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="splash-top-kliq"/>
+                            <constraint firstItem="splash-image-view" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="splash-leading-kliq"/>
+                            <constraint firstItem="splash-image-view" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="splash-trailing-kliq"/>
+                            <constraint firstItem="splash-image-view" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="splash-bottom-kliq"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -37,6 +36,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="SplashImage" width="375" height="812"/>
+        <image name="SplashImage_kliq" width="375" height="812"/>
     </resources>
 </document>

@@ -1,0 +1,33 @@
+{
+  "slug": "tenant",
+  "displayName": "Tenant App",
+  "legalName": "Tenant",
+  "bundleId": {
+    "android": "com.tenant.app",
+    "ios": "com.tenant.app"
+  },
+  "storagePrefix": "tenant",
+  "apiBaseUrl": "https://api.example.com",
+  "receiptFilePrefix": "tenant-receipt",
+  "features": {
+    "cards": true,
+    "family": true,
+    "receipts": true
+  },
+  "copy": {
+    "en": {
+      "brandName": "Tenant",
+      "kidsName": "Tenant Kids",
+      "familyName": "Tenant Family",
+      "idLabel": "Tenant ID",
+      "cardPermissions": "Tenant Card Permissions"
+    },
+    "tr": {
+      "brandName": "Tenant",
+      "kidsName": "Tenant Kids",
+      "familyName": "Tenant Ailem",
+      "idLabel": "Tenant ID",
+      "cardPermissions": "Tenant Kart Kullanım İşlem Yetkileri"
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import * as RNLocalize from 'react-native-localize';
+import { getActiveBrandSlug, getBrandInterpolation } from '@/shared/brand';
+import activeBrand from '@/shared/brand/activeBrand.json';
 import en from './locales/en';
 import tr from './locales/tr';
 import {
@@ -41,7 +43,19 @@ export function getAppLanguage(): AppLanguage {
   return isAppLanguage(current) ? current : DEFAULT_LANGUAGE;
 }
 
+function syncBrandInterpolation(language: AppLanguage) {
+  // Touch activeBrand so Metro keeps brand copy in sync after brand:use.
+  void activeBrand.updatedAt;
+  void getActiveBrandSlug();
+  i18n.options.interpolation = {
+    ...i18n.options.interpolation,
+    escapeValue: false,
+    defaultVariables: getBrandInterpolation(language),
+  };
+}
+
 export async function setAppLanguage(language: AppLanguage): Promise<void> {
+  syncBrandInterpolation(language);
   if (i18n.language === language) {
     return;
   }
@@ -56,6 +70,7 @@ if (!i18n.isInitialized) {
     supportedLngs: [...APP_LANGUAGES],
     interpolation: {
       escapeValue: false,
+      defaultVariables: getBrandInterpolation(DEFAULT_LANGUAGE),
     },
     returnNull: false,
   });

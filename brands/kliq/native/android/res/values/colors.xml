@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must match splash.png edge color (Android 12+ system splash letterbox). -->
+    <color name="splash_background">#2EE2B2</color>
+    <!-- Adaptive launcher fallback (matches iOS icon navy edge). -->
+    <color name="ic_launcher_background">#002967</color>
+</resources>

@@ -108,7 +108,12 @@ export const darkColors: ColorTokens = {
 export const colors: ColorTokens = lightColors;
 
 export function getColors(mode: ThemeMode): ColorTokens {
-  return mode === 'dark' ? darkColors : lightColors;
+  const base = mode === 'dark' ? darkColors : lightColors;
+  // Lazy require: brand package imports types only; avoid init cycles.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { getBrand } = require('./brand') as typeof import('./brand');
+  const overrides = getBrand().theme[mode] ?? {};
+  return { ...base, ...overrides };
 }
 
 export const fonts = {

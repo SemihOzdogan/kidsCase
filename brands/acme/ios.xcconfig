@@ -1,0 +1,9 @@
+// Demo white-label brand (Acme)
+APP_DISPLAY_NAME = Acme Kids
+BRAND_BUNDLE_ID = com.acme.kidsCase
+PRODUCT_BUNDLE_IDENTIFIER = $(BRAND_BUNDLE_ID)
+APP_BRAND = acme
+// No '#' — xcconfig treats # as comment
+BRAND_SPLASH_BACKGROUND = FF8A3D
+BRAND_LAUNCH_SCREEN = LaunchScreen_acme
+BRAND_SPLASH_IMAGE = SplashImage_acme

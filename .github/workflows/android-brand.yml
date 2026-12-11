@@ -1,0 +1,34 @@
+name: Android brand builds
+
+on:
+  push:
+    branches: [main, white-label-structure]
+  pull_request:
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: [kliq, acme]
+        variant: [Debug]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install JS deps
+        run: npm ci
+      - name: Select brand + assemble
+        run: bash scripts/build-brand-android.sh ${{ matrix.brand }} ${{ matrix.variant }}
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.brand }}-${{ matrix.variant }}
+          path: android/app/build/outputs/apk/**/*.apk

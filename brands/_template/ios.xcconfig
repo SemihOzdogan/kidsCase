@@ -1,0 +1,8 @@
+APP_DISPLAY_NAME = Tenant App
+BRAND_BUNDLE_ID = com.tenant.app
+PRODUCT_BUNDLE_IDENTIFIER = $(BRAND_BUNDLE_ID)
+APP_BRAND = tenant
+// No '#' — xcconfig treats # as comment
+BRAND_SPLASH_BACKGROUND = 2EE2B2
+BRAND_LAUNCH_SCREEN = LaunchScreen_tenant
+BRAND_SPLASH_IMAGE = SplashImage_tenant

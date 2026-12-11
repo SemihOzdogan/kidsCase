@@ -11,13 +11,33 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
   private var hideSplashWorkItem: DispatchWorkItem?
   private var didHideInitialSplash = false
 
-  /// Matches SplashImage edge color — never UIKit light gray.
-  private static let splashBackground = UIColor(
-    red: 46.0 / 255.0,
-    green: 226.0 / 255.0,
-    blue: 178.0 / 255.0,
-    alpha: 1.0
-  )
+  /// Per-brand asset (SplashImage_acme / SplashImage_kliq). Unique names avoid
+  /// iOS launch-snapshot cross-brand pollution.
+  private static let splashImageName: String = {
+    if let name = Bundle.main.object(forInfoDictionaryKey: "BrandSplashImage") as? String,
+      !name.isEmpty,
+      !name.contains("$(")
+    {
+      return name
+    }
+    if let brand = Bundle.main.object(forInfoDictionaryKey: "AppBrand") as? String,
+      !brand.isEmpty,
+      !brand.contains("$(")
+    {
+      return "SplashImage_\(brand)"
+    }
+    return "SplashImage"
+  }()
+
+  /// Letterbox only — never the primary splash surface.
+  private static let letterboxColor: UIColor = {
+    if let hex = Bundle.main.object(forInfoDictionaryKey: "BrandSplashBackground") as? String,
+      let color = UIColor(brandHex: hex)
+    {
+      return color
+    }
+    return .black
+  }()
 
   private static let splashBaseTag = 9_301_0
   private static let splashOverlayTag = 9_301_1
@@ -34,7 +54,6 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     dependencyProvider = RCTAppDependencyProvider()
     reactNativeFactory = RCTReactNativeFactory(delegate: self)
     window = UIWindow(windowScene: windowScene)
-    window?.backgroundColor = Self.splashBackground
 
     #if DEBUG
     let devMenuConfiguration = RCTDevMenuConfiguration(
@@ -46,6 +65,19 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     #endif
 
     observeReloads()
+    observeHideFromJS()
+
+    // Professional contract: first pixel after LaunchScreen is the splash IMAGE,
+    // not a flat brand color. Color is letterbox under the bitmap only.
+    if let window {
+      let boot = makeSplashImageView(tag: Self.splashOverlayTag)
+      boot.frame = window.bounds
+      boot.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      window.backgroundColor = .black
+      window.addSubview(boot)
+      splashOverlay = boot
+      window.makeKeyAndVisible()
+    }
 
     reactNativeFactory?.startReactNative(
       withModuleName: "kidsCase",
@@ -57,6 +89,9 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       installSplashBase(on: root)
       attachSplashOverlay(to: root)
     }
+
+    // Safety net if JS never calls hide (e.g. early crash). Prefer BrandSplash.hide().
+    scheduleFallbackHide()
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -67,16 +102,12 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     RCTLinkingManager.scene(scene, continue: userActivity)
   }
 
-  // RCTRootView is only forward-declared in React_RCTAppDelegate, so Swift cannot
-  // see the superclass method — use the ObjC selector with UIView instead.
   @objc(customizeRootView:)
   func customizeRootView(_ rootView: UIView) {
-    // Image first, then solid fallback — avoids a green-only frame on reload.
     installSplashBase(on: rootView)
-    rootView.backgroundColor = Self.splashBackground
+    // Black under RN — splash image covers it. Never mint/orange as a screen.
+    rootView.backgroundColor = .black
 
-    // Cold start only: keep a covering overlay until JS can paint.
-    // Cmd+R must not re-run the timed splash (that caused green → splash).
     if !didHideInitialSplash {
       attachSplashOverlay(to: rootView)
     }
@@ -99,25 +130,60 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     )
   }
 
+  private func observeHideFromJS() {
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(handleHideFromJS),
+      name: .hideBrandSplash,
+      object: nil
+    )
+  }
+
+  @objc
+  private func handleHideFromJS() {
+    hideSplashOverlay()
+  }
+
   @objc
   private func handleReloadCommand() {
-    // Keep splash artwork under the RN surface during reload — never solid green alone.
     guard let root = window?.rootViewController?.view else { return }
     installSplashBase(on: root)
-    root.backgroundColor = Self.splashBackground
+    root.backgroundColor = .black
+  }
+
+  private static func loadSplashUIImage() -> UIImage? {
+    // Loose LaunchImages/*.png first — catalog-only images often fail on
+    // LaunchScreen, leaving a blank brand-color screen (no logo).
+    let candidates = [splashImageName, "SplashImage"]
+    var seen = Set<String>()
+    for name in candidates where seen.insert(name).inserted {
+      if let path = Bundle.main.path(forResource: name, ofType: "png"),
+        let image = UIImage(contentsOfFile: path)
+      {
+        return image
+      }
+      if let image = UIImage(named: name) {
+        return image
+      }
+    }
+    return nil
   }
 
   private func makeSplashImageView(tag: Int) -> UIImageView {
-    let imageView = UIImageView(image: UIImage(named: "SplashImage"))
+    let image = Self.loadSplashUIImage()
+    let imageView = UIImageView(image: image)
     imageView.contentMode = .scaleToFill
-    imageView.backgroundColor = Self.splashBackground
-    imageView.translatesAutoresizingMaskIntoConstraints = false
+    // Letterbox under the bitmap only — never a standalone brand-color splash.
+    imageView.backgroundColor = image == nil ? .black : Self.letterboxColor
+    imageView.translatesAutoresizingMaskIntoConstraints = true
     imageView.isUserInteractionEnabled = false
     imageView.tag = tag
+    imageView.accessibilityIdentifier = "brand-splash-\(Self.splashImageName)"
     return imageView
   }
 
   private func pinEdges(of view: UIView, to rootView: UIView) {
+    view.translatesAutoresizingMaskIntoConstraints = false
     NSLayoutConstraint.activate([
       view.topAnchor.constraint(equalTo: rootView.topAnchor),
       view.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
@@ -126,11 +192,9 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     ])
   }
 
-  /// Persistent full-screen splash art under RN content (Android windowBackground equivalent).
   private func installSplashBase(on rootView: UIView) {
     if let existing = splashBase, existing.superview === rootView {
       rootView.sendSubviewToBack(existing)
-      // Paint immediately — constraints alone can leave one green frame.
       existing.frame = rootView.bounds
       return
     }
@@ -149,39 +213,66 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     if let existing = splashOverlay, existing.superview === rootView {
       rootView.bringSubviewToFront(existing)
       existing.frame = rootView.bounds
-      scheduleHideSplashOverlay()
       return
     }
 
-    splashOverlay?.removeFromSuperview()
+    // Reparent without a gap frame (removing first caused solid-color flashes).
+    let previous = splashOverlay
     let imageView = makeSplashImageView(tag: Self.splashOverlayTag)
     imageView.frame = rootView.bounds
     rootView.addSubview(imageView)
     pinEdges(of: imageView, to: rootView)
     splashOverlay = imageView
-    scheduleHideSplashOverlay()
+    if previous !== imageView {
+      previous?.removeFromSuperview()
+    }
   }
 
-  private func scheduleHideSplashOverlay() {
+  private func scheduleFallbackHide() {
     hideSplashWorkItem?.cancel()
     let work = DispatchWorkItem { [weak self] in
       self?.hideSplashOverlay()
     }
     hideSplashWorkItem = work
-    // Keep splash until JS UI can mount — avoids gray RN root flash.
-    DispatchQueue.main.asyncAfter(deadline: .now() + 4.0, execute: work)
+    DispatchQueue.main.asyncAfter(deadline: .now() + 12.0, execute: work)
   }
 
   private func hideSplashOverlay() {
+    guard !didHideInitialSplash else { return }
     didHideInitialSplash = true
+    hideSplashWorkItem?.cancel()
+    hideSplashWorkItem = nil
     guard let overlay = splashOverlay else { return }
     splashOverlay = nil
-    overlay.removeFromSuperview()
-    // Base layer stays so Cmd+R never flashes solid green / system gray.
+    UIView.transition(
+      with: overlay,
+      duration: 0.2,
+      options: .transitionCrossDissolve,
+      animations: { overlay.alpha = 0 },
+      completion: { _ in overlay.removeFromSuperview() }
+    )
   }
 
   deinit {
     NotificationCenter.default.removeObserver(self)
     hideSplashWorkItem?.cancel()
+  }
+}
+
+private extension UIColor {
+  convenience init?(brandHex: String) {
+    var hex = brandHex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+    if hex.count == 3 {
+      hex = hex.map { "\($0)\($0)" }.joined()
+    }
+    guard hex.count == 6, let value = Int(hex, radix: 16) else {
+      return nil
+    }
+    self.init(
+      red: CGFloat((value >> 16) & 0xFF) / 255.0,
+      green: CGFloat((value >> 8) & 0xFF) / 255.0,
+      blue: CGFloat(value & 0xFF) / 255.0,
+      alpha: 1.0
+    )
   }
 }

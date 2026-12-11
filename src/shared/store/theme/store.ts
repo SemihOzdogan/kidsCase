@@ -1,8 +1,9 @@
+import { storageKey } from '@/shared/brand';
 import type { ThemeMode } from '@/shared/theme';
 import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type { ThemeStore } from './types';
 
-const STORAGE_KEY = '@kidsCase/theme.prefs.v1';
+const STORAGE_KEY = storageKey('theme.prefs.v1');
 const SCHEMA_VERSION = 1;
 
 function isThemeMode(value: unknown): value is ThemeMode {

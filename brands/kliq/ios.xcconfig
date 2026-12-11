@@ -1,0 +1,9 @@
+// White-label identity for kliq (included via ios/Config/Active.xcconfig)
+APP_DISPLAY_NAME = kidsCase
+BRAND_BUNDLE_ID = com.kliq.kidsCase
+PRODUCT_BUNDLE_IDENTIFIER = $(BRAND_BUNDLE_ID)
+APP_BRAND = kliq
+// No '#' — xcconfig treats # as comment
+BRAND_SPLASH_BACKGROUND = 2EE2B2
+BRAND_LAUNCH_SCREEN = LaunchScreen_kliq
+BRAND_SPLASH_IMAGE = SplashImage_kliq
