@@ -1,3 +1,4 @@
+import { hasFeature } from '@/brands';
 import {
   localizePermissionsSubject,
   resolveActionLabel,
@@ -711,6 +712,9 @@ export async function getNotifications(): Promise<NotificationItem[]> {
 }
 
 export async function getPromoSlides(): Promise<PromoSlide[]> {
+  if (!hasFeature('promoCarousel')) {
+    return [];
+  }
   const { data } = await apiClient.get<PromoData>('/promo');
   return data.slides.map(slide => ({
     id: slide.id,
@@ -720,11 +724,21 @@ export async function getPromoSlides(): Promise<PromoSlide[]> {
 
 export async function getOperations(): Promise<OperationItem[]> {
   const { data } = await apiClient.get<OperationsData>('/operations');
-  return data.items.map(item => ({
-    kind: item.kind as OperationItem['kind'],
-    isNew: item.isNew,
-    label: resolveOperationLabel(item.kind),
-  }));
+  return data.items
+    .filter(item => {
+      if (item.kind === 'western') {
+        return hasFeature('westernUnion');
+      }
+      if (item.kind === 'fast') {
+        return hasFeature('fastTransfers');
+      }
+      return true;
+    })
+    .map(item => ({
+      kind: item.kind as OperationItem['kind'],
+      isNew: item.isNew,
+      label: resolveOperationLabel(item.kind),
+    }));
 }
 
 export type HomeQuickAction = {

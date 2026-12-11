@@ -28,8 +28,6 @@ import { DetailSkeleton } from './DetailSkeleton';
 import { createStyles } from './styles';
 import type { DetailScreenProps } from './types';
 
-const kliqLogo = require('@/shared/assets/images/kliqLogo.png');
-const kliqLogoDark = require('@/shared/assets/images/dark/kliqLogo.png');
 const fastTcmbLogo = require('@/shared/assets/images/fastTcmbLogo.png');
 const fastTcmbLogoDark = require('@/shared/assets/images/dark/fastTcmbLogo.png');
 const homeIcon = require('@/shared/assets/icons/home.png');
@@ -37,7 +35,7 @@ const homeIcon = require('@/shared/assets/icons/home.png');
 export function Detail({ navigation, route }: DetailScreenProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { colors, isDark } = useAppTheme();
+  const { colors, isDark, brand } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const transactionId = route.params.transactionId;
   const {
@@ -278,10 +276,10 @@ export function Detail({ navigation, route }: DetailScreenProps) {
           {!needsParentAction ? (
             <View style={styles.footer}>
               <Image
-                source={isDark ? kliqLogoDark : kliqLogo}
+                source={isDark ? brand.assets.logoDark : brand.assets.logoLight}
                 style={styles.kliqLogo}
                 resizeMode="contain"
-                accessibilityLabel="Kliq"
+                accessibilityLabel={brand.displayName}
                 accessibilityIgnoresInvertColors
               />
               <Image

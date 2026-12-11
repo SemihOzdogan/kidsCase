@@ -1,5 +1,6 @@
 import { generatePDF } from 'react-native-html-to-pdf';
 import Share from 'react-native-share';
+import { brand } from '@/brands';
 import i18n, { getAppLanguage } from '@/shared/i18n';
 import { formatMoneyAmount } from '@/shared/i18n/format';
 import type { NormalizedTransaction } from '@/shared/services/types';
@@ -15,10 +16,11 @@ function escapeHtml(value: string) {
 
 function receiptFileName(transactionId: string) {
   const safeId = transactionId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return `kliq-dekont-${safeId}`;
+  return `${brand.receiptFilePrefix}-${safeId}`;
 }
 
 export function buildReceiptHtml(item: NormalizedTransaction) {
+  const colors = brand.theme.light;
   const headline = escapeHtml(item.headline ?? item.title);
   const subheadline = escapeHtml(item.subheadline ?? item.category);
   const totalText = escapeHtml(
@@ -37,6 +39,7 @@ export function buildReceiptHtml(item: NormalizedTransaction) {
   const referenceText = escapeHtml(
     i18n.t('receipt.reference', { id: item.id }),
   );
+  const brandLabel = escapeHtml(brand.displayName.toLowerCase());
 
   return `<!DOCTYPE html>
 <html lang="${getAppLanguage()}">
@@ -49,11 +52,11 @@ export function buildReceiptHtml(item: NormalizedTransaction) {
       margin: 0;
       padding: 24px 20px 28px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      color: #242A46;
-      background: #FFFFFF;
+      color: ${colors.textPrimary};
+      background: ${colors.white};
     }
     .sheet {
-      border: 1px solid #E1E4EA;
+      border: 1px solid ${colors.border};
       border-radius: 16px;
       padding: 22px 18px 18px;
     }
@@ -63,13 +66,13 @@ export function buildReceiptHtml(item: NormalizedTransaction) {
       align-items: center;
       margin-bottom: 18px;
       padding-bottom: 14px;
-      border-bottom: 2px solid #05D989;
+      border-bottom: 2px solid ${colors.green};
     }
-    .brand-kliq {
+    .brand-name {
       font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.4px;
-      color: #08794F;
+      color: ${colors.darkGreen};
     }
     .brand-fast {
       font-size: 11px;
@@ -156,7 +159,7 @@ export function buildReceiptHtml(item: NormalizedTransaction) {
 <body>
   <div class="sheet">
     <div class="brand">
-      <div class="brand-kliq">kliq</div>
+      <div class="brand-name">${brandLabel}</div>
       <div class="brand-fast">FAST<br/>TCMB</div>
     </div>
     <p class="title">${escapeHtml(i18n.t('receipt.documentTitle'))}</p>

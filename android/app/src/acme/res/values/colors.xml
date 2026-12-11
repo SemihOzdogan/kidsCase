@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must match splash.png edge color (Android 12+ system splash). -->
+    <color name="splash_background">#F57C1B</color>
+    <color name="ic_launcher_background">#F57C1B</color>
+</resources>

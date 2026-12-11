@@ -42,7 +42,7 @@
           "tabId": "CARD_PERMISSIONS",
           "cardSummary": {
             "cardId": "crd_5501",
-            "cardName": "Kliq Kart",
+            "cardName": "Aile Kartı",
             "maskedNumber": "4543 **** **** 1492",
             "formattedAmount": "20.000,00 TL",
             "activePermissionId": "perm_card_active"
@@ -92,7 +92,7 @@
           "tabId": "VIRTUAL_CARD",
           "cardSummary": {
             "cardId": "crd_5502",
-            "cardName": "Kliq Sanal Kart",
+            "cardName": "Sanal Kart",
             "maskedNumber": "4543 **** **** 1492",
             "formattedAmount": "5.000,00 TL",
             "activePermissionId": "perm_virtual_active"
@@ -168,7 +168,7 @@
           "tabId": "CARD_PERMISSIONS",
           "cardSummary": {
             "cardId": "crd_parent_01",
-            "cardName": "Kliq Kart",
+            "cardName": "Aile Kartı",
             "maskedNumber": "5400 **** **** 2148",
             "formattedAmount": "25.000,00 TL",
             "activePermissionId": "perm_card_active"
@@ -218,7 +218,7 @@
           "tabId": "VIRTUAL_CARD",
           "cardSummary": {
             "cardId": "crd_parent_virtual_01",
-            "cardName": "Kliq Sanal Kart",
+            "cardName": "Sanal Kart",
             "maskedNumber": "5400 **** **** 2148",
             "formattedAmount": "15.000,00 TL",
             "activePermissionId": "perm_virtual_active"

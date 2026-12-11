@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { brand, type BrandConfig } from '@/brands';
 import {
   selectIsDark,
   selectThemeMode,
@@ -10,6 +11,7 @@ export interface AppTheme {
   mode: ThemeMode;
   isDark: boolean;
   colors: ColorTokens;
+  brand: BrandConfig;
   setMode: (mode: ThemeMode) => void;
   toggleMode: () => void;
 }
@@ -26,6 +28,7 @@ export function useAppTheme(): AppTheme {
     mode,
     isDark,
     colors,
+    brand,
     setMode,
     toggleMode,
   };

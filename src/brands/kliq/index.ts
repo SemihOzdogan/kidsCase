@@ -1,0 +1,1 @@
+export { kliqBrand } from './config';

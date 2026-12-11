@@ -1,114 +1,14 @@
-export type ThemeMode = 'light' | 'dark';
+import { brand } from '@/brands';
+import type { ColorTokens, ThemeMode } from '@/shared/theme/colorTokens';
 
-export interface ColorTokens {
-  ink: string;
-  green: string;
-  mintBright: string;
-  greenDeep: string;
-  darkGreen: string;
-  white: string;
-  surface: string;
-  onInk: string;
-  textPrimary: string;
-  page: string;
-  pageAlt: string;
-  operationsPage: string;
-  muted: string;
-  mutedSoft: string;
-  navInactive: string;
-  navActive: string;
-  border: string;
-  danger: string;
-  dangerSoft: string;
-  expense: string;
-  expenseAlt: string;
-  mintSoft: string;
-  mintIcon: string;
-  iconWash: string;
-  txIconBg: string;
-  yellow: string;
-  yellowInk: string;
-  cardShadow: string;
-  link: string;
-  promoMid: string;
-  accentTeal: string;
-  sheet: string;
-}
+export type { ColorTokens, ThemeMode } from '@/shared/theme/colorTokens';
 
-export const lightColors: ColorTokens = {
-  ink: '#242A46',
-  green: '#05D989',
-  mintBright: '#40FFB4',
-  greenDeep: '#00D67D',
-  darkGreen: '#08794F',
-  white: '#FFFFFF',
-  surface: '#FFFFFF',
-  onInk: '#FFFFFF',
-  textPrimary: '#242A46',
-  page: '#F7F8FB',
-  pageAlt: '#F8F8FC',
-  operationsPage: '#F8F7FC',
-  muted: '#7A8190',
-  mutedSoft: '#8C92A0',
-  navInactive: '#78818E',
-  navActive: '#20C995',
-  border: '#E1E4EA',
-  danger: '#E5484D',
-  dangerSoft: '#FCE8E8',
-  expense: '#D05D63',
-  expenseAlt: '#9D444A',
-  mintSoft: '#E8F8F1',
-  mintIcon: '#DDF8EF',
-  iconWash: '#E8ECF4',
-  txIconBg: '#EEF3FE',
-  yellow: '#F6DF4A',
-  yellowInk: '#443F21',
-  cardShadow: '#252B46',
-  link: '#7345C6',
-  promoMid: '#8B6EE5',
-  accentTeal: '#45D9AD',
-  sheet: '#EBEEF4',
-};
-
-export const darkColors: ColorTokens = {
-  ink: '#0E1220',
-  green: '#05D989',
-  mintBright: '#40FFB4',
-  greenDeep: '#00D67D',
-  darkGreen: '#2ECC8A',
-  white: '#1C2438',
-  surface: '#1C2438',
-  onInk: '#FFFFFF',
-  textPrimary: '#EEF1F8',
-  page: '#121826',
-  pageAlt: '#161D2E',
-  operationsPage: '#161D2E',
-  muted: '#9AA3B5',
-  mutedSoft: '#8B93A5',
-  navInactive: '#8B93A5',
-  navActive: '#20C995',
-  border: '#2A3348',
-  danger: '#FF6B6F',
-  dangerSoft: '#3A1C1E',
-  expense: '#E07A7F',
-  expenseAlt: '#C96A70',
-  mintSoft: '#14352C',
-  mintIcon: '#1A3F34',
-  iconWash: '#232B3D',
-  txIconBg: '#1E2740',
-  yellow: '#F6DF4A',
-  yellowInk: '#2A2614',
-  cardShadow: '#000000',
-  link: '#9B7AE8',
-  promoMid: '#A78BFA',
-  accentTeal: '#45D9AD',
-  sheet: '#1A2234',
-};
-
+export const lightColors: ColorTokens = brand.theme.light;
+export const darkColors: ColorTokens = brand.theme.dark;
 export const colors: ColorTokens = lightColors;
 
 export function getColors(mode: ThemeMode): ColorTokens {
-  return mode === 'dark' ? darkColors : lightColors;
+  return mode === 'dark' ? brand.theme.dark : brand.theme.light;
 }
 
 export const fonts = {

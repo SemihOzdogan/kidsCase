@@ -1,0 +1,7 @@
+{
+  "displayName": "Acme Kids",
+  "bundleId": "com.acme.kidsCase",
+  "applicationId": "com.acme.kidsCase",
+  "urlScheme": "acmekids",
+  "associatedDomain": "app.acme.example"
+}

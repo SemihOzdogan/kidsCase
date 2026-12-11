@@ -1,0 +1,1 @@
+export { acmeBrand } from './config';

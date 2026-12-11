@@ -1,3 +1,4 @@
+import { brandStorageKey } from '@/brands';
 import childrenMock from '@/shared/mock-data/children.json';
 import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type {
@@ -8,7 +9,7 @@ import type {
   RegisteredChild,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/children.db.v3';
+const STORAGE_KEY = brandStorageKey('children.db.v3');
 const SCHEMA_VERSION = 1;
 
 function clone<T>(value: T): T {

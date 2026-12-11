@@ -1,0 +1,7 @@
+{
+  "displayName": "kidsCase",
+  "bundleId": "com.kliq.kidsCase",
+  "applicationId": "com.kliq.kidsCase",
+  "urlScheme": "kliqkids",
+  "associatedDomain": "app.kliq.example"
+}

@@ -1,0 +1,71 @@
+name: Mobile CI
+
+on:
+  push:
+    branches: [main, multibranding-structure]
+  pull_request:
+
+concurrency:
+  group: mobile-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run brand:kliq
+      - run: npm run lint
+
+  android:
+    name: Android ${{ matrix.brand }}
+    needs: js
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - brand: kliq
+            gradle_task: assembleKliqRelease
+          - brand: acme
+            gradle_task: assembleAcmeRelease
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Select brand
+        run: node scripts/set-brand.js ${{ matrix.brand }}
+      - name: Assemble release
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:${{ matrix.gradle_task }} --no-daemon
+        env:
+          KLIQ_STORE_FILE: ${{ secrets.KLIQ_STORE_FILE }}
+          KLIQ_STORE_PASSWORD: ${{ secrets.KLIQ_STORE_PASSWORD }}
+          KLIQ_KEY_ALIAS: ${{ secrets.KLIQ_KEY_ALIAS }}
+          KLIQ_KEY_PASSWORD: ${{ secrets.KLIQ_KEY_PASSWORD }}
+          ACME_STORE_FILE: ${{ secrets.ACME_STORE_FILE }}
+          ACME_STORE_PASSWORD: ${{ secrets.ACME_STORE_PASSWORD }}
+          ACME_KEY_ALIAS: ${{ secrets.ACME_KEY_ALIAS }}
+          ACME_KEY_PASSWORD: ${{ secrets.ACME_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.brand }}-release
+          path: android/app/build/outputs/apk/${{ matrix.brand }}/release/*.apk
+          if-no-files-found: warn

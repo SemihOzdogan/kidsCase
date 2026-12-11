@@ -11,6 +11,7 @@
 		2A071945389F939A7D80187D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
+		B0A1D0022CA4567400665402 /* BrandConfig.m in Sources */ = {isa = PBXBuildFile; fileRef = B0A1D0012CA4567400665401 /* BrandConfig.m */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		BC929E090B8AC7C9BF0296A5 /* libPods-kidsCase.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 0B8E81A0E6C3D6F25C7C3DFF /* libPods-kidsCase.a */; };
 		4A24C3CAFD344B1F8D24E7F6 /* Urbanist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3D6A757CE3224452B1A9F425 /* Urbanist-Bold.ttf */; };
@@ -43,6 +44,10 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = kidsCase/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = kidsCase/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = kidsCase/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		B0A1D0012CA4567400665401 /* BrandConfig.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = BrandConfig.m; path = kidsCase/BrandConfig.m; sourceTree = "<group>"; };
+		B0A1D0032CA4567400665403 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Config/Debug.xcconfig; sourceTree = "<group>"; };
+		B0A1D0042CA4567400665404 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Config/Release.xcconfig; sourceTree = "<group>"; };
+		B0A1D0052CA4567400665405 /* Brand.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Brand.xcconfig; path = Config/Brand.xcconfig; sourceTree = "<group>"; };
 		FA92B7A690B5F83131442633 /* Pods-kidsCase.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-kidsCase.debug.xcconfig"; path = "Target Support Files/Pods-kidsCase/Pods-kidsCase.debug.xcconfig"; sourceTree = "<group>"; };
 		3D6A757CE3224452B1A9F425 /* Urbanist-Bold.ttf */ = {isa = PBXFileReference; name = "Urbanist-Bold.ttf"; path = "../src/shared/assets/fonts/Urbanist-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 		0A8ED0BC0E434F1BB8FF4340 /* Urbanist-Regular.ttf */ = {isa = PBXFileReference; name = "Urbanist-Regular.ttf"; path = "../src/shared/assets/fonts/Urbanist-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
@@ -82,11 +87,22 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
+				B0A1D0012CA4567400665401 /* BrandConfig.m */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 			);
 			name = kidsCase;
+			sourceTree = "<group>";
+		};
+		B0A1D0062CA4567400665406 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B0A1D0032CA4567400665403 /* Debug.xcconfig */,
+				B0A1D0042CA4567400665404 /* Release.xcconfig */,
+				B0A1D0052CA4567400665405 /* Brand.xcconfig */,
+			);
+			name = Config;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
@@ -108,6 +124,7 @@
 			isa = PBXGroup;
 			children = (
 				13B07FAE1A68108700A75B9A /* kidsCase */,
+				B0A1D0062CA4567400665406 /* Config */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
@@ -330,6 +347,7 @@
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
+				B0A1D0022CA4567400665402 /* BrandConfig.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -338,7 +356,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = FA92B7A690B5F83131442633 /* Pods-kidsCase.debug.xcconfig */;
+			baseConfigurationReference = B0A1D0032CA4567400665403 /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -357,7 +375,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.kliq.kidsCase;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BRAND_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = kidsCase;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -369,7 +387,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4F7E35AC3DBF87D30BD4F827 /* Pods-kidsCase.release.xcconfig */;
+			baseConfigurationReference = B0A1D0042CA4567400665404 /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -387,7 +405,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.kliq.kidsCase;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BRAND_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = kidsCase;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

@@ -1,3 +1,4 @@
+import { brandStorageKey } from '@/brands';
 import permissionsSeed from '@/shared/mock-data/permissions.json';
 import type {
   PermissionsData,
@@ -11,7 +12,7 @@ import type {
   PermissionsStore,
 } from './types';
 
-const STORAGE_KEY = '@kidsCase/permissions.db.v12';
+const STORAGE_KEY = brandStorageKey('permissions.db.v12');
 const SCHEMA_VERSION = 12;
 
 type PermissionNode = {

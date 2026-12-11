@@ -1,9 +1,10 @@
+import { brandStorageKey } from '@/brands';
 import { detectDeviceLanguage, setAppLanguage } from '@/shared/i18n';
 import { isAppLanguage } from '@/shared/i18n/types';
 import { createPersistedAppStore } from '@/shared/store/_infra/createAppStore';
 import type { LocaleStore } from './types';
 
-const STORAGE_KEY = '@kidsCase/locale.prefs.v1';
+const STORAGE_KEY = brandStorageKey('locale.prefs.v1');
 const SCHEMA_VERSION = 1;
 
 export const useLocaleStore = createPersistedAppStore<

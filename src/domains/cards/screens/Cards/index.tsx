@@ -13,6 +13,7 @@ import { Text } from '@/shared/components/AppText';
 import { Avatar } from '@/shared/components/Avatar';
 import { BottomNav } from '@/shared/components/BottomNav';
 import { ErrorState } from '@/shared/components/ErrorState';
+import { brand } from '@/brands';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useRefreshOnFocus } from '@/shared/hooks/useRefreshOnFocus';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
@@ -53,7 +54,7 @@ function buildParentCard(
   return {
     id: card.cardId,
     fullName: parent.fullName,
-    brand: 'Kliq',
+    brand: brand.displayName,
     isMember: Boolean(parent.hasActiveContract),
     maskedCardNumber: card.maskedCardNumber,
     cardStatus: card.cardStatus,
@@ -74,7 +75,7 @@ function buildChildCard(
     id: child.id,
     fullName: child.fullName,
     avatarUrl: child.avatarUrl,
-    brand: 'Kliq Kids',
+    brand: `${brand.displayName} Kids`,
     isMember: child.status === 'ACTIVE',
     maskedCardNumber: card.maskedCardNumber,
     cardStatus: card.cardStatus,

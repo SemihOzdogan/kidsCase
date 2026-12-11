@@ -41,7 +41,7 @@ const tr = {
     shareA11y: '{{label}} paylaş',
     copyA11y: '{{label}} kopyala',
     copiedA11y: '{{label}} kopyalandı',
-    kliqId: 'Kliq ID',
+    kliqId: '{{brandName}} ID',
     iban: 'IBAN',
   },
   home: {
@@ -51,10 +51,10 @@ const tr = {
     notifications: 'Bildirimler',
     notificationsUnread: 'Bildirimler, okunmamış bildirim var',
     profileA11y: 'Profil: {{name}}',
-    copyKliq: 'Kliq ID kopyala: {{id}}',
-    copiedKliq: 'Kliq ID kopyalandı',
+    copyKliq: '{{brandName}} ID kopyala: {{id}}',
+    copiedKliq: '{{brandName}} ID kopyalandı',
     shareIban: 'IBAN paylaş: {{iban}}',
-    kliqIdLine: 'Kliq ID: {{id}}',
+    kliqIdLine: '{{brandName}} ID: {{id}}',
     quickLoad: 'Yükle',
     quickSend: 'Gönder',
     quickRequest: 'İste',
@@ -63,7 +63,7 @@ const tr = {
   cards: {
     title: 'Kartlarım',
     emptyTitle: 'Henüz kart yok',
-    emptyCopy: 'Çocuk eklediğinde Kliq Kids kartları burada görünecek.',
+    emptyCopy: 'Çocuk eklediğinde {{brandName}} Kids kartları burada görünecek.',
     dailyLimit: 'Günlük limit {{amount}}',
     cardA11y: '{{name}} kartı, {{status}}',
     statusActive: 'AKTİF',
@@ -106,7 +106,7 @@ const tr = {
     shareError: 'Paylaşım sırasında bir hata oluştu.',
     reference: 'Referans No: {{id}}',
     footerNote:
-      'Bu belge Kliq tarafından elektronik ortamda üretilmiştir. Resmi işlem kaydıdır.',
+      'Bu belge {{brandName}} tarafından elektronik ortamda üretilmiştir. Resmi işlem kaydıdır.',
     pdfPathMissing: 'PDF dosya yolu alınamadı.',
   },
   transaction: {
@@ -142,7 +142,7 @@ const tr = {
     read: 'Okundu',
   },
   family: {
-    title: 'Kliq Ailem',
+    title: '{{brandName}} Ailem',
     pending: 'Onay Bekliyor',
     closed: 'Hesap Kapalı',
     accountClosed: 'Hesap kapalı',
@@ -182,7 +182,10 @@ const tr = {
     cannotCloseTitle: 'Hesap kapatılamıyor',
     membershipContinues: 'Aile üyeliği devam ediyor',
     closedHint:
-      'Bu üyenin Kliq Kids hesabı kapatıldı. Yeni hesap açarak tekrar ürün kullanmaya başlayabilirsiniz.',
+      'Bu üyenin {{brandName}} Kids hesabı kapatıldı. Yeni hesap açarak tekrar ürün kullanmaya başlayabilirsiniz.',
+    reopenConfirmTitle: 'Yeni hesap açılsın mı?',
+    reopenConfirmMessage:
+      '{{name}} için yeni bir {{brandName}} Kids hesabı açılacak. Eski hesap geri açılmaz.',
   },
   permissions: {
     title: 'Limit ve Yetki İşlemleri',
@@ -212,8 +215,8 @@ const tr = {
     tcknPlaceholder: 'TCKN',
     tcknA11y: 'TCKN',
     successTitle: 'Tebrikler',
-    successMessage: 'Kliq Ailem’e üye ekleme talebin başarıyla alındı.',
-    successPrimary: 'Kliq Ailem’e Git',
+    successMessage: '{{brandName}} Ailem’e üye ekleme talebin başarıyla alındı.',
+    successPrimary: '{{brandName}} Ailem’e Git',
     successSecondary: 'Ana Sayfa’ya Dön',
     errorTitle: 'Uyarı!',
     errorMessage:
@@ -255,7 +258,7 @@ const tr = {
     operation: {
       western: 'Western Union',
       fast: 'FAST İşlemleri',
-      family: 'Kliq Ailem',
+      family: '{{brandName}} Ailem',
       qr: 'QR İşlemleri',
       plus: 'Para Yükle',
       send: 'Para Gönder',
@@ -303,7 +306,7 @@ const tr = {
     promo: {
       promo_1: {
         eyebrow: 'Finans İşlemleri',
-        title: 'Çocuğunun Kliq Yolculuğu Başlasın!',
+        title: 'Çocuğunun {{brandName}} Yolculuğu Başlasın!',
         description:
           'Harçlığını yönetmeyi ve sorumlu harcama yapmayı güvenli şekilde öğrenebilsin.',
       },
@@ -322,7 +325,7 @@ const tr = {
     },
     onboarding: {
       family: {
-        title: 'Çocuğunun Kliq Yolculuğu Başlasın',
+        title: 'Çocuğunun {{brandName}} Yolculuğu Başlasın',
         description:
           'Harçlığını yönetmeyi, para biriktirmeyi ve sorumlu harcama yapabilmeyi güvenli şekilde öğrenmesine yardımcı ol.',
       },
@@ -334,9 +337,9 @@ const tr = {
       empty: {
         title: 'Henüz Aile Üyesi Eklemedin',
         description:
-          'Velisi/vasisi olduğun 18 yaşından küçük Kliq Ailem üyeleri burada listelenecek.',
+          'Velisi/vasisi olduğun 18 yaşından küçük {{brandName}} Ailem üyeleri burada listelenecek.',
       },
-      cta: 'Kliq Aileme Ekle',
+      cta: '{{brandName}} Aileme Ekle',
     },
     txRow: {
       senderAccount: 'Gönderen Hesap Adı',
@@ -365,7 +368,7 @@ const tr = {
     permission: {
       tab: {
         ACCOUNT_PERMISSIONS: 'Cüzdan İşlem Yetkileri',
-        CARD_PERMISSIONS: 'Kliq Kart Kullanım İşlem Yetkileri',
+        CARD_PERMISSIONS: '{{brandName}} Kart Kullanım İşlem Yetkileri',
         VIRTUAL_CARD: 'Sanal Kart Kullanım İşlem Yetkileri',
       },
       limitSection: {

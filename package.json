@@ -3,11 +3,20 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "android": "react-native run-android",
-    "ios": "react-native run-ios",
+    "android": "node scripts/run-brand.js android kliq",
+    "android:kliq": "node scripts/run-brand.js android kliq",
+    "android:acme": "node scripts/run-brand.js android acme",
+    "ios": "node scripts/run-brand.js ios kliq",
+    "ios:kliq": "node scripts/run-brand.js ios kliq",
+    "ios:acme": "node scripts/run-brand.js ios acme",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "brand": "node scripts/set-brand.js",
+    "brand:kliq": "node scripts/set-brand.js kliq",
+    "brand:acme": "node scripts/set-brand.js acme",
+    "android:release:kliq": "node scripts/release-brand.js android kliq",
+    "android:release:acme": "node scripts/release-brand.js android acme"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.1.1",

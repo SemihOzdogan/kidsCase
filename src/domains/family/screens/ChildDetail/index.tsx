@@ -322,8 +322,8 @@ export function ChildDetail({ navigation, route }: ChildDetailScreenProps) {
       <AppModal
         visible={detailModal === 'confirmReopen'}
         variant="confirm"
-        title="Yeni hesap açılsın mı?"
-        message={`${child.fullName} için yeni bir Kliq Kids hesabı açılacak. Eski hesap geri açılmaz.`}
+        title={t('account.reopenConfirmTitle')}
+        message={t('account.reopenConfirmMessage', { name: child.fullName })}
         primaryLabel={t('account.openAccount')}
         primaryLoading={reopening}
         onPrimary={() => {

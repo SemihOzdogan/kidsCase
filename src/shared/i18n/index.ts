@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import * as RNLocalize from 'react-native-localize';
+import { brand } from '@/brands';
 import en from './locales/en';
 import tr from './locales/tr';
 import {
@@ -56,6 +57,9 @@ if (!i18n.isInitialized) {
     supportedLngs: [...APP_LANGUAGES],
     interpolation: {
       escapeValue: false,
+      defaultVariables: {
+        brandName: brand.displayName,
+      },
     },
     returnNull: false,
   });

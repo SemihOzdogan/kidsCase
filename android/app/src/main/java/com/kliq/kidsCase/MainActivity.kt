@@ -4,11 +4,13 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.splashscreen.SplashScreenViewProvider
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.ReactApplication
@@ -22,6 +24,7 @@ class MainActivity : ReactActivity() {
 
   private var splashOverlay: ImageView? = null
   private var splashBase: ImageView? = null
+  private var systemSplashProvider: SplashScreenViewProvider? = null
   private val mainHandler = Handler(Looper.getMainLooper())
   private var didHideInitialSplash = false
   private var hideSplashScheduled = false
@@ -40,13 +43,15 @@ class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     val splashScreen = installSplashScreen()
     splashScreen.setKeepOnScreenCondition { keepSystemSplash }
-    // System splash shows the app icon; dismiss into full-bleed splash artwork.
+    // Replace the OS splash (solid color) with full-bleed artwork and keep it
+    // until React is ready — do not leave a blank brand-color screen visible.
     splashScreen.setOnExitAnimationListener { provider ->
-      ensureSplashArtworkFallback()
+      systemSplashProvider = provider
+      applyFullBleedToSystemSplash(provider)
       if (!didHideInitialSplash) {
         showSplashOverlay()
       }
-      provider.remove()
+      // Intentionally do not call provider.remove() here.
     }
 
     ensureSplashArtworkFallback()
@@ -63,10 +68,41 @@ class MainActivity : ReactActivity() {
       scheduleHideWhenReactReady()
     }
 
-    // Full-bleed splash is on screen — drop the OS splash immediately.
+    // Reveal Activity window; exit listener paints full splash onto the OS splash view.
     keepSystemSplash = false
 
     observeReloads()
+  }
+
+  private fun applyFullBleedToSystemSplash(provider: SplashScreenViewProvider) {
+    provider.iconView.visibility = View.INVISIBLE
+    provider.iconView.alpha = 0f
+    val host = provider.view
+    host.setBackgroundColor(Color.TRANSPARENT)
+    host.background = ContextCompat.getDrawable(this, R.drawable.splash_screen)
+    if (host is ViewGroup) {
+      val existing =
+          (0 until host.childCount)
+              .map { host.getChildAt(it) }
+              .firstOrNull { it.tag == FULL_BLEED_TAG }
+      if (existing != null) {
+        existing.bringToFront()
+        return
+      }
+      val image =
+          createSplashImageView().apply {
+            tag = FULL_BLEED_TAG
+            elevation = 10_000f
+            translationZ = 10_000f
+          }
+      host.addView(
+          image,
+          ViewGroup.LayoutParams(
+              ViewGroup.LayoutParams.MATCH_PARENT,
+              ViewGroup.LayoutParams.MATCH_PARENT,
+          ),
+      )
+    }
   }
 
   private fun observeReloads() {
@@ -187,9 +223,11 @@ class MainActivity : ReactActivity() {
     mainHandler.removeCallbacks(assertOverlayRunnable)
     ensureSplashArtworkFallback()
     installSplashBase()
-    val overlay = splashOverlay ?: return
+    val overlay = splashOverlay
     splashOverlay = null
-    (overlay.parent as? ViewGroup)?.removeView(overlay)
+    overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
+    systemSplashProvider?.remove()
+    systemSplashProvider = null
   }
 
   override fun onDestroy() {
@@ -200,6 +238,8 @@ class MainActivity : ReactActivity() {
       (application as? ReactApplication)?.reactHost?.removeReactInstanceEventListener(listener)
     }
     reactInstanceListener = null
+    systemSplashProvider?.remove()
+    systemSplashProvider = null
     splashOverlay = null
     splashBase = null
     super.onDestroy()
@@ -209,4 +249,8 @@ class MainActivity : ReactActivity() {
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+
+  companion object {
+    private const val FULL_BLEED_TAG = "kidsCase.fullBleedSplash"
+  }
 }

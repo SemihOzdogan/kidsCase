@@ -1,0 +1,9 @@
+{
+  "playStorePackage": "com.acme.kidsCase",
+  "appStoreBundleId": "com.acme.kidsCase",
+  "listingName": "Acme Kids",
+  "shortDescription": "Family money skills for kids — by Acme.",
+  "supportUrl": "https://support.acme.example",
+  "privacyUrl": "https://acme.example/privacy",
+  "category": "Finance"
+}

@@ -34,6 +34,17 @@ local.properties
 *.keystore
 !debug.keystore
 .kotlin/
+keystore.properties
+android/keystore/*.keystore
+android/keystore/*.jks
+
+# Brand / env secrets (keep *.example committed)
+.env
+.env.*
+!.env*.example
+brands/*/.env
+brands/*/.env.*
+!brands/*/.env.example
 
 # node.js
 #

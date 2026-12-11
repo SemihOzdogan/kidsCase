@@ -1,97 +1,302 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# kidsCase
 
-# Getting Started
+White-label React Native uygulaması. Tek kod tabanından birden fazla marka (`kliq`, `acme`) native flavor / scheme ile üretilir.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+| | |
+| --- | --- |
+| **Framework** | React Native `0.88` |
+| **Dil** | TypeScript |
+| **State** | Zustand |
+| **Navigasyon** | React Navigation (native stack) |
+| **i18n** | i18next (`en` / `tr`) |
+| **Node** | `>= 22.11.0` |
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## İçindekiler
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- [Gereksinimler](#gereksinimler)
+- [Kurulum](#kurulum)
+- [Çalıştırma](#çalıştırma)
+- [Multi-brand mimari](#multi-brand-mimari)
+- [Proje yapısı](#proje-yapısı)
+- [Yeni marka ekleme](#yeni-marka-ekleme)
+- [Release / imzalama](#release--imzalama)
+- [CI](#ci)
+- [Sık kullanılan komutlar](#sık-kullanılan-komutlar)
+- [Sorun giderme](#sorun-giderme)
 
-```sh
-# Using npm
-npm start
+---
 
-# OR using Yarn
-yarn start
-```
+## Gereksinimler
 
-## Step 2: Build and run your app
+- Node.js **22.11+**
+- npm
+- [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) (Xcode, Android Studio, JDK 17)
+- iOS için: CocoaPods (`bundle install` → `bundle exec pod install`)
+- Android emulator veya cihaz / iOS Simulator veya cihaz
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+---
 
-### Android
+## Kurulum
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```bash
+git clone <repo-url>
+cd kidsCase
+npm install
 ```
 
 ### iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
+```bash
 bundle install
+bundle exec pod install --project-directory=ios
 ```
 
-Then, and every time you update your native dependencies, run:
+### Marka seçimi (opsiyonel)
 
-```sh
-bundle exec pod install
+Varsayılan marka `kliq`. Açıkça seçmek için:
+
+```bash
+npm run brand:kliq
+# veya
+npm run brand:acme
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Bu komut:
 
-```sh
-# Using npm
-npm run ios
+- `.brand` ve `src/brands/activeBrandId.ts` dosyalarını günceller
+- iOS `Brand.xcconfig`, App Icon ve Splash asset’lerini senkronlar
+- LaunchScreen aksan rengini markaya göre ayarlar
 
-# OR using Yarn
-yarn ios
+Android’de flavor zaten native kaynak; Gradle build sırasında JS brand’i de `scripts/set-brand.js --js-only` ile hizalar.
+
+---
+
+## Çalıştırma
+
+Metro’yu ayrı başlatmak istersen:
+
+```bash
+npm start
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Markaya göre run
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+| Komut | Açıklama |
+| --- | --- |
+| `npm run android` | Android · **kliq** (debug) |
+| `npm run android:kliq` | Android · kliq |
+| `npm run android:acme` | Android · acme |
+| `npm run ios` | iOS · **kliq** |
+| `npm run ios:kliq` | iOS · kliq (`kidsCase-kliq` scheme) |
+| `npm run ios:acme` | iOS · acme (`kidsCase-acme` scheme) |
 
-## Step 3: Modify your app
+`run-brand` script’i önce `set-brand` çalıştırır, sonra native build’i doğru flavor / scheme ile başlatır.
 
-Now that you have successfully run the app, let's make changes!
+**Android applicationId**
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+| Marka | applicationId | Flavor |
+| --- | --- | --- |
+| kliq | `com.kliq.kidsCase` | `kliqDebug` |
+| acme | `com.acme.kidsCase` | `acmeDebug` |
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+İki marka aynı cihazda yan yana kurulabilir.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+---
 
-## Congratulations! :tada:
+## Multi-brand mimari
 
-You've successfully run and modified your React Native App. :partying_face:
+```
+┌─────────────────────────────────────────────────────────┐
+│  brands/<id>/          Native + store metadata, assets  │
+│  src/brands/<id>/      JS config, theme, logos, flags   │
+└───────────────────────────┬─────────────────────────────┘
+                            │
+          ┌─────────────────┴─────────────────┐
+          ▼                                   ▼
+   Android productFlavors              iOS schemes + xcconfig
+   (kliq / acme)                       (kidsCase-kliq / acme)
+          │                                   │
+          └─────────────┬─────────────────────┘
+                        ▼
+              NativeModules.BrandConfig
+                        │
+                        ▼
+              resolveBrandId() → brand registry
+              (tema, feature flag, API, storage prefix)
+```
 
-### Now what?
+### Kaynaklar
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+| Katman | Konum | Ne tutar |
+| --- | --- | --- |
+| Native meta | `brands/<id>/native.json` | displayName, bundleId, urlScheme |
+| Store meta | `brands/<id>/store.json` | mağaza / destek URL’leri |
+| Env örneği | `brands/<id>/.env.example` | API / analytics placeholder |
+| Native assets | `brands/<id>/native/ios/…` | AppIcon, Splash (iOS sync) |
+| Android res | `android/app/src/<id>/` | splash, ikon, `colors.xml`, strings |
+| JS brand | `src/brands/<id>/` | `config`, `theme`, `assets`, `env` |
 
-# Troubleshooting
+### Runtime çözümleme
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+1. **Native** `BrandConfig` modülü (`BuildConfig.BRAND_ID` / iOS plist) kaynak doğruluk.
+2. Yoksa / test’te `src/brands/activeBrandId.ts` ( `set-brand` üretir ).
+3. `brandRegistry[BRAND_ID]` → tema, feature flag, mock/API, deep link, storage prefix.
 
-# Learn More
+```ts
+import { brand, hasFeature, brandStorageKey } from '@/brands';
 
-To learn more about React Native, take a look at the following resources:
+brand.displayName;
+hasFeature('westernUnion');
+brandStorageKey('session');
+```
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+### Feature flag’ler
+
+`src/brands/<id>/config.ts` içinde:
+
+| Flag | kliq | acme |
+| --- | --- | --- |
+| `promoCarousel` | ✓ | ✓ |
+| `westernUnion` | ✓ | ✗ |
+| `fastTransfers` | ✓ | ✓ |
+| `parentApprovals` | ✓ | ✓ |
+
+Şu an her iki markada da `useMocks: true` — API çağrıları `src/shared/mock-data` üzerinden gider. Canlı API için `useMocks: false` ve `env.apiBaseUrl` ayarlanır.
+
+---
+
+## Proje yapısı
+
+```
+kidsCase/
+├── brands/                 # Marka native meta + iOS asset kaynakları
+├── scripts/
+│   ├── set-brand.js        # Aktif markayı seç / senkronla
+│   ├── run-brand.js        # set-brand + run-android/ios
+│   └── release-brand.js    # Android release APK
+├── src/
+│   ├── brands/             # JS brand registry, temalar, feature’lar
+│   ├── domains/            # Özellik alanları
+│   │   ├── wallet/
+│   │   ├── family/
+│   │   ├── cards/
+│   │   ├── transactions/
+│   │   ├── permissions/
+│   │   └── notifications/
+│   └── shared/             # tema, i18n, API, store altyapısı, hooks
+├── android/app/src/
+│   ├── main/               # Ortak native kod
+│   ├── kliq/               # kliq flavor resources
+│   └── acme/               # acme flavor resources
+├── ios/
+│   ├── Config/             # Brand.xcconfig (üretilir)
+│   └── …/xcschemes/        # kidsCase-kliq, kidsCase-acme
+└── .github/workflows/      # Mobile CI
+```
+
+Domain’ler ekran + store + api şeklinde ayrılır; ortak UI / servisler `src/shared` altındadır. Path alias: `@/…` → `src/…`.
+
+---
+
+## Yeni marka ekleme
+
+Örnek: `nova`
+
+1. **`brands/nova/`**
+   - `native.json`, `store.json`, `.env.example`
+   - `native/ios/AppIcon.appiconset`, `SplashImage.imageset`
+2. **`src/brands/nova/`**
+   - `config.ts`, `theme.ts`, `assets.ts`, `env.ts`, `index.ts`
+   - `registry.ts` ve `BRAND_IDS` listesine ekle
+3. **Android**
+   - `productFlavors { nova { … } }` (`android/app/build.gradle`)
+   - `android/app/src/nova/res/…` (splash, ikon, `splash_background`, strings)
+   - `run-brand.js` / `release-brand.js` / CI matrix’e ekle
+4. **iOS**
+   - `kidsCase-nova` scheme
+   - `set-brand.js` `ALLOWED` listesine `nova`
+5. **npm scripts**
+   - `android:nova`, `ios:nova`, `brand:nova`, `android:release:nova`
+
+---
+
+## Release / imzalama
+
+### Android (yerel)
+
+1. Keystore dosyalarını `android/keystore/` altına koy (gitignored).
+2. Örneği kopyala:
+
+```bash
+cp android/keystore.properties.example android/keystore.properties
+```
+
+3. Markaya göre şifre / alias doldur.
+
+4. Build:
+
+```bash
+npm run android:release:kliq
+npm run android:release:acme
+```
+
+Çıktı: `android/app/build/outputs/apk/<brand>/release/`
+
+Keystore yoksa release build debug keystore’a düşebilir; mağaza yüklemesi için gerçek imza zorunlu.
+
+CI’da aynı değerler env / secrets ile verilir:
+
+- `KLIQ_STORE_FILE`, `KLIQ_STORE_PASSWORD`, `KLIQ_KEY_ALIAS`, `KLIQ_KEY_PASSWORD`
+- `ACME_STORE_FILE`, `ACME_STORE_PASSWORD`, `ACME_KEY_ALIAS`, `ACME_KEY_PASSWORD`
+
+### iOS
+
+Xcode’da ilgili scheme (`kidsCase-kliq` / `kidsCase-acme`) + doğru signing team / provisioning ile Archive.
+
+---
+
+## CI
+
+`.github/workflows/mobile-ci.yml`
+
+1. **Lint & Typecheck** — `npm ci` → `brand:kliq` → `lint`
+2. **Android matrix** — `kliq` ve `acme` için `assemble*Release`, APK artifact upload
+
+Tetikleme: `main`, `multibranding-structure` push ve tüm PR’lar.
+
+---
+
+## Sık kullanılan komutlar
+
+```bash
+npm start                 # Metro
+npm run android:acme      # Acme Android debug
+npm run ios:kliq          # Kliq iOS
+npm run brand:acme        # Sadece brand senkronu
+npm run lint              # ESLint
+npm test                  # Jest
+npm run android:release:acme
+```
+
+---
+
+## Sorun giderme
+
+| Belirti | Ne bak |
+| --- | --- |
+| Yanlış logo / tema | Doğru script ile mi çalıştırdın? (`android:acme` vs `android`) · Metro cache: `npm start -- --reset-cache` |
+| Native ≠ JS brand uyarısı | `resolveBrandId` native’i tercih eder; `npm run brand:<id>` ile JS’i hizala |
+| Android splash düz renk | `android/app/src/<brand>/res/values/colors.xml` → `splash_background` splash kenar rengiyle aynı olmalı |
+| iOS ikon/splash eski | `npm run brand:<id>` (asset sync) sonra clean build |
+| Signing hatası | `keystore.properties` veya CI secrets; örnek: `android/keystore.properties.example` |
+| Pod / native bağımlılık | `bundle exec pod install --project-directory=ios` |
+
+Genel RN sorunları için: [React Native Troubleshooting](https://reactnative.dev/docs/troubleshooting).
+
+---
+
+## Lisans
+
+Private — tüm hakları saklıdır.
