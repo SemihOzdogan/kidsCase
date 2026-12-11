@@ -13,7 +13,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatBalance, formatDateTime } from '@/domains/transactions/lib/transactions';
 import { AppModal } from '@/shared/components/AppModal';
 import { Text } from '@/shared/components/AppText';
-import { BottomNav } from '@/shared/components/BottomNav';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Icon, type IconName } from '@/shared/components/Icon';
 import { ProfileModal } from '@/domains/wallet/components/ProfileModal';
@@ -26,7 +25,6 @@ import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useRefreshOnFocus } from '@/shared/hooks/useRefreshOnFocus';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
 import { ms } from '@/shared/layout';
-import { navigateToTab } from '@/app/navigation/navigateToTab';
 import {
   getHomeQuickActions,
   getParentInfo,
@@ -235,10 +233,6 @@ export function Home({ navigation }: HomeScreenProps) {
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}
-        <BottomNav
-          active="Home"
-          onNavigate={route => navigateToTab(navigation, route)}
-        />
       </View>
     );
   }
@@ -446,10 +440,6 @@ export function Home({ navigation }: HomeScreenProps) {
           />
         </View>
       </SafeAreaView>
-      <BottomNav
-        active="Home"
-        onNavigate={route => navigateToTab(navigation, route)}
-      />
 
       <ProfileModal
         visible={profileOpen}

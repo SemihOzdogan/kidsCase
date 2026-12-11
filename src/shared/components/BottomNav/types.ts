@@ -1,6 +1,3 @@
-import type { TabRoute } from '@/shared/constants/tabs';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
-export interface BottomNavProps {
-  active: TabRoute;
-  onNavigate: (route: TabRoute) => void;
-}
+export type BottomNavProps = BottomTabBarProps;

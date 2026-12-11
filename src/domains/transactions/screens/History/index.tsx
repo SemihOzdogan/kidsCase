@@ -1,12 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { BottomNav } from '@/shared/components/BottomNav';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { OperationsMenu } from '@/domains/wallet/components/OperationsMenu';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
-import { navigateToTab } from '@/app/navigation/navigateToTab';
 import { getOperations, hasRegisteredChildren } from '@/shared/services';
 import { selectChildrenRevision, useChildrenStore } from '@/shared/store';
 import { HistorySkeleton } from './HistorySkeleton';
@@ -45,10 +43,6 @@ export function History({ navigation }: HistoryScreenProps) {
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}
-        <BottomNav
-          active="History"
-          onNavigate={route => navigateToTab(navigation, route)}
-        />
       </View>
     );
   }
@@ -67,10 +61,6 @@ export function History({ navigation }: HistoryScreenProps) {
               void openFamily();
             }
           }}
-        />
-        <BottomNav
-          active="History"
-          onNavigate={route => navigateToTab(navigation, route)}
         />
       </View>
     </View>

@@ -206,7 +206,7 @@ export function AddChild({ navigation }: AddChildScreenProps) {
         if (destination === 'Home') {
           navigation.reset({
             index: 0,
-            routes: [{ name: 'Home' }],
+            routes: [{ name: 'MainTabs', params: { screen: 'Home' } }],
           });
           return;
         }

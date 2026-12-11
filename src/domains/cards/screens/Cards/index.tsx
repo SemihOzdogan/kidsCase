@@ -11,12 +11,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatBalance } from '@/domains/transactions/lib/transactions';
 import { Text } from '@/shared/components/AppText';
 import { Avatar } from '@/shared/components/Avatar';
-import { BottomNav } from '@/shared/components/BottomNav';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useRefreshOnFocus } from '@/shared/hooks/useRefreshOnFocus';
 import { useServiceQuery } from '@/shared/hooks/useServiceQuery';
-import { navigateToTab } from '@/app/navigation/navigateToTab';
 import { getParentInfo, getRegisteredChildren } from '@/shared/services';
 import type { ParentInfo, RegisteredChild } from '@/shared/services';
 import { selectChildrenRevision, useChildrenStore } from '@/shared/store';
@@ -111,10 +109,6 @@ export function Cards({ navigation }: CardsScreenProps) {
         ) : (
           <ErrorState error={error} onRetry={reload} />
         )}
-        <BottomNav
-          active="Cards"
-          onNavigate={route => navigateToTab(navigation, route)}
-        />
       </View>
     );
   }
@@ -287,10 +281,6 @@ export function Cards({ navigation }: CardsScreenProps) {
             </>
           )}
         </ScrollView>
-        <BottomNav
-          active="Cards"
-          onNavigate={route => navigateToTab(navigation, route)}
-        />
       </View>
     </View>
   );

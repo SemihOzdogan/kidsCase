@@ -100,7 +100,7 @@ export function Detail({ navigation, route }: DetailScreenProps) {
         const remaining = await getPendingSpendApprovalItems();
         setTimeout(() => {
           if (remaining.length === 0) {
-            navigation.navigate('Home');
+            navigation.navigate('MainTabs', { screen: 'Home' });
           } else {
             navigation.goBack();
           }
@@ -123,7 +123,7 @@ export function Detail({ navigation, route }: DetailScreenProps) {
       accessibilityRole="button"
       accessibilityLabel={t('common.home')}
       hitSlop={8}
-      onPress={() => navigation.navigate('Home')}
+      onPress={() => navigation.navigate('MainTabs', { screen: 'Home' })}
       style={styles.homeButton}
     >
       <Image

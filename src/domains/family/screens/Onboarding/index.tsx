@@ -99,7 +99,7 @@ export function Onboarding({ navigation }: OnboardingScreenProps) {
               navigation.goBack();
               return;
             }
-            navigation.navigate('Home');
+            navigation.navigate('MainTabs', { screen: 'Home' });
           }}
           {...OVERLAY_HEADER_PROPS}
         />
@@ -182,7 +182,7 @@ export function Onboarding({ navigation }: OnboardingScreenProps) {
             navigation.goBack();
             return;
           }
-          navigation.navigate('Home');
+          navigation.navigate('MainTabs', { screen: 'Home' });
         }}
         {...OVERLAY_HEADER_PROPS}
       />

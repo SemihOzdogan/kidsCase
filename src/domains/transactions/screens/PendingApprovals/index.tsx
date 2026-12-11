@@ -30,7 +30,7 @@ export function PendingApprovals({ navigation }: PendingApprovalsScreenProps) {
 
   useEffect(() => {
     if (isFocused && !loading && !error && data && data.length === 0) {
-      navigation.navigate('Home');
+      navigation.navigate('MainTabs', { screen: 'Home' });
     }
   }, [data, error, isFocused, loading, navigation]);
 
@@ -55,7 +55,7 @@ export function PendingApprovals({ navigation }: PendingApprovalsScreenProps) {
       <View style={styles.page}>
         <ScreenHeader
           title={t('pendingApprovals.title')}
-          onBack={() => navigation.navigate('Home')}
+          onBack={() => navigation.navigate('MainTabs', { screen: 'Home' })}
         />
         <TransactionsSkeleton />
       </View>

@@ -6,7 +6,6 @@ import {
   type NativeStackHeaderLeftProps,
 } from '@react-navigation/native-stack';
 import { BackButton } from '@/shared/components/BackButton';
-import { Cards } from '@/domains/cards';
 import {
   AddChild,
   ChildDetail,
@@ -20,13 +19,12 @@ import { Permissions } from '@/domains/permissions';
 import {
   ChildTransactions,
   Detail,
-  History,
   PendingApprovals,
   Transactions,
 } from '@/domains/transactions';
-import { Home } from '@/domains/wallet';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { fonts } from '@/shared/theme';
+import { MainTabsNavigator } from './MainTabsNavigator';
 import type { KidsStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<KidsStackParamList>();
@@ -66,32 +64,12 @@ export function RootNavigator() {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <NavigationContainer>
         <Stack.Navigator
-          initialRouteName="Home"
+          initialRouteName="MainTabs"
           screenOptions={screenOptions}
         >
           <Stack.Screen
-            name="Home"
-            component={Home}
-            options={{
-              headerShown: false,
-              gestureEnabled: false,
-              animation: 'none',
-              fullScreenGestureEnabled: false,
-            }}
-          />
-          <Stack.Screen
-            name="Cards"
-            component={Cards}
-            options={{
-              headerShown: false,
-              gestureEnabled: false,
-              animation: 'none',
-              fullScreenGestureEnabled: false,
-            }}
-          />
-          <Stack.Screen
-            name="History"
-            component={History}
+            name="MainTabs"
+            component={MainTabsNavigator}
             options={{
               headerShown: false,
               gestureEnabled: false,

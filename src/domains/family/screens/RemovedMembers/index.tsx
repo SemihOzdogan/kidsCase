@@ -88,7 +88,10 @@ export function RemovedMembers({ navigation }: RemovedMembersScreenProps) {
         navigation.dispatch(
           CommonActions.reset({
             index: 1,
-            routes: [{ name: 'Home' }, { name: 'FamilyList' }],
+            routes: [
+              { name: 'MainTabs', params: { screen: 'Home' } },
+              { name: 'FamilyList' },
+            ],
           }),
         );
         return;

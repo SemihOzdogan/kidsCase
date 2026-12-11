@@ -1,7 +1,13 @@
-export type KidsStackParamList = {
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
+export type MainTabParamList = {
   Home: undefined;
   Cards: undefined;
   History: undefined;
+};
+
+export type KidsStackParamList = {
+  MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   Transactions: undefined;
   Detail: { transactionId: string };
   Notifications: undefined;
