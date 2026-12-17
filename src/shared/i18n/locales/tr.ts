@@ -171,6 +171,9 @@ const tr = {
     addChoiceMessage: 'Nasıl eklemek istersin?',
     addNewMember: 'Yeni üye ekle',
     addRemovedMembers: 'Önceki üyelerden seç',
+    limitReachedTitle: 'Üye limiti doldu',
+    limitReachedMessage:
+      'En fazla {{count}} aile üyesi ekleyebilirsin.',
     removedTitle: 'Önceki üyeler',
     removedEmpty: 'Önceki üye bulunmuyor.',
     readdSelected: 'Seçilenleri ekle',

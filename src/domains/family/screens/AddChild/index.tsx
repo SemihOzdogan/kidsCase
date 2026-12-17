@@ -210,7 +210,14 @@ export function AddChild({ navigation }: AddChildScreenProps) {
           });
           return;
         }
-        navigation.navigate('FamilyList');
+        // Drop AddChild (and any prior onboarding) so FamilyList back goes to Home.
+        navigation.reset({
+          index: 1,
+          routes: [
+            { name: 'MainTabs', params: { screen: 'Home' } },
+            { name: 'FamilyList' },
+          ],
+        });
       });
     } finally {
       setSuccessLoading(null);

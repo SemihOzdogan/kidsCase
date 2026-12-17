@@ -171,6 +171,9 @@ const en = {
     addChoiceMessage: 'How would you like to add?',
     addNewMember: 'Add new member',
     addRemovedMembers: 'Choose from previous members',
+    limitReachedTitle: 'Member limit reached',
+    limitReachedMessage:
+      'You can add up to {{count}} family members.',
     removedTitle: 'Previous members',
     removedEmpty: 'No previous members.',
     readdSelected: 'Add selected',

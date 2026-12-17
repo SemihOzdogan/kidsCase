@@ -60,9 +60,16 @@ export function FamilyList({ navigation }: FamilyListScreenProps) {
     () => useChildrenStore.getState().getChildrenData().registeredChildren,
     [childrenRevision],
   );
+  const maxAllowedChildren = useMemo(
+    () =>
+      useChildrenStore.getState().getChildrenData().parentInfo
+        .maxAllowedChildren,
+    [childrenRevision],
+  );
   const [expandedChildId, setExpandedChildId] = useState<string | null>(null);
   const [listModal, setListModal] = useState<ListModal>(null);
   const [addChoiceOpen, setAddChoiceOpen] = useState(false);
+  const [limitReachedOpen, setLimitReachedOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const leavingToOnboardingRef = useRef(false);
   const { data, loading, error, reload } = useServiceQuery(
@@ -152,6 +159,7 @@ export function FamilyList({ navigation }: FamilyListScreenProps) {
 
   function onPressAddMember() {
     if (!canAddMore) {
+      setLimitReachedOpen(true);
       return;
     }
     if (hasRemovedMembers) {
@@ -217,10 +225,21 @@ export function FamilyList({ navigation }: FamilyListScreenProps) {
       <SafeAreaView edges={['bottom']} style={styles.footer}>
         <PrimaryButton
           label={onboarding.ctaText}
-          disabled={!canAddMore}
           onPress={onPressAddMember}
         />
       </SafeAreaView>
+
+      <AppModal
+        visible={limitReachedOpen}
+        variant="confirm"
+        title={t('family.limitReachedTitle')}
+        message={t('family.limitReachedMessage', {
+          count: maxAllowedChildren,
+        })}
+        primaryLabel={t('common.ok')}
+        onPrimary={() => setLimitReachedOpen(false)}
+        onRequestClose={() => setLimitReachedOpen(false)}
+      />
 
       <AppModal
         visible={addChoiceOpen}
